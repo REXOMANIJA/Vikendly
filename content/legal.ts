@@ -203,7 +203,7 @@ export const terms: Record<'sr' | 'en', LegalSection[]> = {
       id: 'o-sajtu',
       title: 'O Vikendly-ju',
       text: [
-        `Vikendly je katalog vikend kuća koji vodi ${site.operator}. Mi nismo vlasnici kuća: povezujemo goste sa vlasnicima, proveravamo termine i prenosimo dogovor. Korišćenjem sajta prihvatate ove uslove.`,
+        `Vikendly je katalog vikendica koji vodi ${site.operator}. Mi nismo vlasnici kuća: povezujemo goste sa vlasnicima, proveravamo termine i prenosimo dogovor. Korišćenjem sajta prihvatate ove uslove.`,
       ],
     },
     {

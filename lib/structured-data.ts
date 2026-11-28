@@ -82,7 +82,7 @@ export function siteStructuredData(home: string, language: string) {
         '@type': 'WebSite',
         '@id': `${root}#website`,
         name: 'Vikendly',
-        alternateName: ['vikendly.com', 'Vikendly vikend kuće'],
+        alternateName: ['vikendly.com', 'Vikendly vikendice'],
         url: root,
         inLanguage: language,
         publisher: { '@id': `${root}#organization` },

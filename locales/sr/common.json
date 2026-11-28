@@ -1,8 +1,8 @@
 {
   "meta": {
-    "title": "Vikendly – Vikend kuće u Srbiji i regionu, sa ukupnom cenom unapred",
-    "description": "Pažljivo odabrane vikend kuće na Zlatiboru, Kopaoniku, Tari i drugim planinama, jezerima i rekama. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
-    "ogDescription": "Pažljivo odabrane vikend kuće u Srbiji i regionu"
+    "title": "Vikendly – Vikendice u Srbiji i regionu, sa ukupnom cenom unapred",
+    "description": "Pažljivo odabrane vikendice na Zlatiboru, Kopaoniku, Tari i drugim planinama, jezerima i rekama. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
+    "ogDescription": "Pažljivo odabrane vikendice u Srbiji i regionu"
   },
   "header": {
     "logo": "Vikendly",
@@ -15,7 +15,7 @@
     "listYourHouse": "Izdajte svoju kuću",
     "menu": "Otvorite meni",
     "closeMenu": "Zatvorite meni",
-    "menuTagline": "Vikend kuće u Srbiji i regionu, sa ukupnom cenom unapred.",
+    "menuTagline": "Vikendice u Srbiji i regionu, sa ukupnom cenom unapred.",
     "language": "Jezik",
     "saved": "Sačuvane kuće ({count})"
   },
@@ -26,8 +26,8 @@
   },
   "hero": {
     "headline": "Vikend van grada, bez iznenađenja u ceni",
-    "subheadline": "Pažljivo odabrane vikend kuće u Srbiji i regionu. Ukupnu cenu vidite pre nego što pošaljete upit.",
-    "imageAlt": "Vikend kuća u prirodi",
+    "subheadline": "Pažljivo odabrane vikendice u Srbiji i regionu. Ukupnu cenu vidite pre nego što pošaljete upit.",
+    "imageAlt": "Vikendica u prirodi",
     "search": {
       "destination": "Destinacija",
       "anyDestination": "Sve destinacije",
@@ -115,37 +115,37 @@
     "noResults": "Nema kuća koje odgovaraju vašoj pretrazi.",
     "clearFilters": "Obrišite filtere",
     "invalidDates": "Datum odlaska mora biti posle datuma dolaska.",
-    "metaTitle": "Pretraga vikend kuća | Vikendly",
-    "metaDescription": "Sve vikend kuće na Vikendly-ju: pretraga po destinaciji, datumima i broju gostiju. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
+    "metaTitle": "Pretraga vikendica | Vikendly",
+    "metaDescription": "Sve vikendice na Vikendly-ju: pretraga po destinaciji, datumima i broju gostiju. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
     "seo": {
       "destination": {
         "title": "Vikendice i vikend kuće – {name} | Vikendly",
-        "description": "{name}: {count, plural, one {# vikend kuća} few {# vikend kuće} other {# vikend kuća}} koje je odabrao Vikendly tim. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
-        "text": "Vikend kuće koje je odabrao Vikendly tim. Za svaku vidite ukupnu cenu za vaše datume pre slanja upita, a mi proverimo slobodne termine sa domaćinom i javimo vam se telefonom."
+        "description": "{name}: {count, plural, one {# vikendica} few {# vikendice} other {# vikendica}} koje je odabrao Vikendly tim. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
+        "text": "Vikendice koje je odabrao Vikendly tim. Za svaku vidite ukupnu cenu za vaše datume pre slanja upita, a mi proverimo slobodne termine sa domaćinom i javimo vam se telefonom."
       },
       "mountain": {
         "title": "Planinske vikendice i brvnare | Vikendly",
-        "description": "Planinske vikend kuće i brvnare u Srbiji i regionu. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
+        "description": "Planinske vikendice i brvnare u Srbiji i regionu. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
         "text": "Brvnare i kuće u planinama, za mirne vikende, šetnje i čist vazduh. Za svaku kuću vidite ukupnu cenu za vaše datume pre nego što pošaljete upit."
       },
       "party": {
         "title": "Vikendice za žurke i proslave | Vikendly",
-        "description": "Vikend kuće i prostori za žurke, rođendane i proslave. Jasno piše koliko ljudi primaju, ukupna cena unapred i upit bez obaveze.",
+        "description": "Vikendice i prostori za žurke, rođendane i proslave. Jasno piše koliko ljudi primaju, ukupna cena unapred i upit bez obaveze.",
         "text": "Kuće i prostori za rođendane, proslave i druženja sa više ljudi. Kod svake piše koliko ljudi prima i koja su kućna pravila, pa nema iznenađenja kod domaćina."
       },
       "lake": {
         "title": "Vikendice na jezeru i reci | Vikendly",
-        "description": "Vikend kuće pored jezera i reka u Srbiji i regionu. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
+        "description": "Vikendice pored jezera i reka u Srbiji i regionu. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
         "text": "Kuće pored jezera i reka, za kupanje, pecanje i jutarnju kafu uz vodu. Za svaku kuću vidite ukupnu cenu za vaše datume pre slanja upita."
       },
       "pool": {
         "title": "Vikendice sa bazenom | Vikendly",
-        "description": "Vikend kuće sa bazenom u Srbiji i regionu. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
-        "text": "Vikend kuće sa bazenom, za leto u dvorištu i opuštanje sa društvom ili porodicom. Za svaku kuću vidite ukupnu cenu za vaše datume pre nego što pošaljete upit."
+        "description": "Vikendice sa bazenom u Srbiji i regionu. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
+        "text": "Vikendice sa bazenom, za leto u dvorištu i opuštanje sa društvom ili porodicom. Za svaku kuću vidite ukupnu cenu za vaše datume pre nego što pošaljete upit."
       },
       "family": {
         "title": "Porodične vikendice | Vikendly",
-        "description": "Porodične vikend kuće u Srbiji i regionu, sa dovoljno mesta za sve. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
+        "description": "Porodične vikendice u Srbiji i regionu, sa dovoljno mesta za sve. Ukupna cena unapred, jasna pravila i upit bez obaveze.",
         "text": "Kuće pogodne za porodice: dovoljno mesta, dvorište i mir. Kućna pravila i sve što je uključeno u cenu piše kod svake kuće."
       },
       "apartment": {
@@ -224,7 +224,7 @@
     },
     "eyebrow": "Zašto mi",
     "intro": "Nismo još jedan veliki oglasnik. Biramo manji broj kuća, lično ih proveravamo i pokazujemo sve što treba da znate pre nego što krenete.",
-    "imageAlt": "Ilustracija: vikend kuća u prirodi"
+    "imageAlt": "Ilustracija: vikendica u prirodi"
   },
   "howItWorks": {
     "title": "Kako radi",
@@ -242,7 +242,7 @@
     }
   },
   "ownerCTA": {
-    "title": "Imate vikend kuću? Izdajte je kod nas",
+    "title": "Imate vikendicu? Izdajte je kod nas",
     "description": "Pošaljite nam osnovne podatke o kući, a mi ćemo vas pozvati da se dogovorimo.",
     "form": {
       "name": "Ime i prezime",
@@ -276,12 +276,12 @@
       }
     },
     "moreLink": "Sve o izdavanju preko Vikendly-ja",
-    "bannerTitle": "Imate vikend kuću?",
+    "bannerTitle": "Imate vikendicu?",
     "bannerText": "Izdajte je preko Vikendly-ja. Oglašavanje je besplatno, mi dovodimo goste, a vi odlučujete o cenama i terminima.",
     "bannerButton": "Izdajte svoju kuću"
   },
   "footer": {
-    "tagline": "Pažljivo odabrane vikend kuće u Srbiji i regionu.",
+    "tagline": "Pažljivo odabrane vikendice u Srbiji i regionu.",
     "linksTitle": "Informacije",
     "languageTitle": "Jezik",
     "links": {
@@ -460,7 +460,7 @@
       "partyPrice": "Cena žurke (radnim danima / vikend): {levels}. Plaća se jednom po boravku."
     },
     "mobilePriceParty": "od {price} po žurci",
-    "shareText": "{name}, {destination} – vikend kuća na Vikendly-ju:",
+    "shareText": "{name}, {destination} – vikendica na Vikendly-ju:",
     "reviews": {
       "title": "Utisci gostiju",
       "starsLabel": "{average} od 5 zvezdica",
@@ -516,11 +516,11 @@
     "link": "Politika privatnosti"
   },
   "owners": {
-    "metaTitle": "Izdajte vikend kuću | Vikendly",
-    "metaDescription": "Izdajte vikend kuću preko Vikendly-ja: besplatna objava, provizija samo na rezervacije koje vam dovedemo, lični obilazak i oznaka „Provereno uživo“.",
+    "metaTitle": "Izdajte vikendicu | Vikendly",
+    "metaDescription": "Izdajte vikendicu preko Vikendly-ja: besplatna objava, provizija samo na rezervacije koje vam dovedemo, lični obilazak i oznaka „Provereno uživo“.",
     "eyebrow": "Za vlasnike",
-    "title": "Izdajte vikend kuću ljudima koji traže baš nju",
-    "intro": "Vikendly je mali, pažljivo biran katalog vikend kuća. Gosti kod nas vide ukupnu cenu i jasna pravila, a mi za vas pronalazimo i proveravamo goste.",
+    "title": "Izdajte vikendicu ljudima koji traže baš nju",
+    "intro": "Vikendly je mali, pažljivo biran katalog vikendica. Gosti kod nas vide ukupnu cenu i jasna pravila, a mi za vas pronalazimo i proveravamo goste.",
     "ctaApply": "Prijavite kuću",
     "ctaHow": "Kako funkcioniše",
     "stepsTitle": "Kako funkcioniše",
@@ -617,7 +617,7 @@
     "guestsText": "Najbrže je da pošaljete upit sa stranice kuće. Proverimo termin sa vlasnikom i javimo vam se.",
     "guestsLink": "Pogledajte kuće",
     "ownersTitle": "Za vlasnike",
-    "ownersText": "Želite da izdajete vikend kuću preko Vikendly-ja? Pogledajte kako to funkcioniše i prijavite kuću.",
+    "ownersText": "Želite da izdajete vikendicu preko Vikendly-ja? Pogledajte kako to funkcioniše i prijavite kuću.",
     "ownersLink": "Za vlasnike",
     "noDirect": "Kontakt podaci će uskoro biti ovde. Do tada nam pišite preko upita na stranici kuće ili prijave za vlasnike."
   },
@@ -645,7 +645,7 @@
   },
   "faq": {
     "metaTitle": "Česta pitanja za goste | Vikendly",
-    "metaDescription": "Kako ide upit, plaćanje i kapara, otkazivanje, ulazak i izlazak, ljubimci i žurke u vikend kućama na Vikendly-ju.",
+    "metaDescription": "Kako ide upit, plaćanje i kapara, otkazivanje, ulazak i izlazak, ljubimci i žurke u vikendicama na Vikendly-ju.",
     "eyebrow": "Za goste",
     "title": "Česta pitanja",
     "intro": "Sve što gosti najčešće pitaju pre nego što pošalju upit. Ako ovde nema odgovora, javite nam se.",
@@ -747,7 +747,7 @@
     "nights": "{count, plural, one {# noć} few {# noći} other {# noći}}, {dates}",
     "seeAll": "Sve slobodne kuće",
     "freeCount": "{count, plural, one {# slobodna kuća} few {# slobodne kuće} other {# slobodnih kuća}}",
-    "metaTitle": "{name}: slobodne vikend kuće | Vikendly",
+    "metaTitle": "{name}: slobodne vikendice | Vikendly",
     "howItWorks": "Cene su za ceo boravak u ovim danima. Na stranici kuće možete promeniti datume i broj gostiju i poslati besplatan upit, a mi proveravamo sa vlasnikom.",
     "empty": "Sve kuće za ove praznike su trenutno popunjene. Javite nam se i pokušaćemo da nađemo nešto za vas.",
     "contact": "Kontaktirajte nas",
