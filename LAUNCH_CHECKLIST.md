@@ -39,6 +39,10 @@ Nothing open. Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 202
 
 ---
 
+## Done (30 Nov 2026)
+
+- [x] "Šta kuća ima": 134 options in 14 groups (sauna, bazen, kaca, veš mašina, kotlić, igralište…), grouped in admin, icons on the house page. Migration `0025_more_amenities.sql` run 30 Nov.
+
 ## Done (18 Nov 2026, admin)
 
 - **Admin redesign:** green sidebar menu (phones: menu row on top) with counters; new **Pregled** home

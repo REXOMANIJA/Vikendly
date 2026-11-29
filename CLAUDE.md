@@ -20,7 +20,7 @@ Supabase. Alerts: Telegram bot @VikendlyBot.
   words, no jargon. Show results (what changed on the site), not code.
 - **"Save and upload" = commit and push to `main`.** Never commit or push without being asked.
   Before pushing, scan the staged diff for secrets (Telegram token, keys) and leftover `TEMP-PREVIEW`.
-- **Database changes:** write a new numbered file in `supabase/migrations/` (next is `0025_…`), make
+- **Database changes:** write a new numbered file in `supabase/migrations/` (next is `0026_…`), make
   it safe to run twice (`if not exists`, `create or replace`, guarded `update`s), and ask the owner
   to run it in Supabase → SQL Editor. Never assume it ran: check with a read-only REST query using
   the publishable key from `.env.local` (e.g. `curl "$URL/rest/v1/table?select=col&limit=1" -H "apikey: $KEY"`).
@@ -63,6 +63,9 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
   owner application) with rate limits (`lib/notify.ts`) and Telegram alerts.
 - `components/house/PriceCalculator.tsx` – booking box. `components/search/SearchFilters.tsx` – filter
   bar. `components/admin/HouseForm.tsx` + `UnitsEditor.tsx`, `PartyPricesEditor.tsx`, `GroupPricesEditor.tsx`.
+- Amenities ("Šta kuća ima"): catalogue, groups and order in `lib/amenities.ts`, icons in
+  `components/house/amenity-icons.ts`, labels in locales `amenities`; a new option also needs a row in the
+  `amenities` table (migration). Test `__tests__/amenities.test.ts` checks all three agree.
 - Texts: `locales/sr/common.json` and `locales/en/common.json` – **always add both**. Legal texts:
   `content/legal.ts`. Business details: `lib/site.ts`.
 - SEO: `lib/seo.ts` (`localizedAlternates` – every public page sets its canonical), `app/sitemap.ts`,
@@ -98,7 +101,7 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
 
 ## Database status
 
-Migrations **0001–0012 have all been run** in Supabase (checked 12 Nov 2026). **0013 (venues, reviews) run 13 Nov. 0014 (free-text rules) run (checked 13 Nov). 0015 (nearby text), 0016 (holidays, special prices) and 0017 (holiday read fix, party holiday prices) run 13 Nov. 0018 (5 demo houses) run 16 Nov. 0019 (5 more demo houses) run 16 Nov. 0020 (5 real partner houses from Booking.com) and 0021 (3 more: Vila Lučić, Blue River, Etno selo Komarnica), run 16 Nov. 0022 (deleted the 10 demo houses) run 16 Nov; demo photos removed.** **0023 (anon may not read houses.address: column-level grant) run (checked 18 Nov). 0024 (3 Airbnb partner houses: Kod male kolibe, Gorska Vila Kopaonik, Apartman Meri) written 18 Nov – check whether it ran.** Tables of note:
+Migrations **0001–0012 have all been run** in Supabase (checked 12 Nov 2026). **0013 (venues, reviews) run 13 Nov. 0014 (free-text rules) run (checked 13 Nov). 0015 (nearby text), 0016 (holidays, special prices) and 0017 (holiday read fix, party holiday prices) run 13 Nov. 0018 (5 demo houses) run 16 Nov. 0019 (5 more demo houses) run 16 Nov. 0020 (5 real partner houses from Booking.com) and 0021 (3 more: Vila Lučić, Blue River, Etno selo Komarnica), run 16 Nov. 0022 (deleted the 10 demo houses) run 16 Nov; demo photos removed.** **0023 (anon may not read houses.address: column-level grant) run (checked 18 Nov). 0024 (3 Airbnb partner houses: Kod male kolibe, Gorska Vila Kopaonik, Apartman Meri) run (checked 30 Nov). 0025 (134 amenity options, "Šta kuća ima") run (checked 30 Nov).** Tables of note:
 `houses`, `house_units`, `house_price_tiers`, `house_photos`, `booking_requests` (with `details`,
 `party_guests`), `reviews` (0013: token link per confirmed booking, approved before public), `owner_applications`, `rate_limits`, `destinations` (id = URL slug, fixed after
 creation). **Address privacy:** the public site never reads `houses.address` (lib/data.ts reads named

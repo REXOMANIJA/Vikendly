@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Trash2, X, Check, Plus, MapPin, BadgeCheck } from 'lucide-react';
 import sr from '@/locales/sr/common.json';
 import { slugify } from '@/lib/slug';
+import { amenityGroupsFor } from '@/lib/amenities';
 import { createBrowserAdminClient } from '@/lib/supabase/browser';
 import { deleteHouse, resolveMapsLink, saveHouse, type HouseInput } from '@/app/admin/actions';
 import { mapEmbedUrl } from '@/lib/maps';
@@ -612,14 +613,22 @@ export default function HouseForm({
             </Chip>
           ))}
         </div>
-        <h2 className={`${h2} pt-2`}>Šta kuća ima</h2>
-        <div className="flex flex-wrap gap-2">
-          {options.amenityIds.map((id) => (
-            <Chip key={id} active={form.amenity_ids.includes(id)} onClick={() => toggleIn('amenity_ids', id)}>
-              {(sr.amenities as Record<string, string>)[id] ?? id}
-            </Chip>
-          ))}
-        </div>
+        <h2 className={`${h2} pt-2`}>
+          Šta kuća ima{' '}
+          <span className="text-sm font-normal text-text/60">(izabrano: {form.amenity_ids.length})</span>
+        </h2>
+        {amenityGroupsFor(options.amenityIds).map((group) => (
+          <div key={group.id}>
+            <h3 className="mb-2 text-sm font-semibold text-text/70">{group.label}</h3>
+            <div className="flex flex-wrap gap-2">
+              {group.ids.map((id) => (
+                <Chip key={id} active={form.amenity_ids.includes(id)} onClick={() => toggleIn('amenity_ids', id)}>
+                  {(sr.amenities as Record<string, string>)[id] ?? id}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* ── Pravila ── */}

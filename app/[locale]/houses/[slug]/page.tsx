@@ -5,16 +5,6 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   ArrowLeft,
-  Wifi,
-  Car,
-  CookingPot,
-  Flame,
-  Beef,
-  Armchair,
-  Tv,
-  AirVent,
-  Heater,
-  WashingMachine,
   Check,
   X,
   Clock,
@@ -29,10 +19,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import AmenityList from '@/components/house/AmenityList';
+import { amenityIcons } from '@/components/house/amenity-icons';
+import { sortAmenities } from '@/lib/amenities';
 import { summarizeRules, type RuleAnswer } from '@/lib/rules';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import { formatDate, formatDateRange, formatVisitMonth, parseDateParam } from '@/lib/dates';
-import type { LucideIcon } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { site } from '@/lib/site';
@@ -56,19 +47,6 @@ import HouseCard from '@/components/cards/HouseCard';
 import MobileBookingBar from '@/components/house/MobileBookingBar';
 
 type Params = Promise<{ locale: string; slug: string }>;
-
-const amenityIcons: Record<string, LucideIcon> = {
-  wifi: Wifi,
-  parking: Car,
-  kitchen: CookingPot,
-  fireplace: Flame,
-  bbq: Beef,
-  terrace: Armchair,
-  tv: Tv,
-  ac: AirVent,
-  heating: Heater,
-  washer: WashingMachine,
-};
 
 const eur = (n: number) => `€${n}`;
 
@@ -111,6 +89,8 @@ export default async function HousePage({ params }: { params: Params }) {
 
   const t = await getTranslations('house');
   const tAmenity = await getTranslations('amenities');
+  // Catalogue order; ids without a label (removed options) are skipped
+  const amenityIds = sortAmenities(house.amenities).filter((id) => tAmenity.has(id as 'wifi'));
   const tCountry = await getTranslations('destinations.countries');
   const [destinations, similar, reviews] = await Promise.all([
     getDestinations(),
@@ -177,7 +157,7 @@ export default async function HousePage({ params }: { params: Params }) {
   // Quick links to the parts of this page (desktop)
   const sectionLinks = [
     { id: 'opis', label: t('nav.about') },
-    house.amenities.length > 0 && { id: 'sadrzaj', label: t('nav.amenities') },
+    amenityIds.length > 0 && { id: 'sadrzaj', label: t('nav.amenities') },
     withUnits && { id: 'delovi', label: t('nav.units') },
     { id: 'pravila', label: t('nav.rules') },
     house.rating && { id: 'ocene', label: t('nav.reviews') },
@@ -302,14 +282,14 @@ export default async function HousePage({ params }: { params: Params }) {
               </p>
             </section>
 
-            {house.amenities.length > 0 && (
+            {amenityIds.length > 0 && (
               <section id="sadrzaj" className="scroll-mt-40">
                 <h2 className="font-serif text-2xl font-bold text-primary">{t('amenitiesTitle')}</h2>
                 <AmenityList
-                  moreLabel={t('amenitiesMore', { count: house.amenities.length })}
+                  moreLabel={t('amenitiesMore', { count: amenityIds.length })}
                   lessLabel={t('amenitiesLess')}
                 >
-                  {house.amenities.map((id) => {
+                  {amenityIds.map((id) => {
                     const Icon = amenityIcons[id] ?? Check;
                     return (
                       <span key={id} className="contents">
