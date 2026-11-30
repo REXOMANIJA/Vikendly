@@ -20,6 +20,8 @@ export interface Bookable {
   partyOnly: boolean;
   capacity: number;
   dayCapacity?: number;
+  /** Priced by everyone there that day (up to the daytime limit), not only by who sleeps */
+  dayPricing: boolean;
   pricing: PricingRule;
   rules: HouseRules;
   partyPrices: PartyPrice[];
@@ -36,6 +38,7 @@ export function getBookables(house: House): Bookable[] {
         partyOnly: false,
         capacity: house.capacity,
         dayCapacity: house.dayCapacity,
+        dayPricing: house.dayPricing === true && (house.dayCapacity ?? 0) > house.capacity,
         pricing: house.pricing,
         rules: house.rules,
         partyPrices: [],
@@ -48,6 +51,7 @@ export function getBookables(house: House): Bookable[] {
     partyOnly: u.partyOnly === true,
     capacity: u.capacity,
     dayCapacity: u.dayCapacity,
+    dayPricing: u.partyOnly !== true && u.dayPricing === true && (u.dayCapacity ?? 0) > u.capacity,
     // The minimum stay is set for the whole listing
     pricing: {
       weekdayPrice: u.weekdayPrice,
@@ -64,7 +68,8 @@ export function getBookables(house: House): Bookable[] {
 
 /**
  * Nightly rates for a group of `guests`: the smallest group price that fits,
- * otherwise the whole-house price.
+ * otherwise the whole-house price (the price for `capacity` people: beds, or for a place
+ * priced by day the daytime limit).
  */
 function ratesFor(pricing: PricingRule, capacity: number, guests: number) {
   const tier = [...(pricing.tiers ?? [])]
@@ -78,7 +83,7 @@ export function getNightlyRates(
   house: House,
   guests: number
 ): { weekdayPrice: number; weekendPrice: number; tier?: PriceTier } {
-  return ratesFor(house.pricing, house.capacity, guests);
+  return ratesFor(house.pricing, guestLimit(getBookables(house)[0]), guests);
 }
 
 /**
@@ -86,6 +91,22 @@ export function getNightlyRates(
  * for one day and priced by the number of people, so cards show "od €X po žurci".
  */
 export const isVenue = (house: House) => hasUnits(house) && house.units!.every((u) => u.partyOnly);
+
+/**
+ * Most people a guest can book a place with beds for: who sleeps there, or for a place priced
+ * by day everyone there that day (its daytime limit). Group prices go up to this number.
+ */
+export const guestLimit = (b: Bookable) => (b.dayPricing ? partyLimit(b) : b.capacity);
+
+/** Some place in the listing is priced by everyone there that day (a venue, or dayPricing) */
+export const pricedByDay = (house: House) =>
+  isVenue(house) || getBookables(house).some((b) => !b.partyOnly && b.dayPricing);
+
+/**
+ * Most people a listing can have at once during the day (party, celebration, gathering): its
+ * biggest space – a party-only space, or a place with beds and its daytime limit.
+ */
+export const dayLimitOf = (house: House) => Math.max(0, ...getBookables(house).map(partyLimit));
 
 /** Most people a listing can take: overnight guests, or for a venue its biggest party space */
 export const maxGuestsOf = (house: House) =>
@@ -127,24 +148,25 @@ export function groupOption(house: House, guests: number): GroupOption | undefin
   const people = Math.max(guests, 1);
   if (isVenue(house)) return undefined;
   if (!hasUnits(house)) {
-    if (house.capacity < people) return undefined;
-    return { capacity: house.capacity, weekdayPrice: ratesFor(house.pricing, house.capacity, people).weekdayPrice, units: [] };
+    const limit = guestLimit(getBookables(house)[0]);
+    if (limit < people) return undefined;
+    return { capacity: limit, weekdayPrice: ratesFor(house.pricing, limit, people).weekdayPrice, units: [] };
   }
   const units = getBookables(house).filter((u) => !u.partyOnly);
   if (!units.length || units.length > 12) return undefined;
   let best: { picked: number[]; capacity: number; price: number } | undefined;
   for (let mask = 1; mask < 1 << units.length; mask++) {
     const picked = units.map((_, i) => i).filter((i) => mask & (1 << i));
-    const capacity = picked.reduce((sum, i) => sum + units[i].capacity, 0);
+    const capacity = picked.reduce((sum, i) => sum + guestLimit(units[i]), 0);
     if (capacity < people) continue;
     // Fill the biggest units first; each is priced for the people in it (smaller-group prices)
     let left = people;
     const price = [...picked]
-      .sort((a, b) => units[b].capacity - units[a].capacity)
+      .sort((a, b) => guestLimit(units[b]) - guestLimit(units[a]))
       .reduce((sum, i) => {
-        const here = Math.max(1, Math.min(units[i].capacity, left));
+        const here = Math.max(1, Math.min(guestLimit(units[i]), left));
         left -= here;
-        return sum + ratesFor(units[i].pricing, units[i].capacity, here).weekdayPrice;
+        return sum + ratesFor(units[i].pricing, guestLimit(units[i]), here).weekdayPrice;
       }, 0);
     const better =
       !best ||
@@ -229,12 +251,15 @@ export function stayMinNights(house: House, checkIn: Date, checkOut: Date): numb
 
 /** Price for a stay: each night at the weekday or weekend rate for this group size. No extra fees. */
 export function calculateTotalPrice(house: House, checkIn: Date, checkOut: Date, guests: number): PriceCalculation {
-  return priceNights(house.pricing, house.capacity, checkIn, checkOut, guests);
+  return priceNights(house.pricing, guestLimit(getBookables(house)[0]), checkIn, checkOut, guests);
 }
 
-/** Overnight price for one unit (or the whole house) */
+/**
+ * Overnight price for one unit (or the whole house). For a place priced by day, `guests` is
+ * everyone there that day; sleeping is included.
+ */
 export function calculateBookablePrice(b: Bookable, checkIn: Date, checkOut: Date, guests: number): PriceCalculation {
-  return priceNights(b.pricing, b.capacity, checkIn, checkOut, guests);
+  return priceNights(b.pricing, guestLimit(b), checkIn, checkOut, guests);
 }
 
 /**
@@ -285,9 +310,9 @@ export function quoteStay(house: House, checkIn: Date, checkOut: Date, guests: n
   const priceSet = (picked: number[]) => {
     let left = Math.max(guests, 1);
     return [...picked]
-      .sort((a, b) => units[b].capacity - units[a].capacity)
+      .sort((a, b) => guestLimit(units[b]) - guestLimit(units[a]))
       .map((i) => {
-        const here = Math.max(1, Math.min(units[i].capacity, left));
+        const here = Math.max(1, Math.min(guestLimit(units[i]), left));
         left -= here;
         return { i, price: calculateBookablePrice(units[i], checkIn, checkOut, here) };
       });
@@ -299,7 +324,7 @@ export function quoteStay(house: House, checkIn: Date, checkOut: Date, guests: n
   if (units.length <= 12) {
     for (let mask = 1; mask < 1 << units.length; mask++) {
       const picked = all.filter((i) => mask & (1 << i));
-      if (picked.reduce((sum, i) => sum + units[i].capacity, 0) < guests) continue;
+      if (picked.reduce((sum, i) => sum + guestLimit(units[i]), 0) < guests) continue;
       const priced = priceSet(picked);
       const total = priced.reduce((sum, p) => sum + p.price.total, 0);
       if (total < bestTotal) {

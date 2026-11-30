@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { localizedAlternates } from '@/lib/seo';
 import { getHouses, getDestinations, getCategories, getCategoryBySlug, getHouseCountsByDestination } from '@/lib/data';
-import { getLowestNightlyPrice, isVenue, maxGuestsOf, quoteStay } from '@/lib/pricing';
+import { dayLimitOf, getLowestNightlyPrice, isVenue, maxGuestsOf, pricedByDay, quoteStay } from '@/lib/pricing';
 import { recommendHouses } from '@/lib/ranking';
 import { parseDateParam } from '@/lib/dates';
 import { slugify } from '@/lib/slug';
@@ -26,6 +26,8 @@ type SearchParams = {
   checkIn?: string;
   checkOut?: string;
   guests?: string;
+  /** People during the day (party, celebration, gathering) */
+  day?: string;
   budget?: string;
   /** price-asc | price-desc | capacity; empty = recommended */
   sort?: string;
@@ -123,6 +125,11 @@ export default async function SearchPage({
   const destination = sp.destination ? destinations.find((d) => d.slug === sp.destination) : undefined;
   const category = sp.category ? await getCategoryBySlug(sp.category) : undefined;
   const guests = sp.guests ? parseInt(sp.guests, 10) || undefined : undefined;
+  const dayPeople = sp.day ? parseInt(sp.day, 10) || undefined : undefined;
+  // People the price is for: a place priced by day (or a venue) counts everyone there that day,
+  // other houses the people who sleep over
+  const peopleFor = (house: (typeof houses)[number]) =>
+    dayPeople && pricedByDay(house) ? Math.max(dayPeople, guests ?? 0) : guests;
   const budget = sp.budget ? parseInt(sp.budget, 10) || undefined : undefined;
   const checkIn = parseDateParam(sp.checkIn);
   const checkOut = parseDateParam(sp.checkOut);
@@ -143,13 +150,15 @@ export default async function SearchPage({
       if (category && !house.categoryIds.includes(category.id)) return false;
       // Venues (no beds) count the people their party space takes
       if (guests && maxGuestsOf(house) < guests) return false;
+      // Party / gathering: any house that takes this many people at once during the day
+      if (dayPeople && dayLimitOf(house) < dayPeople) return false;
       if (onlyVerified && !house.verifiedAt) return false;
       if (queryWords.length && !matchesQuery(house.name, destinationOf(house.destinationId)?.name)) return false;
       return true;
     })
     .map((house) => ({
       house,
-      quote: canQuote && checkIn && checkOut ? quoteStay(house, checkIn, checkOut, guests ?? 1) : undefined,
+      quote: canQuote && checkIn && checkOut ? quoteStay(house, checkIn, checkOut, peopleFor(house) ?? 1) : undefined,
     }))
     // Budget is for the whole stay, so it only applies once dates are known
     .filter(({ quote }) => !(budget && quote && quote.total > budget));
@@ -173,7 +182,7 @@ export default async function SearchPage({
   );
 
   // Empty results: suggest dropping one filter at a time, and show a few other houses
-  const removable = (['checkIn', 'budget', 'guests', 'destination', 'category', 'q', 'verified'] as const).filter(
+  const removable = (['checkIn', 'budget', 'guests', 'day', 'destination', 'category', 'q', 'verified'] as const).filter(
     (key) => sp[key]
   );
   const without = (key: (typeof removable)[number]) =>
@@ -209,11 +218,19 @@ export default async function SearchPage({
     stayQuery.checkOut = sp.checkOut;
   }
   if (guests) stayQuery.guests = String(guests);
+  // Each house page gets the number its booking box asks for
+  const stayQueryFor = (house: (typeof houses)[number]) => {
+    const people = peopleFor(house);
+    return people ? { ...stayQuery, guests: String(people) } : stayQuery;
+  };
 
   // Map view: houses with a map pin, with the same price the card shows
   const tCard = await getTranslations('houseCard');
   const euro = (n: number) => `€${Math.round(n)}`;
-  const linkSuffix = Object.keys(stayQuery).length ? `?${new URLSearchParams(stayQuery)}` : '';
+  const linkSuffix = (house: (typeof houses)[number]) => {
+    const query = stayQueryFor(house);
+    return Object.keys(query).length ? `?${new URLSearchParams(query)}` : '';
+  };
   const mapPoints: MapPoint[] = results.flatMap(({ house, quote }) => {
     const { lat, lng } = house.location;
     if (lat == null || lng == null) return [];
@@ -228,7 +245,7 @@ export default async function SearchPage({
         lng,
         href:
           getPathname({ locale: locale as Locale, href: { pathname: '/houses/[slug]', params: { slug: house.slug } } }) +
-          linkSuffix,
+          linkSuffix(house),
         pin: euro(quote ? quote.total : lowest),
         price: quote
           ? `${euro(quote.total)} ${tCard('totalWord')}`
@@ -336,8 +353,8 @@ export default async function SearchPage({
                 house={house}
                 destinationName={destinationOf(house.destinationId)?.name}
                 quote={quote}
-                guests={guests}
-                linkQuery={stayQuery}
+                guests={peopleFor(house)}
+                linkQuery={stayQueryFor(house)}
               />
             ))}
           </div>

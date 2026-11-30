@@ -34,6 +34,8 @@ export type AdminHouse = {
   destination_id: string;
   capacity: number;
   day_capacity: number | null;
+  /** Price by everyone there that day (migration 0027; missing before it) */
+  day_pricing?: boolean;
   bedrooms: number | null;
   bathrooms: number | null;
   weekday_price: number;
@@ -94,6 +96,8 @@ export type AdminUnit = {
   name: string;
   capacity: number;
   day_capacity: number | null;
+  /** Price by everyone there that day (migration 0027) */
+  day_pricing: boolean;
   weekday_price: number;
   weekend_price: number;
   parties_allowed: boolean;
@@ -377,6 +381,7 @@ export async function getHouseForAdmin(id: string): Promise<AdminHouse | null> {
         name: u.name,
         capacity: u.capacity,
         day_capacity: u.day_capacity,
+        day_pricing: u.day_pricing === true,
         weekday_price: Number(u.weekday_price),
         weekend_price: Number(u.weekend_price),
         parties_allowed: u.parties_allowed,

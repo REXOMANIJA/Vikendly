@@ -53,9 +53,11 @@ export default function SearchFilters({
   // Typed fields only apply on Enter / leaving the field, so results don't jump while typing
   const [q, setQ] = useState(values.q ?? '');
   const [guests, setGuests] = useState(values.guests ?? '');
+  const [day, setDay] = useState(values.day ?? '');
   const [budget, setBudget] = useState(values.budget ?? '');
   useEffect(() => setQ(values.q ?? ''), [values.q]);
   useEffect(() => setGuests(values.guests ?? ''), [values.guests]);
+  useEffect(() => setDay(values.day ?? ''), [values.day]);
   useEffect(() => setBudget(values.budget ?? ''), [values.budget]);
   // Dates are kept here until both are picked, then searched
   const [dates, setDates] = useState({ checkIn: values.checkIn ?? '', checkOut: values.checkOut ?? '' });
@@ -72,13 +74,13 @@ export default function SearchFilters({
     return Number.isFinite(n) && n > 0 ? String(Math.min(n, max)) : '';
   };
 
-  const activeCount = ['destination', 'category', 'checkIn', 'guests', 'budget', 'q', 'verified'].filter(
+  const activeCount = ['destination', 'category', 'checkIn', 'guests', 'day', 'budget', 'q', 'verified'].filter(
     (k) => values[k as keyof SearchValues]
   ).length;
 
   // Order follows how guests think: where → when → how many → budget; a house name is rare, so last
   const fields = (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1.3fr_0.6fr_0.7fr_1fr]">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1.25fr_0.55fr_0.75fr_0.65fr_0.9fr]">
       <div>
         <label htmlFor="f-destination" className={labelClass}>
           {t('destination')}
@@ -129,6 +131,26 @@ export default function SearchFilters({
           onKeyDown={(e) => e.key === 'Enter' && apply({ guests: clean(guests, 100) || undefined })}
           className={fieldClass}
         />
+      </div>
+      <div>
+        <label htmlFor="f-day" className={labelClass} title={t('dayHint')}>
+          {t('day')}
+        </label>
+        <input
+          id="f-day"
+          type="number"
+          min={1}
+          max={300}
+          inputMode="numeric"
+          placeholder="—"
+          aria-describedby="f-day-hint"
+          value={day}
+          onChange={(e) => setDay(e.target.value)}
+          onBlur={() => clean(day, 300) !== (values.day ?? '') && apply({ day: clean(day, 300) || undefined })}
+          onKeyDown={(e) => e.key === 'Enter' && apply({ day: clean(day, 300) || undefined })}
+          className={fieldClass}
+        />
+        <span id="f-day-hint" className="sr-only">{t('dayHint')}</span>
       </div>
       <div>
         <label htmlFor="f-budget" className={labelClass}>
@@ -315,7 +337,7 @@ export default function SearchFilters({
             {activeCount > 0 && (
               <button
                 type="button"
-                onClick={() => apply({ q: undefined, destination: undefined, category: undefined, checkIn: undefined, checkOut: undefined, guests: undefined, budget: undefined, verified: undefined })}
+                onClick={() => apply({ q: undefined, destination: undefined, category: undefined, checkIn: undefined, checkOut: undefined, guests: undefined, day: undefined, budget: undefined, verified: undefined })}
                 className="text-sm font-medium text-accent-dark hover:underline"
               >
                 {t('clear')}

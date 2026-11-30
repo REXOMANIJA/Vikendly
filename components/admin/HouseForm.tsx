@@ -428,11 +428,33 @@ export default function HouseForm({
       {/* ── Cene ── */}
       <section className={box} id="cene">
         <h2 className={h2}>Cene</h2>
+        {/* How the price is counted: by who sleeps (usual) or by everyone there that day */}
+        {!hasUnits && (
+          <label id="field-day_pricing" className="flex cursor-pointer items-start gap-3 rounded-xl bg-background p-4">
+            <input type="checkbox" className="mt-1 size-5 accent-primary" checked={form.day_pricing === true}
+              onChange={(e) => set('day_pricing', e.target.checked)} />
+            <span>
+              <span className="block font-semibold text-primary">Cena zavisi od broja ljudi tokom dana</span>
+              <span className="block text-sm text-text/70">
+                Za kuće za proslave: cena se računa po tome koliko ljudi ukupno dolazi tog dana (do „Tokom dana
+                najviše“), a ne samo po onima koji spavaju. Noćenje je uključeno u cenu. Npr. spava 12, a do 10 ljudi
+                €250, do 20 ljudi €300, do 30 ljudi €400.
+              </span>
+            </span>
+          </label>
+        )}
         <p className="text-sm text-text/70">
           {hasUnits
             ? 'Cene se unose za svaku jedinicu posebno, u delu „Delovi objekta“. Ovde je samo najmanji broj noći, za ceo objekat.'
-            : `Cena cele kuće važi za grupu do ${form.capacity || '…'} osoba.`}
+            : form.day_pricing
+              ? `Glavna cena važi za do ${form.day_capacity || '…'} ljudi tokom dana (spava do ${form.capacity || '…'}). Manje grupe unesite ispod.`
+              : `Cena cele kuće važi za grupu do ${form.capacity || '…'} osoba.`}
         </p>
+        {!hasUnits && form.day_pricing && !(Number(form.day_capacity) > Number(form.capacity)) && (
+          <p className="rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent-dark">
+            Upišite „Tokom dana najviše“ (u delu Kapacitet) – veće od broja osoba za noćenje.
+          </p>
+        )}
         <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
           {([
             ['weekday_price', 'Radnim danima (€/noć)'],
@@ -455,10 +477,14 @@ export default function HouseForm({
         {!hasUnits && (
         <div id="field-price_tiers" className="space-y-3 rounded-xl bg-background p-4">
           <div>
-            <h3 className="font-semibold text-primary">Cene za manje grupe <span className="font-normal text-text/60">(opciono)</span></h3>
+            <h3 className="font-semibold text-primary">
+              {form.day_pricing ? 'Cene po broju ljudi tokom dana' : 'Cene za manje grupe'}{' '}
+              <span className="font-normal text-text/60">(opciono)</span>
+            </h3>
             <p className="text-sm text-text/70">
-              Npr. „do 4 osobe: €80 / €110“. Sajt automatski bira najmanju grupu u koju gosti staju,
-              a za veće grupe važi cena cele kuće.
+              {form.day_pricing
+                ? 'Npr. „do 10: €250“, „do 20: €300“. Broj je ukupno ljudi tog dana, i može biti veći od broja kreveta. Sajt bira najmanju grupu u koju staju, a za najveću važi glavna cena iznad.'
+                : 'Npr. „do 4 osobe: €80 / €110“. Sajt automatski bira najmanju grupu u koju gosti staju, a za veće grupe važi cena cele kuće.'}
             </p>
           </div>
           {form.price_tiers.map((tier, i) => (

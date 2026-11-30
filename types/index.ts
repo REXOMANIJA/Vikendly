@@ -55,6 +55,11 @@ export interface HouseUnit {
   capacity: number;
   /** People allowed at a party or gathering, if more than sleep */
   dayCapacity?: number;
+  /**
+   * Price depends on everyone there that day (up to dayCapacity), not only on who sleeps: group
+   * prices may go up to dayCapacity, the unit price is for dayCapacity people (migration 0027)
+   */
+  dayPricing?: boolean;
   weekdayPrice: number;
   weekendPrice: number;
   /** Cheaper prices for smaller groups in this unit */
@@ -130,6 +135,12 @@ export interface House {
   capacity: number;
   /** Guests allowed for a party or daytime gathering, if the owner allows more than sleep */
   dayCapacity?: number;
+  /**
+   * Price depends on everyone there that day (up to dayCapacity), e.g. up to 10 people €250,
+   * up to 30 €400, while only `capacity` sleep. The house price is for dayCapacity people and
+   * group prices may go up to it. Sleeping is included, not charged extra (migration 0027).
+   */
+  dayPricing?: boolean;
   bedrooms?: number;
   bathrooms?: number;
   pricing: PricingRule;

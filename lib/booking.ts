@@ -1,5 +1,5 @@
 import type { House, PriceCalculation } from '@/types';
-import { calculateBookablePrice, countNights, getBookables, getPartyPrice, isWeekendDay, partyLimit, quoteStay, type Bookable } from '@/lib/pricing';
+import { calculateBookablePrice, countNights, getBookables, getPartyPrice, guestLimit, isWeekendDay, partyLimit, quoteStay, type Bookable } from '@/lib/pricing';
 
 /**
  * What a guest asks for: one line per unit (or one line for a whole house), each with the
@@ -10,7 +10,10 @@ import { calculateBookablePrice, countNights, getBookables, getPartyPrice, isWee
 export type Selection = {
   /** Unit id, or WHOLE_HOUSE for a listing without units */
   id: string;
-  /** People sleeping there (0 for a party-only space) */
+  /**
+   * People sleeping there (0 for a party-only space). For a place priced by day: everyone there
+   * that day (up to its daytime limit), of whom up to its beds sleep over.
+   */
   guests: number;
   /** People at a party-only space (0 for places with beds) */
   partyGuests: number;
@@ -52,7 +55,7 @@ export function checkSelection(house: House, selections: Selection[]): Selection
       if (s.partyGuests < 1) return { code: 'partyTooFew', unit: b.name, min: 1 };
       if (s.partyGuests > partyLimit(b)) return { code: 'partyTooMany', unit: b.name, max: partyLimit(b) };
     } else {
-      if (s.guests < 1 || s.guests > b.capacity) return { code: 'guests', unit: b.name, max: b.capacity };
+      if (s.guests < 1 || s.guests > guestLimit(b)) return { code: 'guests', unit: b.name, max: guestLimit(b) };
       // Places with beds have no party option (only a daytime limit, shown as information)
       if (s.partyGuests > 0) return { code: 'partyNotAllowed', unit: b.name };
     }
@@ -104,8 +107,8 @@ export function suggestSelection(house: House, guests: number, unitNames?: strin
   // Fill the biggest units first, like quoteStay, so the price matches the one on the cards
   let left = Math.max(guests, 1);
   const people = new Map<string, number>();
-  for (const b of [...picked].sort((a, c) => c.capacity - a.capacity)) {
-    const here = Math.max(1, Math.min(b.capacity, left));
+  for (const b of [...picked].sort((a, c) => guestLimit(c) - guestLimit(a))) {
+    const here = Math.max(1, Math.min(guestLimit(b), left));
     left -= here;
     people.set(b.id, here);
   }

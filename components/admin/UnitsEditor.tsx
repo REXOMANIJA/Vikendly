@@ -24,6 +24,8 @@ export type UnitFormRow = {
   price_tiers: GroupPriceRow[];
   /** Rented only for parties: no beds, priced by number of people (party_prices) */
   party_only: boolean;
+  /** Priced by everyone there that day (up to day_capacity), not only by who sleeps */
+  day_pricing?: boolean;
 };
 
 export const emptyUnit = (): UnitFormRow => ({
@@ -41,6 +43,7 @@ export const emptyUnit = (): UnitFormRow => ({
   party_prices: [],
   price_tiers: [],
   party_only: false,
+  day_pricing: false,
 });
 
 const input =
@@ -175,6 +178,7 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
               rows={u.price_tiers}
               onChange={(price_tiers) => update(i, { price_tiers })}
               capacity={Number(u.capacity) || undefined}
+              dayLimit={u.day_pricing ? Number(u.day_capacity) || undefined : undefined}
             />
 
             <div className="grid gap-3 sm:grid-cols-3">
@@ -209,6 +213,22 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
                 <p className="mt-1 text-xs text-text/60">Opciono, npr. 15 kada spava 6. Prazno = koliko i za noćenje.</p>
               </div>
             </div>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3">
+              <input type="checkbox" className="mt-1 size-5 accent-primary" checked={u.day_pricing === true}
+                onChange={(e) => update(i, { day_pricing: e.target.checked })} />
+              <span>
+                <span className="block font-medium">Cena zavisi od broja ljudi tokom dana</span>
+                <span className="block text-xs text-text/60">
+                  Cena se računa po tome koliko ljudi ukupno dolazi tog dana (do „tokom dana najviše“), noćenje je
+                  uključeno. Cena iznad važi za najviše ljudi, a manje grupe unesite u „Cene po broju ljudi“.
+                </span>
+                {u.day_pricing && !(Number(u.day_capacity) > Number(u.capacity)) && (
+                  <span className="mt-1 block text-xs font-medium text-accent-dark">
+                    Upišite „tokom dana najviše“ veće od broja osoba za noćenje.
+                  </span>
+                )}
+              </span>
+            </label>
             </>
             )}
           </div>

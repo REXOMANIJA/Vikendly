@@ -6,6 +6,8 @@ export type SearchValues = {
   checkIn?: string;
   checkOut?: string;
   guests?: string;
+  /** People during the day (party, celebration): houses that take this many at once */
+  day?: string;
   budget?: string;
   verified?: string;
   sort?: string;

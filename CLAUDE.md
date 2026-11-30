@@ -20,7 +20,7 @@ Supabase. Alerts: Telegram bot @VikendlyBot.
   words, no jargon. Show results (what changed on the site), not code.
 - **"Save and upload" = commit and push to `main`.** Never commit or push without being asked.
   Before pushing, scan the staged diff for secrets (Telegram token, keys) and leftover `TEMP-PREVIEW`.
-- **Database changes:** write a new numbered file in `supabase/migrations/` (next is `0026_…`), make
+- **Database changes:** write a new numbered file in `supabase/migrations/` (next is `0027_…`), make
   it safe to run twice (`if not exists`, `create or replace`, guarded `update`s), and ask the owner
   to run it in Supabase → SQL Editor. Never assume it ran: check with a read-only REST query using
   the publishable key from `.env.local` (e.g. `curl "$URL/rest/v1/table?select=col&limit=1" -H "apikey: $KEY"`).
@@ -82,7 +82,13 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
 - Weekend = **Friday and Saturday** (nights for stays; the party day for parties). A party-only
   booking is one day (date picker in single mode, checkOut = day + 1, no minimum stay). With a stay,
   the party day is the arrival day.
-- Places with beds have **no party price**; they only show the daytime limit.
+- Places with beds have **no party price**; they only show the daytime limit – unless they use
+  **"Cena zavisi od broja ljudi tokom dana"** (`day_pricing` on the house or a bed unit, migration 0026):
+  then the guest count is everyone there that day (up to `day_capacity`), group prices may go up to
+  `day_capacity`, the house/unit price is for `day_capacity` people, sleeping is included, charged per
+  night. Helpers: `guestLimit`, `pricedByDay`, `dayLimitOf` in `lib/pricing.ts`. Example: 3 Mount View.
+- Search has "Proslava (ljudi)" (`?day=N`): every listing whose biggest space takes N people during
+  the day (venues, party spaces, daytime limits); places priced by day are quoted for N people.
 - Search/cards price a listing with units as the cheapest combination of bed units that fits
   (`quoteStay`). Booking requests save `details` (per-unit breakdown) and `party_guests`.
 - Example in production: **Kutak u Vraniću** = Brvnara (4) + Kuća sa balkonom (6) + Letnjikovac
@@ -101,7 +107,7 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
 
 ## Database status
 
-Migrations **0001–0012 have all been run** in Supabase (checked 12 Nov 2026). **0013 (venues, reviews) run 13 Nov. 0014 (free-text rules) run (checked 13 Nov). 0015 (nearby text), 0016 (holidays, special prices) and 0017 (holiday read fix, party holiday prices) run 13 Nov. 0018 (5 demo houses) run 16 Nov. 0019 (5 more demo houses) run 16 Nov. 0020 (5 real partner houses from Booking.com) and 0021 (3 more: Vila Lučić, Blue River, Etno selo Komarnica), run 16 Nov. 0022 (deleted the 10 demo houses) run 16 Nov; demo photos removed.** **0023 (anon may not read houses.address: column-level grant) run (checked 18 Nov). 0024 (3 Airbnb partner houses: Kod male kolibe, Gorska Vila Kopaonik, Apartman Meri) run (checked 30 Nov). 0025 (134 amenity options, "Šta kuća ima") run (checked 30 Nov).** Tables of note:
+Migrations **0001–0012 have all been run** in Supabase (checked 12 Nov 2026). **0013 (venues, reviews) run 13 Nov. 0014 (free-text rules) run (checked 13 Nov). 0015 (nearby text), 0016 (holidays, special prices) and 0017 (holiday read fix, party holiday prices) run 13 Nov. 0018 (5 demo houses) run 16 Nov. 0019 (5 more demo houses) run 16 Nov. 0020 (5 real partner houses from Booking.com) and 0021 (3 more: Vila Lučić, Blue River, Etno selo Komarnica), run 16 Nov. 0022 (deleted the 10 demo houses) run 16 Nov; demo photos removed.** **0023 (anon may not read houses.address: column-level grant) run (checked 18 Nov). 0024 (3 Airbnb partner houses: Kod male kolibe, Gorska Vila Kopaonik, Apartman Meri) run (checked 30 Nov). 0025 (134 amenity options, "Šta kuća ima") run (checked 30 Nov). 0026 (day_pricing on houses + units, save function, and the house 3 Mount View, unpublished, no photos) written 30 Nov – not yet run.** Tables of note:
 `houses`, `house_units`, `house_price_tiers`, `house_photos`, `booking_requests` (with `details`,
 `party_guests`), `reviews` (0013: token link per confirmed booking, approved before public), `owner_applications`, `rate_limits`, `destinations` (id = URL slug, fixed after
 creation). **Address privacy:** the public site never reads `houses.address` (lib/data.ts reads named

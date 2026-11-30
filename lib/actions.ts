@@ -212,7 +212,11 @@ export async function submitBookingRequest(input: BookingRequestInput): Promise<
             return `🎉 ${esc(l.bookable.name)}: žurka, ${osobe(l.partyGuests)} · ${price}`;
           }
           const what = l.bookable.name ? `🏠 ${esc(l.bookable.name)}: ` : '👥 ';
-          return `${what}${osobe(l.guests)} za noćenje · €${Math.round(l.total)}`;
+          // Priced by day: the number is everyone there that day (up to the beds sleep over)
+          const people = l.bookable.dayPricing
+            ? `${osobe(l.guests)} tog dana (spava do ${l.bookable.capacity})`
+            : `${osobe(l.guests)} za noćenje`;
+          return `${what}${people} · €${Math.round(l.total)}`;
         }),
         `💶 Ukupno: €${Math.round(quote.total)}${quote.partyOnRequest ? ' + žurka po dogovoru' : ''}`,
         `👤 ${esc(name)}`,

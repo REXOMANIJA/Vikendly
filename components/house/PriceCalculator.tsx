@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Check, CircleCheck, Loader2, PawPrint, Send, Sparkles, Users } from 'lucide-react';
 import type { House } from '@/types';
-import { getBookables, getNightlyRates, hasUnits, isVenue, partyLimit, stayMinNights, WHOLE_HOUSE, type Bookable } from '@/lib/pricing';
+import { getBookables, getNightlyRates, guestLimit, hasUnits, isVenue, partyLimit, stayMinNights, WHOLE_HOUSE, type Bookable } from '@/lib/pricing';
 import { checkSelection, quoteSelection, suggestForStay, type Selection, type SelectionProblem } from '@/lib/booking';
 import { formatDateRange, parseDateParam } from '@/lib/dates';
 import { submitBookingRequest, type BookingRequestResult } from '@/lib/actions';
@@ -54,8 +54,9 @@ export default function PriceCalculator({
 
   // Event venue (only party spaces): one day, and the group size is the number of people at the party
   const venue = isVenue(house);
-  // Places with beds together: the most people who can sleep here
-  const bedCapacity = bookables.filter((b) => !b.partyOnly).reduce((sum, b) => sum + b.capacity, 0);
+  // Places with beds together: the most people a guest can book them for (who sleeps, or for a
+  // place priced by day everyone there that day)
+  const bedCapacity = bookables.filter((b) => !b.partyOnly).reduce((sum, b) => sum + guestLimit(b), 0);
 
   const [checkIn, setCheckIn] = useState(initialCheckIn);
   const [checkOut, setCheckOut] = useState(initialCheckOut);
@@ -252,6 +253,7 @@ export default function PriceCalculator({
 
   const whole = bookables[0];
   const wholeLine = lines[whole.id];
+  const wholeMax = guestLimit(whole);
   const onlyStay = quote && !multi && quote.partyGuests === 0;
 
   return (
@@ -275,25 +277,29 @@ export default function PriceCalculator({
           className="col-span-2"
         />
         <div className="col-span-2">
-          <label htmlFor="calc-guests" className={labelClass}>{venue ? t('venueGuests') : t('guestsLabel')}</label>
+          <label htmlFor="calc-guests" className={labelClass}>
+            {venue ? t('venueGuests') : !multi && whole.dayPricing ? t('dayPeopleLabel') : t('guestsLabel')}
+          </label>
           <input
             id="calc-guests"
             type="number"
             min="1"
-            max={multi ? groupMax : whole.capacity}
+            max={multi ? groupMax : wholeMax}
             inputMode="numeric"
             value={group}
             // A house rented as one needs the number; with units it only drives the suggestion
             required={!multi}
             onChange={(e) => onGroupChange(e.target.value)}
-            placeholder={`1–${multi ? groupMax : whole.capacity}`}
+            placeholder={`1–${multi ? groupMax : wholeMax}`}
             className={fieldClass}
           />
         </div>
         {!multi && partyLimit(whole) > whole.capacity && (
           <p className="col-span-2 flex items-start gap-2 rounded-lg bg-background px-3 py-2 text-sm text-text/80">
             <Users className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-            {t('dayGuestsNote', { day: partyLimit(whole), sleeps: whole.capacity })}
+            {whole.dayPricing
+              ? t('dayPricingNote', { day: partyLimit(whole), sleeps: whole.capacity })
+              : t('dayGuestsNote', { day: partyLimit(whole), sleeps: whole.capacity })}
           </p>
         )}
       </div>
@@ -346,7 +352,8 @@ export default function PriceCalculator({
                       <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-text/60">
                         {!b.partyOnly && partyLimit(b) > b.capacity && (
                           <span className="inline-flex items-center gap-1">
-                            <Users className="size-3.5" aria-hidden /> {t('dayGuests', { count: partyLimit(b) })}
+                            <Users className="size-3.5" aria-hidden />{' '}
+                            {b.dayPricing ? t('dayPricingUnit', { count: partyLimit(b) }) : t('dayGuests', { count: partyLimit(b) })}
                           </span>
                         )}
                         {b.rules.petsAllowed && (
@@ -363,16 +370,18 @@ export default function PriceCalculator({
                         <PartyOnlyFields bookable={b} value={line.partyGuests} onChange={(partyGuests) => update(b.id, { partyGuests })} />
                       ) : (
                       <div>
-                        <label htmlFor={`guests-${b.id}`} className={labelClass}>{t('unitGuests')}</label>
+                        <label htmlFor={`guests-${b.id}`} className={labelClass}>
+                          {b.dayPricing ? t('dayPeopleLabel') : t('unitGuests')}
+                        </label>
                         <input
                           id={`guests-${b.id}`}
                           type="number"
                           min="1"
-                          max={b.capacity}
+                          max={guestLimit(b)}
                           inputMode="numeric"
                           value={line.guests}
                           required
-                          placeholder={`1–${b.capacity}`}
+                          placeholder={`1–${guestLimit(b)}`}
                           onChange={(e) => update(b.id, { guests: e.target.value })}
                           className={fieldClass}
                         />
@@ -386,7 +395,7 @@ export default function PriceCalculator({
           </div>
         </fieldset>
       ) : (
-        <WholeHouseRates house={house} guestCount={parseInt(wholeLine.guests, 10) || 0} />
+        <WholeHouseRates house={house} limit={wholeMax} dayPricing={whole.dayPricing} guestCount={parseInt(wholeLine.guests, 10) || 0} />
       )}
 
       {/* 3. Price */}
@@ -529,13 +538,26 @@ export default function PriceCalculator({
   );
 }
 
-/** Nightly rates of a house rented as one: two prices, or a table when price depends on group size */
-function WholeHouseRates({ house, guestCount }: { house: House; guestCount: number }) {
+/**
+ * Nightly rates of a house rented as one: two prices, or a table when price depends on group size.
+ * `limit` = most people it can be booked for (beds, or the daytime limit when priced by day).
+ */
+function WholeHouseRates({
+  house,
+  limit,
+  dayPricing,
+  guestCount,
+}: {
+  house: House;
+  limit: number;
+  dayPricing: boolean;
+  guestCount: number;
+}) {
   const t = useTranslations('house.calculator');
   const { pricing, capacity } = house;
   // Group prices below the whole-house price (prices for the full capacity are the house price)
-  const tiers = (pricing.tiers ?? []).filter((tier) => tier.maxGuests < capacity);
-  const activeTierMax = getNightlyRates(house, guestCount).tier?.maxGuests ?? capacity;
+  const tiers = (pricing.tiers ?? []).filter((tier) => tier.maxGuests < limit);
+  const activeTierMax = getNightlyRates(house, guestCount).tier?.maxGuests ?? limit;
 
   if (tiers.length === 0) {
     return (
@@ -555,16 +577,19 @@ function WholeHouseRates({ house, guestCount }: { house: House; guestCount: numb
   const rows = [
     ...tiers.map((tier) => ({ key: tier.maxGuests, label: t('tierRow', { count: tier.maxGuests }), ...tier })),
     {
-      key: capacity,
-      label: t('wholeHouse', { count: capacity }),
-      maxGuests: capacity,
+      key: limit,
+      // Priced by day: the last level is "up to 30 people"; otherwise the full house
+      label: dayPricing ? t('tierRow', { count: limit }) : t('wholeHouse', { count: capacity }),
+      maxGuests: limit,
       weekdayPrice: pricing.weekdayPrice,
       weekendPrice: pricing.weekendPrice,
     },
   ];
   return (
     <table className="mt-4 w-full overflow-hidden rounded-xl bg-background text-sm">
-      <caption className="mb-2 text-left text-sm font-medium text-text/80">{t('priceTableTitle')}</caption>
+      <caption className="mb-2 text-left text-sm font-medium text-text/80">
+        {dayPricing ? t('dayPriceTableTitle') : t('priceTableTitle')}
+      </caption>
       <thead>
         <tr className="text-xs text-text/60">
           <th scope="col" className="px-3 pt-2 text-left font-normal"><span className="sr-only">{t('priceTableTitle')}</span></th>

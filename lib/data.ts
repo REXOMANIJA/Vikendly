@@ -24,6 +24,8 @@ type HouseRow = {
   destination_id: string;
   capacity: number;
   day_capacity: number | null;
+  /** Price by everyone there that day; missing until migration 0027 is run */
+  day_pricing?: boolean;
   bedrooms: number | null;
   bathrooms: number | null;
   weekday_price: number;
@@ -74,6 +76,8 @@ type UnitRow = {
   party_prices: unknown;
   price_tiers?: unknown;
   party_only?: boolean;
+  /** Missing until migration 0027 is run */
+  day_pricing?: boolean;
 };
 
 /**
@@ -108,6 +112,7 @@ function toUnit(row: UnitRow): HouseUnit {
     name: row.name,
     capacity: row.capacity,
     dayCapacity: row.day_capacity ?? undefined,
+    dayPricing: row.day_pricing === true,
     weekdayPrice: Number(row.weekday_price),
     weekendPrice: Number(row.weekend_price),
     tiers: toTiers(row.price_tiers),
@@ -140,6 +145,7 @@ function toHouse(row: HouseRow): House & { featuredRank: number | null } {
     categoryIds: row.house_categories.map((c) => c.category_id),
     capacity: row.capacity,
     dayCapacity: row.day_capacity ?? undefined,
+    dayPricing: row.day_pricing === true,
     bedrooms: row.bedrooms ?? undefined,
     bathrooms: row.bathrooms ?? undefined,
     pricing: {
@@ -216,16 +222,20 @@ const loadHouses = cache(async (): Promise<(House & { featuredRank: number | nul
     'house_photos(url, sort_order), house_categories(category_id), house_amenities(amenity_id), house_price_tiers(max_guests, weekday_price, weekend_price)';
   // Named columns, never "*": the written address is not read by the public site
   // (and after migration 0023 the public key may not read it at all)
-  const query = (withUnits: boolean) =>
+  const query = (withUnits: boolean, withDayPricing = true) =>
     getSupabase()
       .from('houses')
-      .select(`${PUBLIC_HOUSE_COLUMNS}, ${related}${withUnits ? ', house_units(*)' : ''}`)
+      .select(
+        `${PUBLIC_HOUSE_COLUMNS}${withDayPricing ? ', day_pricing' : ''}, ${related}${withUnits ? ', house_units(*)' : ''}`
+      )
       .eq('is_published', true)
       .order('name');
   const [first, reviews, specials] = await Promise.all([query(true), loadReviews(), loadSpecialPrices()]);
   let { data, error } = first;
+  // Before migration 0026 there is no day_pricing column (or the public may not read it yet)
+  if (error && /day_pricing|permission denied/.test(error.message)) ({ data, error } = await query(true, false));
   // Before migration 0010 the units table doesn't exist yet: load the houses without units
-  if (error && /house_units/.test(error.message)) ({ data, error } = await query(false));
+  if (error && /house_units/.test(error.message)) ({ data, error } = await query(false, false));
   if (error) throw new Error(`Could not load houses: ${error.message}`);
   return (data as unknown as HouseRow[]).map((row) => {
     const house = withSpecialPrices(toHouse(row), specials);

@@ -16,12 +16,15 @@ export default function GroupPricesEditor({
   onChange,
   idPrefix,
   capacity,
+  dayLimit,
 }: {
   rows: GroupPriceRow[];
   onChange: (rows: GroupPriceRow[]) => void;
   idPrefix: string;
   /** Beds in the unit; groups must be smaller than this */
   capacity?: number;
+  /** Set when the unit is priced by everyone there that day: groups go up to this number */
+  dayLimit?: number;
 }) {
   const field = (i: number, key: 'max_guests' | 'weekday_price' | 'weekend_price', value: string) =>
     onChange(rows.map((r, j) => (j === i ? { ...r, [key]: value } : r)));
@@ -30,11 +33,18 @@ export default function GroupPricesEditor({
     <div className="space-y-3 rounded-xl bg-background p-4">
       <div>
         <h3 className="font-semibold text-primary">
-          Cene za manje grupe <span className="font-normal text-text/60">(opciono)</span>
+          {dayLimit ? 'Cene po broju ljudi tokom dana' : 'Cene za manje grupe'}{' '}
+          <span className="font-normal text-text/60">(opciono)</span>
         </h3>
         <p className="text-sm text-text/70">
-          Npr. „do 2 osobe: €50 / €60“. Za grupu koja popuni jedinicu
-          {capacity ? ` (${capacity} osoba)` : ''} važi cena jedinice iznad.
+          {dayLimit ? (
+            <>Npr. „do 10: €250“. Broj je ukupno ljudi tog dana. Za do {dayLimit} ljudi važi cena jedinice iznad.</>
+          ) : (
+            <>
+              Npr. „do 2 osobe: €50 / €60“. Za grupu koja popuni jedinicu
+              {capacity ? ` (${capacity} osoba)` : ''} važi cena jedinice iznad.
+            </>
+          )}
         </p>
       </div>
       {rows.map((row, i) => (

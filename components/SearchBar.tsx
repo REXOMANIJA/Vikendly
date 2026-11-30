@@ -30,6 +30,8 @@ export default function SearchBar({ destinations }: { destinations: Destination[
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('');
+  // People during the day (party, celebration): houses that take that many, not only beds
+  const [day, setDay] = useState('');
   const [budget, setBudget] = useState('');
 
   // Opening the form on a phone does not jump into the name field: that would pop up the
@@ -43,6 +45,7 @@ export default function SearchBar({ destinations }: { destinations: Destination[
     if (checkIn) query.checkIn = checkIn;
     if (checkOut) query.checkOut = checkOut;
     if (guests) query.guests = guests;
+    if (day) query.day = day;
     if (budget) query.budget = budget;
     startNavigationProgress();
     router.push({ pathname: '/search', query });
@@ -86,8 +89,8 @@ export default function SearchBar({ destinations }: { destinations: Destination[
         </div>
 
         {/* Where → when → how many → budget; the house name (rarely known) last.
-            Phones: destination, dates and name full width; guests + budget side by side */}
-        <div className="grid grid-cols-2 lg:grid-cols-[1fr_1.25fr_0.7fr_0.8fr_1fr] gap-3 md:gap-4">
+            Phones: destination, dates, budget and name full width; guests + party side by side */}
+        <div className="grid grid-cols-2 lg:grid-cols-[1fr_1.2fr_0.6fr_0.75fr_0.75fr_1fr] gap-3 md:gap-4">
           <div className="col-span-2 lg:col-span-1">
             <label htmlFor="destination" className={labelClass}>
               {t('destination')}
@@ -142,6 +145,25 @@ export default function SearchBar({ destinations }: { destinations: Destination[
           </div>
 
           <div>
+            <label htmlFor="day-people" className={labelClass} title={t('dayHint')}>
+              {t('day')}
+            </label>
+            <input
+              id="day-people"
+              type="number"
+              min="1"
+              max="300"
+              inputMode="numeric"
+              value={day}
+              onChange={(e) => setDay(e.target.value)}
+              placeholder="—"
+              aria-describedby="day-people-hint"
+              className={fieldClass}
+            />
+            <span id="day-people-hint" className="sr-only">{t('dayHint')}</span>
+          </div>
+
+          <div className="col-span-2 lg:col-span-1">
             <label htmlFor="budget" className={labelClass}>
               {t('budget')}
             </label>
