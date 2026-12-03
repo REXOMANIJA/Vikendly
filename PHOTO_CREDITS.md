@@ -51,3 +51,6 @@ Vila Ami, Kremna (migration `0028_vila_ami_kremna.sql`, owner agreed 30 Nov 2026
 owner's own from the Booking.com page "kremanska-oaza").
 Premećki konak, Premeća near Čačak (migration `0029_premecki_konak.sql`, owner agreed 3 Dec 2026; 18
 photos are the owner's own from the Booking.com page "premecki-konak").
+
+Top Hill Vista, Tara (migration `0031_top_hill_vista_tara.sql`, added 3 Dec 2026; 30 photos are the
+owner's own from the house's website tophillvista.rs – confirm the owner agrees before publishing).
