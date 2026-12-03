@@ -105,7 +105,9 @@ function specialRows(h: AdminHouse): SpecialRow[] {
   return [...rows.values()];
 }
 
-function fromHouse(h: AdminHouse): FormState {
+function fromHouse(house: AdminHouse): FormState {
+  // The preview code is shown above the form, never edited or saved from it
+  const { preview_token: _previewToken, ...h } = house;
   return {
     ...h,
     rules_sr: h.rules_sr ?? '',

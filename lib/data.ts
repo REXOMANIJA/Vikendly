@@ -469,6 +469,27 @@ export async function getReviewInvite(token: string): Promise<ReviewInvite | und
   };
 }
 
+/**
+ * A house by its private preview link (admin → house → "Link za pregled"), published or not.
+ * Undefined for an unknown code, or before migration 0030 is run.
+ */
+export async function getHousePreview(token: string): Promise<(House & { isPublished: boolean }) | undefined> {
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return undefined;
+  if (useSampleData) {
+    const { houses } = await import('@/data/houses');
+    return houses[0] ? { ...houses[0], isPublished: false } : undefined;
+  }
+  const { data, error } = await getSupabase().rpc('get_house_preview', { p_token: token });
+  if (error) console.error('Could not load house preview:', error.message);
+  if (error || !data) return undefined;
+  const row = data as HouseRow & { is_published: boolean; special_prices: SpecialPriceRow[] };
+  const reviews = (await loadReviews()).filter((r) => r.houseId === row.id);
+  const house = withSpecialPrices(toHouse(row), row.special_prices ?? []);
+  const rating = summarize(reviews);
+  const { featuredRank: _rank, ...rest } = house;
+  return { ...rest, ...(rating ? { rating } : {}), isPublished: row.is_published };
+}
+
 // ───────────── Holidays ─────────────
 
 /** Holiday offers switched on in admin and not over yet, soonest first */

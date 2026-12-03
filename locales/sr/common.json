@@ -565,7 +565,8 @@
         "party": "Proverite broj osoba na žurci.",
         "reload": "Upit nije poslat. Osvežite stranicu i pošaljite ga ponovo. Ako se ponovi, pozovite nas."
       },
-      "contactTitle": "Vaši podaci"
+      "contactTitle": "Vaši podaci",
+      "previewNoSend": "Ovo je pregled: upit se može poslati kad kuća bude objavljena."
     },
     "map": {
       "label": "Mapa sa lokacijom: {name}",
@@ -621,7 +622,13 @@
     "specialLineUnit": "{label} ({unit}): {dates}, {price} po noći",
     "specialMin": "najmanje {count, plural, one {# noć} few {# noći} other {# noći}}",
     "specialDefault": "Praznik",
-    "specialLineParty": "{label} ({unit}, žurka do {count, plural, one {# osobe} few {# osobe} other {# osoba}}): {dates}, {price}"
+    "specialLineParty": "{label} ({unit}, žurka do {count, plural, one {# osobe} few {# osobe} other {# osoba}}): {dates}, {price}",
+    "preview": {
+      "title": "Pregled.",
+      "notPublished": "Ova kuća još nije objavljena na sajtu: stranicu vidi samo ko ima ovaj link.",
+      "published": "Kuća je objavljena; ovo je privatni link za pregled.",
+      "metaTitle": "Pregled: {name} | Vikendly"
+    }
   },
   "datePicker": {
     "label": "Datumi",

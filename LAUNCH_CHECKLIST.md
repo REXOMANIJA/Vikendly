@@ -39,6 +39,10 @@ Nothing open. Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 202
 
 ---
 
+## Done (3 Dec 2026)
+
+- [x] Private preview link for every house (admin → house → "Link za pregled": open, copy, send to the owner on WhatsApp). Works before publishing; not in search or Google; requests can't be sent from it. Migration `0030_house_preview_link.sql` run 3 Dec.
+
 ## Done (30 Nov 2026)
 
 - [x] "Šta kuća ima": 134 options in 14 groups (sauna, bazen, kaca, veš mašina, kotlić, igralište…), grouped in admin, icons on the house page. Migration `0025_more_amenities.sql` run 30 Nov.

@@ -60,6 +60,8 @@ export type AdminHouse = {
   /** Private: only admins can read it (table house_owner_contacts) */
   owner_phone: string;
   is_published: boolean;
+  /** Secret code of the preview link /pregled/<code>; missing until migration 0030 is run */
+  preview_token?: string | null;
   featured_rank: number | null;
   /** Day we visited the house ("yyyy-MM-dd"); null = not verified */
   verified_at: string | null;

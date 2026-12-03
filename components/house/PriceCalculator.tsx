@@ -19,6 +19,8 @@ interface BookingBoxProps {
   initialCheckIn?: string;
   initialCheckOut?: string;
   initialGuests?: number;
+  /** Private preview link: prices work, but no request can be sent */
+  preview?: boolean;
 }
 
 /** What the visitor entered for one unit (or the whole house); numbers kept as typed */
@@ -42,6 +44,7 @@ export default function PriceCalculator({
   initialCheckIn = '',
   initialCheckOut = '',
   initialGuests,
+  preview = false,
 }: BookingBoxProps) {
   const t = useTranslations('house.calculator');
   const tb = useTranslations('house.booking');
@@ -191,7 +194,7 @@ export default function PriceCalculator({
   const tooShort = quote && !quote.partyOnly && quote.nights < minNights;
   // Some chosen nights are at a holiday price
   const specialNights = quote ? Math.max(0, ...quote.lines.map((l) => l.stay.specialNights ?? 0)) : 0;
-  const canSend = Boolean(quote && !tooShort);
+  const canSend = Boolean(quote && !tooShort) && !preview;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -532,7 +535,9 @@ export default function PriceCalculator({
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
         {pending ? tb('sending') : tb('submit')}
       </button>
-      {!canSend && !pending && <p className="mt-2 text-center text-xs text-text/60">{tb('pickFirst')}</p>}
+      {!canSend && !pending && (
+        <p className="mt-2 text-center text-xs text-text/60">{preview ? tb('previewNoSend') : tb('pickFirst')}</p>
+      )}
       <PrivacyNote kind="booking" className="mt-3 text-center" />
     </form>
   );

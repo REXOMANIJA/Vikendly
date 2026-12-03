@@ -52,6 +52,11 @@ export const routing = defineRouting({
       sr: '/ocena/[token]',
       en: '/review/[token]',
     },
+    // Private preview of a house, also before it is published (admin → house → "Link za pregled")
+    '/preview/[token]': {
+      sr: '/pregled/[token]',
+      en: '/preview/[token]',
+    },
     '/terms': {
       sr: '/uslovi-koriscenja',
       en: '/terms',

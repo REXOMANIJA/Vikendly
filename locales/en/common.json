@@ -565,7 +565,8 @@
         "party": "Please check the number of party guests.",
         "reload": "Your request wasn’t sent. Please refresh the page and send it again. If it happens again, give us a call."
       },
-      "contactTitle": "Your details"
+      "contactTitle": "Your details",
+      "previewNoSend": "This is a preview: requests can be sent once the house is published."
     },
     "map": {
       "label": "Map showing where {name} is",
@@ -621,7 +622,13 @@
     "specialLineUnit": "{label} ({unit}): {dates}, {price} per night",
     "specialMin": "at least {count, plural, one {# night} other {# nights}}",
     "specialDefault": "Holiday",
-    "specialLineParty": "{label} ({unit}, party up to {count, plural, one {# guest} other {# guests}}): {dates}, {price}"
+    "specialLineParty": "{label} ({unit}, party up to {count, plural, one {# guest} other {# guests}}): {dates}, {price}",
+    "preview": {
+      "title": "Preview.",
+      "notPublished": "This house is not on the site yet: only people with this link can see the page.",
+      "published": "The house is published; this is a private preview link.",
+      "metaTitle": "Preview: {name} | Vikendly"
+    }
   },
   "datePicker": {
     "label": "Dates",

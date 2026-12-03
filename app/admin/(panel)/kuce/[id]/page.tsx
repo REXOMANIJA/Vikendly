@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { getAdminOptions, getHouseForAdmin } from '@/lib/admin-data';
 import HouseForm from '@/components/admin/HouseForm';
+import PreviewLink from '@/components/admin/PreviewLink';
 
 export default async function EditHousePage({
   params,
@@ -36,6 +37,11 @@ export default async function EditHousePage({
         <p role="status" className="mb-6 rounded-lg bg-primary/10 px-4 py-3 text-primary">
           Kuća je sačuvana.{house.is_published ? ' Vidljiva je na sajtu.' : ' Skrivena je dok je ne objavite.'}
         </p>
+      )}
+      {/* Private link to the house page, also before publishing (after migration 0030) */}
+      {house.preview_token && (
+        <PreviewLink token={house.preview_token} houseName={house.name} ownerPhone={house.owner_phone}
+          published={house.is_published} />
       )}
       {/* key: reset the form when switching houses */}
       <HouseForm key={house.id} house={house} options={options} />
