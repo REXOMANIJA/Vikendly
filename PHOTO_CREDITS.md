@@ -49,3 +49,5 @@ Airbnb partner houses (migration `0024_airbnb_partner_houses.sql`, owners agreed
 are the owners' own from each Airbnb listing): Kod male kolibe, Gorska Vila Kopaonik, Apartman Meri.
 Vila Ami, Kremna (migration `0028_vila_ami_kremna.sql`, owner agreed 30 Nov 2026; 15 photos are the
 owner's own from the Booking.com page "kremanska-oaza").
+Premećki konak, Premeća near Čačak (migration `0029_premecki_konak.sql`, owner agreed 3 Dec 2026; 18
+photos are the owner's own from the Booking.com page "premecki-konak").
