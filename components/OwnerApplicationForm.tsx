@@ -15,7 +15,16 @@ const labelClass = 'block text-sm font-medium text-text mb-1.5';
  * "Prijavite svoju kuću" form, used on the homepage and on /za-vlasnike.
  * Saved to Supabase (table owner_applications) and sent to the team's Telegram (lib/actions.ts).
  */
-export default function OwnerApplicationForm({ idPrefix = 'owner' }: { idPrefix?: string }) {
+export default function OwnerApplicationForm({
+  idPrefix = 'owner',
+  compact = false,
+  heading = true,
+}: {
+  idPrefix?: string;
+  /** Only name, phone and place (no description): the short form on /za-vlasnike */
+  compact?: boolean;
+  heading?: boolean;
+}) {
   const t = useTranslations('ownerCTA');
   const locale = useLocale();
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'invalid' | 'tooMany' | 'error' | 'reload'>('idle');
@@ -47,7 +56,7 @@ export default function OwnerApplicationForm({ idPrefix = 'owner' }: { idPrefix?
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="font-serif text-2xl font-bold text-primary mb-2">{t('form.heading')}</p>
+      {heading && <p className="font-serif text-2xl font-bold text-primary mb-2">{t('form.heading')}</p>}
       <input type="hidden" name="locale" value={locale} />
       {/* Spam trap: hidden from people, bots fill it in */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
@@ -93,20 +102,21 @@ export default function OwnerApplicationForm({ idPrefix = 'owner' }: { idPrefix?
           className={inputClass}
         />
       </div>
-      <div>
-        <label htmlFor={id('description')} className={labelClass}>
-          {t('form.description')}
-        </label>
-        <textarea
-          id={id('description')}
-          required
-          rows={4}
-          name="description"
-          maxLength={2000}
-          placeholder={t('form.descriptionPlaceholder')}
-          className={`${inputClass} resize-none`}
-        />
-      </div>
+      {!compact && (
+        <div>
+          <label htmlFor={id('description')} className={labelClass}>
+            {t('form.description')}
+          </label>
+          <textarea
+            id={id('description')}
+            rows={4}
+            name="description"
+            maxLength={2000}
+            placeholder={t('form.descriptionPlaceholder')}
+            className={`${inputClass} resize-none`}
+          />
+        </div>
+      )}
       {(status === 'invalid' || status === 'tooMany' || status === 'error' || status === 'reload') && (
         <p role="alert" className="rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent-dark">
           {t(status === 'invalid' ? 'form.errorInvalid' : status === 'tooMany' ? 'form.errorTooMany' : status === 'reload' ? 'form.errorReload' : 'form.errorServer')}

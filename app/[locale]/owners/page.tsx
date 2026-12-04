@@ -14,9 +14,16 @@ import {
   Users,
 } from 'lucide-react';
 import OwnerApplicationForm from '@/components/OwnerApplicationForm';
+import { Link } from '@/i18n/navigation';
+import { getDestinations, getHouses } from '@/lib/data';
+import { isVector } from '@/lib/images';
+import { recommendHouses } from '@/lib/ranking';
 import { localizedAlternates } from '@/lib/seo';
 
 type Params = Promise<{ locale: string }>;
+
+// Shows the published houses: admin saves refresh it at once, other changes within the hour
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale } = await params;
@@ -43,6 +50,7 @@ const benefits = [
   { key: 'noHassle', icon: Sparkles },
 ] as const;
 
+const heroPoints = ['free', 'commission', 'keep'] as const;
 const pricePoints = ['free', 'commission', 'noLockIn'] as const;
 const needs = ['photos', 'capacity', 'prices', 'rules', 'phone'] as const;
 const faqs = ['exclusive', 'payment', 'visit', 'change', 'remove'] as const;
@@ -52,44 +60,74 @@ export default async function OwnersPage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('owners');
+  const [houses, destinations] = await Promise.all([getHouses(), getDestinations()]);
+  const placeOf = new Map(destinations.map((d) => [d.id, d.name]));
+  const showcase = recommendHouses(houses.filter((h) => h.photos.length > 0)).slice(0, 10);
 
   return (
     <>
-      {/* Intro */}
+      {/* Intro: the promise from the ads + the short application form right away */}
       <section className="bg-sand">
-        <div className="container mx-auto grid items-center gap-10 px-4 py-12 md:py-20 lg:grid-cols-2 lg:gap-16">
+        <div className="container mx-auto grid items-center gap-8 px-4 py-10 md:py-16 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent-dark">{t('eyebrow')}</p>
             <h1 className="font-serif text-4xl font-bold text-primary text-balance md:text-5xl">{t('title')}</h1>
-            <p className="mt-5 text-lg leading-relaxed text-text/75">{t('intro')}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#prijava"
-                className="rounded-full bg-accent-dark px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-primary"
-              >
-                {t('ctaApply')}
-              </a>
-              <a
-                href="#kako-funkcionise"
-                className="rounded-full bg-white px-6 py-3 font-semibold text-primary ring-1 ring-primary/15 transition-colors hover:bg-primary hover:text-white"
-              >
-                {t('ctaHow')}
-              </a>
-            </div>
+            <p className="mt-4 text-lg leading-relaxed text-text/75">{t('intro')}</p>
+            <ul className="mt-6 space-y-2.5">
+              {heroPoints.map((key) => (
+                <li key={key} className="flex items-start gap-3 font-medium text-primary">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent">
+                    <Check className="size-3.5 text-white" strokeWidth={3} aria-hidden />
+                  </span>
+                  {t(`heroPoints.${key}`)}
+                </li>
+              ))}
+            </ul>
+            <a
+              href="#kako-funkcionise"
+              className="mt-6 hidden text-sm font-semibold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary lg:inline-block"
+            >
+              {t('ctaHow')}
+            </a>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-xl">
-            <Image
-              src="/images/categories/family.jpg"
-              alt=""
-              fill
-              priority
-              quality={70}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
+          <div id="prijava" className="scroll-mt-20 rounded-2xl bg-white p-6 shadow-xl md:p-8">
+            <p className="font-serif text-2xl font-bold text-primary">{t('quickFormTitle')}</p>
+            <p className="mb-5 mt-1.5 text-sm leading-relaxed text-text/70">{t('quickFormText')}</p>
+            <OwnerApplicationForm idPrefix="owners-top" compact heading={false} />
           </div>
         </div>
       </section>
+
+      {/* Proof: real houses already listed */}
+      {showcase.length > 0 && (
+        <section className="py-12 md:py-16">
+          <div className="container mx-auto px-4">
+            <h2 className="font-serif text-2xl font-bold text-primary md:text-3xl">{t('housesTitle', { count: houses.length })}</h2>
+            <p className="mt-2 text-text/70">{t('housesText')}</p>
+          </div>
+          <ul className="container mx-auto mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:thin]">
+            {showcase.map((h) => (
+              <li key={h.id} className="w-56 shrink-0 snap-start md:w-64">
+                <Link href={{ pathname: '/houses/[slug]', params: { slug: h.slug } }} className="group block">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-sand">
+                    <Image
+                      src={h.photos[0]}
+                      alt={h.name}
+                      fill
+                      quality={70}
+                      unoptimized={isVector(h.photos[0])}
+                      sizes="256px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <p className="mt-2 truncate font-semibold text-primary">{h.name}</p>
+                  <p className="text-sm text-text/60">{placeOf.get(h.destinationId) ?? ''}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* How it works */}
       <section id="kako-funkcionise" className="py-16 md:py-20">
@@ -181,16 +219,17 @@ export default async function OwnersPage({ params }: { params: Params }) {
         </div>
       </section>
 
-      {/* Application form */}
-      <section id="prijava" className="scroll-mt-20 bg-sand py-16 md:py-20">
-        <div className="container mx-auto grid items-start gap-10 px-4 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <h2 className="font-serif text-3xl font-bold text-primary md:text-4xl">{t('formTitle')}</h2>
-            <p className="mt-4 text-lg leading-relaxed text-text/75">{t('formText')}</p>
-          </div>
-          <div className="rounded-2xl bg-white p-6 shadow-xl md:p-8">
-            <OwnerApplicationForm idPrefix="owners-page" />
-          </div>
+      {/* Closing call: back up to the one form at the top */}
+      <section className="bg-sand py-14 md:py-16">
+        <div className="container mx-auto flex flex-col items-center px-4 text-center">
+          <h2 className="font-serif text-3xl font-bold text-primary md:text-4xl">{t('formTitle')}</h2>
+          <p className="mt-3 max-w-xl text-lg leading-relaxed text-text/75">{t('quickFormText')}</p>
+          <a
+            href="#prijava"
+            className="mt-7 rounded-full bg-accent-dark px-8 py-3.5 font-semibold text-white shadow-sm transition-colors hover:bg-primary"
+          >
+            {t('ctaApply')}
+          </a>
         </div>
       </section>
     </>

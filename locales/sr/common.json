@@ -253,14 +253,14 @@
       "name": "Ime i prezime",
       "phone": "Telefon",
       "location": "Lokacija kuće",
-      "description": "Kratak opis",
+      "description": "Kratak opis (nije obavezno)",
       "submit": "Pošaljite prijavu",
       "success": "Hvala! Kontaktiraćemo vas uskoro.",
       "heading": "Prijavite svoju kuću",
       "locationPlaceholder": "npr. Zlatibor, Ribničko jezero",
       "descriptionPlaceholder": "Broj soba, kapacitet, šta kuću čini posebnom…",
       "sending": "Šaljem…",
-      "errorInvalid": "Proverite polja: ime, telefon, lokacija i opis su obavezni.",
+      "errorInvalid": "Proverite polja: ime, telefon i lokacija su obavezni.",
       "errorServer": "Prijava nije poslata zbog greške kod nas. Pokušajte ponovo za par minuta.",
       "errorTooMany": "Poslali ste više prijava za kratko vreme. Pokušajte ponovo za sat vremena.",
       "errorReload": "Prijava nije poslata. Osvežite stranicu i pošaljite je ponovo. Ako se ponovi, pozovite nas."
@@ -659,8 +659,17 @@
     "metaTitle": "Izdajte vikendicu | Vikendly",
     "metaDescription": "Izdajte vikendicu preko Vikendly-ja: besplatna objava, provizija samo na rezervacije koje vam dovedemo, lični obilazak i oznaka „Provereno uživo“.",
     "eyebrow": "Za vlasnike",
-    "title": "Izdajte vikendicu ljudima koji traže baš nju",
-    "intro": "Vikendly je mali, pažljivo biran katalog vikendica. Gosti kod nas vide ukupnu cenu i jasna pravila, a mi za vas pronalazimo i proveravamo goste.",
+    "title": "Mi nalazimo goste za vašu vikendicu",
+    "intro": "Vi samo potvrdite termin. Oglas, fotografije i razgovor sa gostima su na nama.",
+    "heroPoints": {
+      "free": "Objava je besplatna, bez pretplate",
+      "commission": "Provizija samo kad vam mi dovedemo gosta",
+      "keep": "Kuća ostaje i na Booking-u i Airbnb-u"
+    },
+    "quickFormTitle": "Prijava traje minut",
+    "quickFormText": "Ostavite ime, broj i mesto. Javljamo vam se telefonom da se upoznamo – prijava vas ni na šta ne obavezuje.",
+    "housesTitle": "{count, plural, one {# vikendica je već na Vikendly-ju} few {# vikendice su već na Vikendly-ju} other {# vikendica je već na Vikendly-ju}}",
+    "housesText": "Prave kuće, od Tare i Zlatibora do Kopaonika i Dunava. Pogledajte kako izgleda oglas.",
     "ctaApply": "Prijavite kuću",
     "ctaHow": "Kako funkcioniše",
     "stepsTitle": "Kako funkcioniše",
@@ -740,8 +749,7 @@
         "a": "Dovoljno je da nam javite. Oglas sklanjamo odmah, bez ikakvih troškova."
       }
     },
-    "formTitle": "Prijavite svoju kuću",
-    "formText": "Pošaljite osnovne podatke. Javljamo vam se telefonom da se upoznamo i dogovorimo."
+    "formTitle": "Prijavite svoju kuću"
   },
   "contact": {
     "metaTitle": "Kontakt | Vikendly",

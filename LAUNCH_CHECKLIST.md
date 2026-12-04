@@ -39,6 +39,10 @@ Nothing open. Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 202
 
 ---
 
+## Done (4 Dec 2026)
+
+- [x] Owners page `/za-vlasnike` rebuilt for ad visitors (most left without applying): the first screen repeats the ad promise ("Mi nalazimo goste za vašu vikendicu", 3 points) next to a **short form** (name, phone, place – on a phone the button is ~1 screen down instead of ~5); a strip with up to 10 real published houses ("17 vikendica je već na Vikendly-ju"). Only one form on the page: the bottom section is now a heading + button back up to it (`#prijava`). The description is now optional in every owner form (saved as "—" when empty, so no migration). Still open for more trust: commission % and an "O nama" line (B4).
+
 ## Done (3 Dec 2026)
 
 - [x] Top Hill Vista (Tara) with all 30 photos and details from tophillvista.rs, unpublished. Migration `0031_top_hill_vista_tara.sql` run 3 Dec; still needs owner phone in admin, then publish.

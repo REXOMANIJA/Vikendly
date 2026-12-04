@@ -253,14 +253,14 @@
       "name": "Full name",
       "phone": "Phone",
       "location": "House location",
-      "description": "Short description",
+      "description": "Short description (optional)",
       "submit": "Send application",
       "success": "Thank you! We'll contact you soon.",
       "heading": "Submit your house",
       "locationPlaceholder": "e.g. Zlatibor, Ribnica lake",
       "descriptionPlaceholder": "Rooms, capacity, what makes the house special…",
       "sending": "Sending…",
-      "errorInvalid": "Please check the fields: name, phone, location and description are required.",
+      "errorInvalid": "Please check the fields: name, phone and location are required.",
       "errorServer": "Your application could not be sent because of an error on our side. Please try again in a few minutes.",
       "errorTooMany": "You have sent several applications in a short time. Please try again in an hour.",
       "errorReload": "Your application wasn’t sent. Please refresh the page and send it again. If it happens again, give us a call."
@@ -659,8 +659,17 @@
     "metaTitle": "List your weekend house | Vikendly",
     "metaDescription": "List your weekend house with Vikendly: free listing, commission only on bookings we bring, an in-person visit and a “Verified in person” badge.",
     "eyebrow": "For owners",
-    "title": "Rent out your weekend house to people looking for exactly that",
-    "intro": "Vikendly is a small, carefully chosen catalogue of weekend houses. Guests see the full price and clear house rules, and we find and check the guests for you.",
+    "title": "We find guests for your weekend house",
+    "intro": "You just confirm the dates. The listing, the photos and talking to guests are on us.",
+    "heroPoints": {
+      "free": "Listing is free, no subscription",
+      "commission": "Commission only when we bring you a guest",
+      "keep": "Your house stays on Booking and Airbnb too"
+    },
+    "quickFormTitle": "It takes a minute",
+    "quickFormText": "Leave your name, number and place. We call you to get to know each other – applying does not commit you to anything.",
+    "housesTitle": "{count, plural, one {# weekend house is already on Vikendly} other {# weekend houses are already on Vikendly}}",
+    "housesText": "Real houses, from Tara and Zlatibor to Kopaonik and the Danube. See what a listing looks like.",
     "ctaApply": "List your house",
     "ctaHow": "How it works",
     "stepsTitle": "How it works",
@@ -740,8 +749,7 @@
         "a": "Just tell us. We remove the listing straight away, at no cost."
       }
     },
-    "formTitle": "List your house",
-    "formText": "Send us the basics. We will call you to meet and agree on the details."
+    "formTitle": "List your house"
   },
   "contact": {
     "metaTitle": "Contact | Vikendly",

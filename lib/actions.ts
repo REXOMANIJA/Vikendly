@@ -18,7 +18,7 @@ const limits = {
   name: [2, 120],
   phone: [6, 40],
   location: [2, 200],
-  description: [1, 2000],
+  description: [0, 2000], // optional: the short form on /za-vlasnike has no description
 } as const;
 
 /**
@@ -45,9 +45,10 @@ export async function submitOwnerApplication(formData: FormData): Promise<OwnerA
   // At most 3 applications per hour from one visitor
   if (!(await withinRateLimit('owner', 3, 3600))) return { ok: false, error: 'tooMany' };
 
+  // The table requires a description (migration 0001): an empty one is saved as "—"
   const { error } = await getSupabase()
     .from('owner_applications')
-    .insert({ ...values, locale });
+    .insert({ ...values, description: values.description || '—', locale });
 
   if (error) {
     if (isFloodGuard(error)) return { ok: false, error: 'tooMany' };
@@ -63,7 +64,7 @@ export async function submitOwnerApplication(formData: FormData): Promise<OwnerA
         `👤 ${esc(values.name)}`,
         `📞 ${esc(values.phone)}`,
         `📍 ${esc(values.location)}`,
-        `💬 ${esc(values.description.slice(0, 600))}`,
+        `💬 ${esc(values.description.slice(0, 600)) || '(bez opisa – kratka prijava)'}`,
         '',
         `<a href="${site.url}/admin/prijave">Otvorite prijave u adminu</a>`,
       ].join('\n')
