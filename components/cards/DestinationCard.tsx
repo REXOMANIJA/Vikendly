@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { isVector } from '@/lib/images';
 
 interface DestinationCardProps {
-  /** Destination id, names the photo so it can grow into the search page banner */
+  /** Destination id, names the photo so it can grow into the guide page banner */
   id: string;
   name: string;
   slug: string;
@@ -31,7 +31,7 @@ export default function DestinationCard({
 }: DestinationCardProps) {
   return (
     <Link
-      href={{ pathname: '/search', query: { destination: slug } }}
+      href={{ pathname: '/destinations/[slug]', params: { slug } }}
       transitionTypes={['nav-forward']}
       // Height comes from the page (min-h-… or aspect-…), never both: a minimum height together with
       // a 4:3 shape made tiles wider than their column on bigger phones, so they overlapped

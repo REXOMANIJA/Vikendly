@@ -24,7 +24,17 @@ P2 = can come after launch
 
 ### Code work, no input needed
 
-Nothing open. Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 7 houses.
+Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 7 houses.
+
+**Guide ("vodič") – destinations become a travel guide** (plan agreed with the owner 4 Dec 2026):
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | "Mesta" (places: viewpoints, peaks, rivers, beaches, monasteries, trails…), admin → Mesta, automatic "Šta je u blizini" on house pages + small pins on the house map | **Done 4 Dec** – `0032` run (checked 5 Dec) |
+| 2 | Destination guide `/destinacije/[slug]` (hero, story, "Šta videti" cards with kind filter, map of places + houses, "Gde odsesti" with the two nearest sights under each house); place page `/mesta/[slug]` (text, photo + credit, map, "Kuće u blizini" – or the closest houses within 1 h –, "Još u blizini", JSON-LD TouristAttraction). Destination tiles now open the guide; house page destination name links to it. Admin → Destinacije: tagline, story, centre. Sitemap has guide + place pages. | **Done 4 Dec** (same migration 0032) |
+| 3 | Trails: admin → Mesta → kind "Staza" → load the path from an OpenStreetMap route link (waymarkedtrails.org → relation) or a GPX file; drawn as a dashed line on guide maps, length shown, credit "© OpenStreetMap". Wikiloc has no public API and its terms forbid copying tracks: only a link ("Otvori stazu na Wikilocu"). | **Done 4 Dec** |
+| 4 | Content: `0033_guide_content.sql` – 81 places with OSM pins for Tara, Mokra Gora, Zlatibor, Kopaonik, Divčibare, Čačak, Jahorina, Kosmaj, Beograd; 5 marked Tara trails with paths; taglines + stories for 9 destinations; 62 free photos from Wikimedia Commons with author + licence on each photo (`PHOTO_CREDITS.md`). **Drafts – owner reads and corrects in admin.** Still without a photo: about 19 small spots (e.g. Kozja stena, Zborište, Skakalo, Avala). Still empty: Fruška Gora, Drina, Durmitor, Vlasina. | **Done 5 Dec** – first version run; owner runs the extended `0033` **again** (new places + photos), then reads the drafts and adds Wikiloc links |
+| – | Exact driving times: optional routing service (e.g. OpenRouteService free key, owner creates the account) computed once on save, instead of the straight-line estimate | Later, if estimates are off |
 
 ### Running the business (owner, outside the code)
 
@@ -40,6 +50,9 @@ Nothing open. Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 202
 ---
 
 ## Done (4 Dec 2026)
+
+- [x] Guide phase 1 – "Mesta": new table `places` (migration `0032_places.sql`, **not yet run**), admin → **Mesta** (name sr/en, kind, importance ★–★★★, pin from a Google Maps link or coordinates, text, free-licence photo + credit, link e.g. Wikiloc, shown/hidden; the form lists which houses the place will appear on). House pages show **"Šta je u blizini"** automatically, grouped Pešice / Biciklom / Kolima with "oko X min", and the places as small dots on the house map. Estimates from straight-line distance (`lib/places.ts`): walk ≤2.5 km, bike ≤8 km, car shown up to 15/30/60 min by importance. The old hand-written "Udaljenosti i okolina" stays for practical things (shop, pharmacy) and is titled "Još korisnih informacija" when places show. Not yet seen in the browser: admin → Mesta (owner must log in).
+- [x] Guide phases 2–4 – destination guide pages `/destinacije/[slug]`, place pages `/mesta/[slug]` (en `/destinations/…`, `/places/…`), trails with OSM paths on the maps, admin → Destinacije guide fields, sitemap; content drafts in `0033_guide_content.sql`. Checked in the browser with sample data (desktop + phone, sr + en); admin → Mesta trail loader and Destinacije guide block not yet seen (owner must log in).
 
 - [x] Owners page `/za-vlasnike` rebuilt for ad visitors (most left without applying): the first screen repeats the ad promise ("Mi nalazimo goste za vašu vikendicu", 3 points) next to a **short form** (name, phone, place – on a phone the button is ~1 screen down instead of ~5); a strip with up to 10 real published houses ("17 vikendica je već na Vikendly-ju"). Only one form on the page: the bottom section is now a heading + button back up to it (`#prijava`). The description is now optional in every owner form (saved as "—" when empty, so no migration). Still open for more trust: commission % and an "O nama" line (B4).
 

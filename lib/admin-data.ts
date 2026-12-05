@@ -1,6 +1,9 @@
 import 'server-only';
 import { createAdminClient } from '@/lib/supabase/server';
 import { houseHealth, type HouseHealth } from '@/lib/admin-health';
+import { PLACE_COLUMNS, toPlace } from '@/lib/data';
+import type { Place } from '@/lib/places';
+import type { RouteLines } from '@/lib/routes';
 
 /**
  * Reads for the admin panel. Uses the admin's own session, so it also sees
@@ -413,18 +416,42 @@ export type AdminDestination = {
   sort_order: number;
   /** All houses there, published or not */
   house_count: number;
+  /** Guide page (migration 0032; empty before it runs) */
+  tagline_sr: string;
+  tagline_en: string;
+  story_sr: string;
+  story_en: string;
+  lat: number | null;
+  lng: number | null;
 };
 
 export async function listDestinationsForAdmin(): Promise<AdminDestination[]> {
   const supabase = await createAdminClient();
-  const [destinations, houses] = await Promise.all([
-    supabase.from('destinations').select('id, name, country, image_url, sort_order').order('sort_order').order('name'),
+  const [full, houses] = await Promise.all([
+    supabase
+      .from('destinations')
+      .select('id, name, country, image_url, sort_order, tagline_sr, tagline_en, story_sr, story_en, lat, lng')
+      .order('sort_order')
+      .order('name'),
     supabase.from('houses').select('destination_id'),
   ]);
+  // Before migration 0032 the guide columns don't exist yet
+  const destinations = full.error
+    ? await supabase.from('destinations').select('id, name, country, image_url, sort_order').order('sort_order').order('name')
+    : full;
   if (destinations.error) throw new Error(destinations.error.message);
   const counts: Record<string, number> = {};
   for (const h of houses.data ?? []) counts[h.destination_id] = (counts[h.destination_id] ?? 0) + 1;
-  return (destinations.data as Omit<AdminDestination, 'house_count'>[]).map((d) => ({ ...d, house_count: counts[d.id] ?? 0 }));
+  return (destinations.data as Partial<AdminDestination>[]).map((d) => ({
+    tagline_sr: '',
+    tagline_en: '',
+    story_sr: '',
+    story_en: '',
+    lat: null,
+    lng: null,
+    ...(d as Partial<AdminDestination> & Pick<AdminDestination, 'id' | 'name' | 'country' | 'image_url' | 'sort_order'>),
+    house_count: counts[d.id!] ?? 0,
+  }));
 }
 
 export async function getAdminOptions() {
@@ -486,4 +513,50 @@ export async function listSpecialPriceRanges(): Promise<{ house_id: string; firs
   const supabase = await createAdminClient();
   const { data, error } = await supabase.from('house_special_prices').select('house_id, first_night, last_night');
   return error ? [] : (data as { house_id: string; first_night: string; last_night: string }[]);
+}
+
+// ───────────── Places (guide, migration 0032) ─────────────
+
+export type AdminPlace = Place & { isPublished: boolean; route: RouteLines | null };
+
+/**
+ * All places, also hidden ones, newest first. `missingTable` = migration 0032 not run yet,
+ * so the page can say so instead of failing.
+ */
+export async function listPlacesForAdmin(): Promise<{ places: AdminPlace[]; missingTable: boolean }> {
+  const supabase = await createAdminClient();
+  const { data, error } = await supabase
+    .from('places')
+    .select(`${PLACE_COLUMNS}, is_published, route`)
+    .order('created_at', { ascending: false });
+  if (error) {
+    if (error.code === '42P01' || error.code === 'PGRST205') return { places: [], missingTable: true };
+    throw new Error(error.message);
+  }
+  type Row = Parameters<typeof toPlace>[0] & { is_published: boolean; route: RouteLines | null };
+  return {
+    places: (data as unknown as Row[]).map((r) => ({ ...toPlace(r), isPublished: r.is_published, route: r.route })),
+    missingTable: false,
+  };
+}
+
+/** Every house with a map pin (name + pin only), to show which houses a place reaches */
+export type HousePin = { id: string; name: string; lat: number; lng: number; isPublished: boolean };
+
+export async function listHousePins(): Promise<HousePin[]> {
+  const supabase = await createAdminClient();
+  const { data, error } = await supabase
+    .from('houses')
+    .select('id, name, lat, lng, is_published')
+    .not('lat', 'is', null)
+    .not('lng', 'is', null)
+    .order('name');
+  if (error) throw new Error(error.message);
+  return (data as { id: string; name: string; lat: number; lng: number; is_published: boolean }[]).map((h) => ({
+    id: h.id,
+    name: h.name,
+    lat: h.lat,
+    lng: h.lng,
+    isPublished: h.is_published,
+  }));
 }

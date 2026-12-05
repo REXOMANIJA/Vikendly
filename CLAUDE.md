@@ -20,7 +20,7 @@ Supabase. Alerts: Telegram bot @VikendlyBot.
   words, no jargon. Show results (what changed on the site), not code.
 - **"Save and upload" = commit and push to `main`.** Never commit or push without being asked.
   Before pushing, scan the staged diff for secrets (Telegram token, keys) and leftover `TEMP-PREVIEW`.
-- **Database changes:** write a new numbered file in `supabase/migrations/` (next is `0032_…`), make
+- **Database changes:** write a new numbered file in `supabase/migrations/` (next is `0034_…`), make
   it safe to run twice (`if not exists`, `create or replace`, guarded `update`s), and ask the owner
   to run it in Supabase → SQL Editor. Never assume it ran: check with a read-only REST query using
   the publishable key from `.env.local` (e.g. `curl "$URL/rest/v1/table?select=col&limit=1" -H "apikey: $KEY"`).
@@ -51,7 +51,7 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
 - `app/admin/…` admin (Serbian only): sidebar (`components/admin/AdminNav.tsx`), home = Pregled dashboard
   (`app/admin/(panel)/page.tsx`: to-do list, numbers, requests per week), Upiti (status buttons, search, "send
   address" WhatsApp message for confirmed stays), Kuće (cards with listing completeness, `lib/admin-health.ts`),
-  Destinacije, Praznici, Prijave vlasnika, Ocene. Admin text helpers: `lib/admin-format.ts`.
+  Destinacije, Mesta, Praznici, Prijave vlasnika, Ocene. Admin text helpers: `lib/admin-format.ts`.
   Server actions in `app/admin/actions.ts`; reads in `lib/admin-data.ts`.
 - `lib/data.ts` – all public data access (published houses loaded once per request). In tests
   (`NODE_ENV=test`) it returns sample data from `/data`.
@@ -66,6 +66,16 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
 - Amenities ("Šta kuća ima"): catalogue, groups and order in `lib/amenities.ts`, icons in
   `components/house/amenity-icons.ts`, labels in locales `amenities`; a new option also needs a row in the
   `amenities` table (migration). Test `__tests__/amenities.test.ts` checks all three agree.
+- **Guide / "Mesta"** (places worth seeing, migration 0032): table `places`, rules in `lib/places.ts`
+  (`nearbyPlaces`, `travelTo`: straight-line estimate – walk ≤2.5 km, bike ≤8 km, car up to 15/30/60 min by
+  importance 1/2/3), icons `components/places/place-icons.ts`, labels in locales `places.kinds` (test
+  `__tests__/places.test.ts` checks kinds = icons = labels = SQL check). House page: `components/house/NearbyPlaces.tsx`
+  + dots on `AreaMap`. Admin: `components/admin/PlaceManager.tsx`. Guide pages: `/destinacije/[slug]`
+  (`app/[locale]/destinations/[slug]`: story, places by time from the centre – `placesForDestination` –, map, houses)
+  and `/mesta/[slug]` (`app/[locale]/places/[slug]`); shared parts in `components/places/` (`GuideMap`, `PlaceGrid`).
+  Destination guide fields (tagline, story, centre lat/lng) in admin → Destinacije. Trails (kind `trail`): path in
+  `places.route` (MultiLineString as jsonb), loaded in admin from an OSM relation or GPX (`lib/routes.ts`, credit
+  "© OpenStreetMap"); Wikiloc only as a link (no API, its terms forbid copying tracks). Content drafts: migration 0033.
 - House page body is `components/house/HouseDetails.tsx`, used by `/kuce/[slug]` and by the private preview
   link `/pregled/[token]` (any house, published or not; notice on top, noindex, no structured data, booking
   box can't send). Admin → house shows the link (`components/admin/PreviewLink.tsx`).
@@ -110,7 +120,7 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
 
 ## Database status
 
-Migrations **0001–0012 have all been run** in Supabase (checked 12 Nov 2026). **0013 (venues, reviews) run 13 Nov. 0014 (free-text rules) run (checked 13 Nov). 0015 (nearby text), 0016 (holidays, special prices) and 0017 (holiday read fix, party holiday prices) run 13 Nov. 0018 (5 demo houses) run 16 Nov. 0019 (5 more demo houses) run 16 Nov. 0020 (5 real partner houses from Booking.com) and 0021 (3 more: Vila Lučić, Blue River, Etno selo Komarnica), run 16 Nov. 0022 (deleted the 10 demo houses) run 16 Nov; demo photos removed.** **0023 (anon may not read houses.address: column-level grant) run (checked 18 Nov). 0024 (3 Airbnb partner houses: Kod male kolibe, Gorska Vila Kopaonik, Apartman Meri) run (checked 30 Nov). 0025 (134 amenity options, "Šta kuća ima") run (checked 30 Nov). 0026 (day_pricing on houses + units, save function, and the house 3 Mount View, unpublished, no photos) run (columns checked 30 Nov; the house is unpublished, so the public key can't see it). 0027 (missing "Šta kuća ima" options for Kutak u Vraniću, Grocka, Ostojić, Floris; Ostojić kitchen → kitchenette) run (checked 30 Nov). 0028 (Vila Ami, Kremna, from Booking.com, unpublished, 15 photos in public/images/houses/vila-ami-kremna/ – only live after upload, no owner phone) written 30 Nov – not yet run. 0029 (Premećki konak, Premeća near Čačak, unpublished, new destination "Čačak", New Year price, 18 photos in public/images/houses/premecki-konak/ – only live after upload, no owner phone) written 3 Dec – not yet run. 0030 (private preview link: houses.preview_token + get_house_preview()) run (checked 3 Dec). 0031 (Top Hill Vista, Tara, from tophillvista.rs: 30 photos in public/images/houses/top-hill-vista/ as .webp, prices + holiday prices from its calendar; updates a hand-made "Top Hill…" house instead of adding a second one) run (checked 3 Dec).** Tables of note:
+Migrations **0001–0012 have all been run** in Supabase (checked 12 Nov 2026). **0013 (venues, reviews) run 13 Nov. 0014 (free-text rules) run (checked 13 Nov). 0015 (nearby text), 0016 (holidays, special prices) and 0017 (holiday read fix, party holiday prices) run 13 Nov. 0018 (5 demo houses) run 16 Nov. 0019 (5 more demo houses) run 16 Nov. 0020 (5 real partner houses from Booking.com) and 0021 (3 more: Vila Lučić, Blue River, Etno selo Komarnica), run 16 Nov. 0022 (deleted the 10 demo houses) run 16 Nov; demo photos removed.** **0023 (anon may not read houses.address: column-level grant) run (checked 18 Nov). 0024 (3 Airbnb partner houses: Kod male kolibe, Gorska Vila Kopaonik, Apartman Meri) run (checked 30 Nov). 0025 (134 amenity options, "Šta kuća ima") run (checked 30 Nov). 0026 (day_pricing on houses + units, save function, and the house 3 Mount View, unpublished, no photos) run (columns checked 30 Nov; the house is unpublished, so the public key can't see it). 0027 (missing "Šta kuća ima" options for Kutak u Vraniću, Grocka, Ostojić, Floris; Ostojić kitchen → kitchenette) run (checked 30 Nov). 0028 (Vila Ami, Kremna, from Booking.com, unpublished, 15 photos in public/images/houses/vila-ami-kremna/ – only live after upload, no owner phone) written 30 Nov – not yet run. 0029 (Premećki konak, Premeća near Čačak, unpublished, new destination "Čačak", New Year price, 18 photos in public/images/houses/premecki-konak/ – only live after upload, no owner phone) written 3 Dec – not yet run. 0030 (private preview link: houses.preview_token + get_house_preview()) run (checked 3 Dec). 0031 (Top Hill Vista, Tara, from tophillvista.rs: 30 photos in public/images/houses/top-hill-vista/ as .webp, prices + holiday prices from its calendar; updates a hand-made "Top Hill…" house instead of adding a second one) run (checked 3 Dec). 0032 (places for the guide, admin → Mesta, trail columns, destination guide fields) run (checked 5 Dec: route columns + destination stories readable). 0033 (guide content drafts) – its first version (69 places, 5 Tara trails, stories) run (checked 5 Dec: 69 places, no photos); the file was extended 5 Dec with 12 more places (Kosmaj, Oplenac, Beograd, Jahorina, Zlatibor, Ovčar Banja), a Kosmaj story and 62 photos (`public/images/places/`, Wikimedia Commons, credits in PHOTO_CREDITS.md) – must be run again (safe; photos only fill empty `image_url`).** Tables of note:
 `houses`, `house_units`, `house_price_tiers`, `house_photos`, `booking_requests` (with `details`,
 `party_guests`), `reviews` (0013: token link per confirmed booking, approved before public), `owner_applications`, `rate_limits`, `destinations` (id = URL slug, fixed after
 creation). **Address privacy:** the public site never reads `houses.address` (lib/data.ts reads named

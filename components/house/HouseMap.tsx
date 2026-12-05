@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import AreaMapLazy from '@/components/house/AreaMapLazy';
+import type { MapPlace } from '@/components/house/AreaMap';
 
 /**
  * "Lokacija" on a house page: our own map with the house pin. Guests never get the written
@@ -11,12 +12,15 @@ export default function HouseMap({
   lat,
   lng,
   placeLabel,
+  places,
 }: {
   name: string;
   lat?: number;
   lng?: number;
   /** e.g. "Zlatibor, Srbija" */
   placeLabel?: string;
+  /** Guide places near the house (small pins) */
+  places?: MapPlace[];
 }) {
   const t = useTranslations('house.map');
   const hasPin = lat != null && lng != null;
@@ -25,7 +29,7 @@ export default function HouseMap({
     <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-primary/10">
       {hasPin && (
         <div className="relative aspect-[4/3] overflow-hidden bg-sand sm:aspect-[16/9]">
-          <AreaMapLazy lat={lat} lng={lng} label={t('label', { name })} />
+          <AreaMapLazy lat={lat} lng={lng} label={t('label', { name })} places={places} />
         </div>
       )}
       <div className="flex items-start gap-3 p-4">

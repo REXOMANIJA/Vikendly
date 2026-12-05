@@ -15,11 +15,26 @@ export const HOUSE_PIN_HTML =
   '<circle cx="31" cy="15" r="4" fill="#e07a5f" stroke="#fff" stroke-width="2"/>' +
   '</svg>';
 
+/** A guide place shown as a small pin; `close` = reachable on foot or by bike */
+export type MapPlace = { id: string; lat: number; lng: number; label: string; close: boolean };
+
 /**
  * House page map: a simple light map in the site's colours (lib/map-style.ts) with our pin on the
  * house. No address, no Google link, no directions: the team sends those after a booking.
  */
-export default function AreaMap({ lat, lng, label }: { lat: number; lng: number; label: string }) {
+export default function AreaMap({
+  lat,
+  lng,
+  label,
+  places = [],
+}: {
+  lat: number;
+  lng: number;
+  label: string;
+  places?: MapPlace[];
+}) {
+  // Effect dependency that only changes when the pins really change
+  const placesKey = JSON.stringify(places);
   const box = useRef<HTMLDivElement>(null);
   const locale = useLocale();
 
@@ -48,8 +63,27 @@ export default function AreaMap({ lat, lng, label }: { lat: number; lng: number;
     pin.innerHTML = HOUSE_PIN_HTML;
     new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([lng, lat]).addTo(map);
 
+    // Guide places: a small dot each, name and time on tap. The view fits the house and the
+    // places you can walk or cycle to; places further away show when you zoom out.
+    const shown: MapPlace[] = JSON.parse(placesKey);
+    const bounds = new maplibregl.LngLatBounds([lng, lat], [lng, lat]);
+    for (const p of shown) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'vk-place-pin';
+      dot.setAttribute('aria-label', p.label);
+      new maplibregl.Marker({ element: dot })
+        .setLngLat([p.lng, p.lat])
+        .setPopup(new maplibregl.Popup({ offset: 10, closeButton: false }).setText(p.label))
+        .addTo(map);
+      if (p.close) bounds.extend([p.lng, p.lat]);
+    }
+    if (shown.some((p) => p.close)) {
+      map.fitBounds(bounds, { padding: { top: 72, bottom: 32, left: 40, right: 40 }, maxZoom: 14, duration: 0 });
+    }
+
     return () => map.remove();
-  }, [lat, lng, locale]);
+  }, [lat, lng, locale, placesKey]);
 
   return <div ref={box} role="img" aria-label={label} className="isolate h-full w-full" />;
 }

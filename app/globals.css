@@ -330,6 +330,61 @@ a {
   }
 }
 
+/* Guide place near a house ("Šta je u blizini"); name and time show on tap */
+.vk-place-pin {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #e07a5f;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.vk-place-pin:focus-visible {
+  outline: 2px solid #1a3c34;
+  outline-offset: 2px;
+}
+
+.vk-place-pin.is-main {
+  width: 22px;
+  height: 22px;
+  background: #a84b2e;
+}
+/* Guide maps (components/places/GuideMap.tsx): houses and the page's own place */
+.vk-guide-house {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px 9999px 9999px 2px;
+  rotate: -45deg;
+  background: #1a3c34;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+}
+.vk-guide-house svg {
+  width: 16px;
+  height: 16px;
+  rotate: 45deg;
+}
+.vk-guide-focus {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px 9999px 9999px 2px;
+  rotate: -45deg;
+  background: #e07a5f;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.vk-guide-house:focus-visible,
+.vk-guide-focus:focus-visible {
+  outline: 2px solid #1a3c34;
+  outline-offset: 2px;
+}
+
 /* ───── Search results map (components/search/ResultsMap.tsx) ───── */
 .vk-pin {
   display: inline-block;

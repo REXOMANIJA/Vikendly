@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { createAdminClient, getAdminUser } from '@/lib/supabase/server';
 import { SLUG_PATTERN, slugify } from '@/lib/slug';
 import { parseCoordinates, type LatLng } from '@/lib/maps';
+import { PLACE_KINDS } from '@/lib/places';
+import { osmRelationId, osmRelationToLines, routeLengthKm, simplifyRoute, type RouteLines } from '@/lib/routes';
 import type { SpecialPriceInput } from '@/lib/admin-data';
 
 export type HouseInput = {
@@ -557,7 +559,17 @@ export type DestinationInput = {
   country: 'SR' | 'HR' | 'BA' | 'ME';
   image_url: string;
   sort_order: number;
+  /** Guide page (migration 0032); optional so older callers keep working */
+  tagline_sr?: string;
+  tagline_en?: string;
+  story_sr?: string;
+  story_en?: string;
+  lat?: number | null;
+  lng?: number | null;
 };
+
+/** The column doesn't exist (migration not run yet) */
+const isMissingColumn = (error: { code?: string }) => error.code === '42703' || error.code === 'PGRST204';
 
 export async function saveDestination(input: DestinationInput): Promise<ActionResult<{ id: string }>> {
   await requireAdmin();
@@ -570,11 +582,34 @@ export async function saveDestination(input: DestinationInput): Promise<ActionRe
   // New destinations without a picture get a neutral landscape until one is uploaded
   const image_url = input.image_url.trim() || '/images/hero.svg';
 
+  const guide = {
+    tagline_sr: (input.tagline_sr ?? '').trim(),
+    tagline_en: (input.tagline_en ?? '').trim(),
+    story_sr: (input.story_sr ?? '').trim(),
+    story_en: (input.story_en ?? '').trim(),
+    lat: input.lat ?? null,
+    lng: input.lng ?? null,
+  };
+  if (guide.tagline_sr.length > 160 || guide.tagline_en.length > 160) return { ok: false, error: 'Kratak opis može imati najviše 160 znakova.' };
+  if (guide.story_sr.length > 8000 || guide.story_en.length > 8000) return { ok: false, error: 'Priča može imati najviše 8000 znakova.' };
+  const hasGuide = Boolean(guide.tagline_sr || guide.tagline_en || guide.story_sr || guide.story_en || guide.lat != null);
+  const noGuideColumns = 'Ostalo je sačuvano, ali priča i centar nisu: pokrenite migraciju 0032_places.sql u Supabase-u.';
+
   if (input.id) {
-    const { error } = await supabase
+    let { error } = await supabase
       .from('destinations')
-      .update({ name, country: input.country, image_url, sort_order: input.sort_order })
+      .update({ name, country: input.country, image_url, sort_order: input.sort_order, ...guide })
       .eq('id', input.id);
+    if (error && isMissingColumn(error)) {
+      ({ error } = await supabase
+        .from('destinations')
+        .update({ name, country: input.country, image_url, sort_order: input.sort_order })
+        .eq('id', input.id));
+      if (!error && hasGuide) {
+        refreshPublicSite();
+        return { ok: false, error: noGuideColumns };
+      }
+    }
     if (error) return { ok: false, error: `Čuvanje nije uspelo: ${error.message}` };
     refreshPublicSite();
     revalidatePath('/admin', 'layout');
@@ -584,9 +619,16 @@ export async function saveDestination(input: DestinationInput): Promise<ActionRe
   // The id doubles as the URL name (?destination=…), so it's fixed once created
   const id = slugify(name);
   if (!id) return { ok: false, error: 'Naziv mora sadržati bar jedno slovo.' };
-  const { error } = await supabase
-    .from('destinations')
-    .insert({ id, slug: id, name, country: input.country, image_url, sort_order: input.sort_order });
+  const basic = { id, slug: id, name, country: input.country, image_url, sort_order: input.sort_order };
+  let { error } = await supabase.from('destinations').insert({ ...basic, ...guide });
+  if (error && isMissingColumn(error)) {
+    ({ error } = await supabase.from('destinations').insert(basic));
+    if (!error && hasGuide) {
+      refreshPublicSite();
+      revalidatePath('/admin', 'layout');
+      return { ok: false, error: noGuideColumns };
+    }
+  }
   if (error) {
     if (error.code === '23505') return { ok: false, error: `Destinacija „${name}“ već postoji.` };
     return { ok: false, error: `Čuvanje nije uspelo: ${error.message}` };
@@ -610,6 +652,138 @@ export async function deleteDestination(id: string): Promise<ActionResult> {
   if (error) return { ok: false, error: error.message };
   refreshPublicSite();
   revalidatePath('/admin', 'layout');
+  return { ok: true };
+}
+
+// ───────────── Places (guide: viewpoints, rivers, trails…, migration 0032) ─────────────
+
+export type PlaceInput = {
+  /** Empty for a new place */
+  id?: string;
+  name_sr: string;
+  name_en: string;
+  kind: string;
+  importance: number;
+  lat: number | null;
+  lng: number | null;
+  description_sr: string;
+  description_en: string;
+  destination_id: string;
+  image_url: string;
+  image_credit: string;
+  link_url: string;
+  is_published: boolean;
+  /** Trails: the path (from OpenStreetMap or a GPX file); null = none */
+  route: RouteLines | null;
+  route_source: string;
+};
+
+const MISSING_PLACES_TABLE = 'Tabela „Mesta“ još ne postoji. Pokrenite migraciju 0032_places.sql u Supabase-u.';
+
+export async function savePlace(input: PlaceInput): Promise<ActionResult<{ id: string }>> {
+  await requireAdmin();
+  const name_sr = input.name_sr.trim();
+  if (name_sr.length < 2 || name_sr.length > 80) return { ok: false, error: 'Unesite naziv mesta (2–80 slova).' };
+  if (input.name_en.trim().length > 80) return { ok: false, error: 'Engleski naziv je predugačak.' };
+  if (!(PLACE_KINDS as readonly string[]).includes(input.kind)) return { ok: false, error: 'Izaberite vrstu mesta.' };
+  if (![1, 2, 3].includes(input.importance)) return { ok: false, error: 'Izaberite važnost.' };
+  if (input.lat == null || input.lng == null || !Number.isFinite(input.lat) || !Number.isFinite(input.lng)) {
+    return { ok: false, error: 'Dodajte lokaciju (link sa Google mapa ili koordinate).' };
+  }
+  if (input.description_sr.length > 2000 || input.description_en.length > 2000) {
+    return { ok: false, error: 'Opis može imati najviše 2000 znakova.' };
+  }
+  const link_url = input.link_url.trim();
+  if (link_url && !/^https:\/\/\S+$/.test(link_url)) return { ok: false, error: 'Link mora počinjati sa https://' };
+  const image_url = input.image_url.trim() || null;
+  const image_credit = input.image_credit.trim();
+  if (image_url && !image_credit) return { ok: false, error: 'Upišite autora i licencu slike (npr. „Foto: Ime Prezime, Unsplash“).' };
+  // A path only for trails; checked and trimmed so a bad file can't bloat the page
+  const route =
+    input.kind === 'trail' && Array.isArray(input.route) && input.route.length > 0
+      ? simplifyRoute(
+          input.route
+            .filter((line) => Array.isArray(line))
+            .map((line) => line.filter((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)).map((p) => [p[0], p[1]] as [number, number]))
+            .filter((line) => line.length > 1),
+        )
+      : null;
+
+  const row = {
+    name_sr,
+    name_en: input.name_en.trim(),
+    kind: input.kind,
+    importance: input.importance,
+    lat: input.lat,
+    lng: input.lng,
+    description_sr: input.description_sr.trim(),
+    description_en: input.description_en.trim(),
+    destination_id: input.destination_id || null,
+    image_url,
+    image_credit: image_credit.slice(0, 200),
+    link_url,
+    is_published: input.is_published,
+    route,
+    route_km: route ? routeLengthKm(route) : null,
+    route_source: route ? input.route_source.slice(0, 40) : '',
+    updated_at: new Date().toISOString(),
+  };
+  const supabase = await createAdminClient();
+  const failed = (error: { code?: string; message: string }): ActionResult<never> =>
+    error.code === '42P01' || error.code === 'PGRST205'
+      ? { ok: false, error: MISSING_PLACES_TABLE }
+      : { ok: false, error: `Čuvanje nije uspelo: ${error.message}` };
+
+  if (input.id) {
+    const { error } = await supabase.from('places').update(row).eq('id', input.id);
+    if (error) return failed(error);
+    refreshPublicSite();
+    revalidatePath('/admin/mesta');
+    return { ok: true, data: { id: input.id } };
+  }
+
+  // The slug is the future page address (/mesta/…), fixed once created; a number is added for twins
+  const base = slugify(name_sr) || 'mesto';
+  for (let n = 1; n <= 20; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    const { data, error } = await supabase.from('places').insert({ ...row, slug }).select('id').single();
+    if (!error) {
+      refreshPublicSite();
+      revalidatePath('/admin/mesta');
+      return { ok: true, data: { id: (data as { id: string }).id } };
+    }
+    if (error.code !== '23505') return failed(error);
+  }
+  return { ok: false, error: 'Već postoji previše mesta sa ovim nazivom.' };
+}
+
+/**
+ * The path of a marked trail from OpenStreetMap (a hiking route "relation"): paste its link,
+ * e.g. https://www.openstreetmap.org/relation/1234567 (find it on waymarkedtrails.org).
+ */
+export async function loadOsmRoute(input: string): Promise<ActionResult<{ lines: RouteLines; km: number; source: string }>> {
+  await requireAdmin();
+  const id = osmRelationId(input);
+  if (!id) return { ok: false, error: 'Zalepite link staze sa OpenStreetMap-a (…openstreetmap.org/relation/broj) ili samo broj.' };
+  const response = await fetch(`https://api.openstreetmap.org/api/0.6/relation/${id}/full.json`, {
+    headers: { 'User-Agent': 'Vikendly-admin/1.0', Accept: 'application/json' },
+    cache: 'no-store',
+  }).catch(() => null);
+  if (!response) return { ok: false, error: 'OpenStreetMap se ne javlja. Pokušajte malo kasnije.' };
+  if (response.status === 404 || response.status === 410) return { ok: false, error: `Na OpenStreetMap-u nema staze broj ${id}.` };
+  if (!response.ok) return { ok: false, error: `OpenStreetMap je vratio grešku ${response.status}. Pokušajte kasnije.` };
+  const lines = simplifyRoute(osmRelationToLines(await response.json(), id));
+  if (lines.length === 0) return { ok: false, error: 'U ovoj vezi nema linija staze. Proverite da li je to „route“ (staza), a ne tačka ili oblast.' };
+  return { ok: true, data: { lines, km: routeLengthKm(lines), source: `osm:${id}` } };
+}
+
+export async function deletePlace(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createAdminClient();
+  const { error } = await supabase.from('places').delete().eq('id', id);
+  if (error) return { ok: false, error: error.message };
+  refreshPublicSite();
+  revalidatePath('/admin/mesta');
   return { ok: true };
 }
 

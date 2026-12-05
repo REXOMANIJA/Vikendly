@@ -1,6 +1,8 @@
 import { cache } from 'react';
 import { getSupabase } from '@/lib/supabase/public';
 import { recommendHouses } from '@/lib/ranking';
+import { PLACE_KINDS, type Place, type PlaceImportance, type PlaceKind } from '@/lib/places';
+import type { RouteLines } from '@/lib/routes';
 import type { Category, Destination, Holiday, House, HouseUnit, PartyPrice, PriceTier, RatingSummary, Review, SpecialPrice } from '@/types';
 
 /**
@@ -134,6 +136,13 @@ type DestinationRow = {
   name: string;
   country: Destination['country'];
   image_url: string | null;
+  // Guide fields, missing before migration 0032
+  tagline_sr?: string;
+  tagline_en?: string;
+  story_sr?: string;
+  story_en?: string;
+  lat?: number | null;
+  lng?: number | null;
 };
 
 function toHouse(row: HouseRow): House & { featuredRank: number | null } {
@@ -202,6 +211,9 @@ function toDestination(row: DestinationRow): Destination {
     name: row.name,
     country: row.country,
     imageUrl: row.image_url ?? undefined,
+    tagline: { sr: row.tagline_sr ?? '', en: row.tagline_en ?? '' },
+    story: { sr: row.story_sr ?? '', en: row.story_en ?? '' },
+    location: row.lat != null && row.lng != null ? { lat: row.lat, lng: row.lng } : undefined,
   };
 }
 
@@ -332,6 +344,57 @@ const loadHolidays = cache(async (): Promise<Holiday[]> => {
   }));
 });
 
+type PlaceRow = {
+  id: string;
+  slug: string;
+  name_sr: string;
+  name_en: string;
+  kind: string;
+  importance: number;
+  lat: number;
+  lng: number;
+  description_sr: string;
+  description_en: string;
+  destination_id: string | null;
+  image_url: string | null;
+  image_credit: string;
+  link_url: string;
+  route_km: number | null;
+  route_source: string;
+};
+
+export const PLACE_COLUMNS =
+  'id, slug, name_sr, name_en, kind, importance, lat, lng, description_sr, description_en, destination_id, image_url, image_credit, link_url, route_km, route_source';
+
+export const toPlace = (r: PlaceRow): Place => ({
+  id: r.id,
+  slug: r.slug,
+  name: { sr: r.name_sr, en: r.name_en ?? '' },
+  kind: (PLACE_KINDS as readonly string[]).includes(r.kind) ? (r.kind as PlaceKind) : 'nature',
+  importance: (Math.min(3, Math.max(1, r.importance)) as PlaceImportance),
+  lat: r.lat,
+  lng: r.lng,
+  description: { sr: r.description_sr ?? '', en: r.description_en ?? '' },
+  destinationId: r.destination_id,
+  imageUrl: r.image_url,
+  imageCredit: r.image_credit ?? '',
+  linkUrl: r.link_url ?? '',
+  routeKm: r.route_km == null ? null : Number(r.route_km),
+  routeSource: r.route_source ?? '',
+});
+
+/** Published places of the guide ("Mesta"). Empty before migration 0032 (no table yet). */
+const loadPlaces = cache(async (): Promise<Place[]> => {
+  if (useSampleData) return [];
+  const { data, error } = await getSupabase().from('places').select(PLACE_COLUMNS).eq('is_published', true);
+  if (error) {
+    // Table or trail columns missing before 0032 is expected; anything else goes to the server log
+    if (!['42P01', 'PGRST205', '42703'].includes(error.code)) console.error('Could not load places:', error.message);
+    return [];
+  }
+  return (data as PlaceRow[]).map(toPlace);
+});
+
 /** Approved guest reviews, newest first. Empty before migration 0013 (no table yet). */
 const loadReviews = cache(async (): Promise<Review[]> => {
   if (useSampleData) return [];
@@ -364,9 +427,14 @@ const loadDestinations = cache(async (): Promise<Destination[]> => {
   if (useSampleData) return (await import('@/data/destinations')).destinations;
   const { data, error } = await getSupabase()
     .from('destinations')
-    .select('id, slug, name, country, image_url')
+    .select('id, slug, name, country, image_url, tagline_sr, tagline_en, story_sr, story_en, lat, lng')
     .order('sort_order');
-  if (error) throw new Error(`Could not load destinations: ${error.message}`);
+  if (error) {
+    // Before migration 0032 the guide columns don't exist yet: load the rest
+    const basic = await getSupabase().from('destinations').select('id, slug, name, country, image_url').order('sort_order');
+    if (basic.error) throw new Error(`Could not load destinations: ${basic.error.message}`);
+    return (basic.data as DestinationRow[]).map(toDestination);
+  }
   return (data as DestinationRow[]).map(toDestination);
 });
 
@@ -411,6 +479,28 @@ export async function getSimilarHouses(house: House, limit = 3): Promise<House[]
 }
 
 /** Approved reviews of one house, newest first */
+/** All published places of the guide (viewpoints, rivers, trails…) */
+export async function getPlaces(): Promise<Place[]> {
+  return loadPlaces();
+}
+
+/** Trail paths by place id, for the maps that draw them (only trails that have one) */
+const loadPlaceRoutes = cache(async (): Promise<Map<string, RouteLines>> => {
+  if (useSampleData) return new Map();
+  const { data, error } = await getSupabase().from('places').select('id, route').eq('is_published', true).not('route', 'is', null);
+  if (error) return new Map();
+  return new Map((data as { id: string; route: RouteLines }[]).map((r) => [r.id, r.route]));
+});
+
+export async function getPlaceRoutes(ids: string[]): Promise<{ id: string; lines: RouteLines }[]> {
+  const routes = await loadPlaceRoutes();
+  return ids.flatMap((id) => (routes.has(id) ? [{ id, lines: routes.get(id)! }] : []));
+}
+
+export async function getPlaceBySlug(slug: string): Promise<Place | undefined> {
+  return (await loadPlaces()).find((p) => p.slug === slug);
+}
+
 export async function getHouseReviews(houseId: string): Promise<Review[]> {
   return (await loadReviews()).filter((r) => r.houseId === houseId);
 }

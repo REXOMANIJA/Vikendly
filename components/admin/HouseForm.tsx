@@ -770,8 +770,9 @@ export default function HouseForm({
               Udaljenosti i okolina <span className="font-normal text-text/60">(opciono)</span>
             </h3>
             <p className="text-sm text-text/70">
-              Svaka stavka u novom redu, npr. „45 min od centra Beograda“, „Prodavnica 2 km“, „Jezero 500 m peške“.
-              Prikazuje se ispod mape.
+              Praktične stvari, svaka u novom redu, npr. „45 min od centra Beograda“, „Prodavnica 2 km“, „Apoteka u
+              selu“. Vidikovci, reke, staze i znamenitosti se ne pišu ovde: dodajte ih u admin → <strong>Mesta</strong>
+              i pojaviće se automatski u delu „Šta je u blizini“.
             </p>
           </div>
           {([

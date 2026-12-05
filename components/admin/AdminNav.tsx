@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, CalendarCheck, Home, Inbox, Star, Sparkles, MapPin } from 'lucide-react';
+import { LayoutDashboard, CalendarCheck, Home, Inbox, Star, Sparkles, MapPin, Binoculars } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 type Item = { href: string; label: string; icon: LucideIcon; badge?: number; badgeTitle?: string };
@@ -27,6 +27,7 @@ export default function AdminNav({
     { href: '/admin/ocene', label: 'Ocene', icon: Star, badge: counts.reviews, badgeTitle: 'Čekaju odobrenje' },
     { href: '/admin/praznici', label: 'Praznici', icon: Sparkles },
     { href: '/admin/destinacije', label: 'Destinacije', icon: MapPin },
+    { href: '/admin/mesta', label: 'Mesta', icon: Binoculars },
   ];
   const active = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
 

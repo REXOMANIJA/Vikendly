@@ -1,5 +1,7 @@
 import Gallery from '@/components/house/Gallery';
 import HouseMap from '@/components/house/HouseMap';
+import NearbyPlaces from '@/components/house/NearbyPlaces';
+import { localized, nearbyPlaces } from '@/lib/places';
 import { getTranslations } from 'next-intl/server';
 import {
   ArrowLeft,
@@ -30,6 +32,7 @@ import { site } from '@/lib/site';
 import {
   getDestinations,
   getHouseReviews,
+  getPlaces,
   getSimilarHouses,
 } from '@/lib/data';
 import Stars from '@/components/Stars';
@@ -66,11 +69,15 @@ export default async function HouseDetails({
   // Catalogue order; ids without a label (removed options) are skipped
   const amenityIds = sortAmenities(house.amenities).filter((id) => tAmenity.has(id as 'wifi'));
   const tCountry = await getTranslations('destinations.countries');
-  const [destinations, similar, reviews] = await Promise.all([
+  const [destinations, similar, reviews, places] = await Promise.all([
     getDestinations(),
     getSimilarHouses(house),
     getHouseReviews(house.id),
+    getPlaces(),
   ]);
+  // Guide places near the house (admin → Mesta), worked out from the house pin
+  const nearby = nearbyPlaces(house.location, places);
+  const tPlaces = await getTranslations('places');
   const destinationOf = (id: string) => destinations.find((d) => d.id === id);
   const destination = destinationOf(house.destinationId);
   const tVerified = await getTranslations('verified');
@@ -181,7 +188,14 @@ export default async function HouseDetails({
         <header className="mt-4 mb-6">
           {destination && (
             <p className="text-sm font-semibold uppercase tracking-wider text-accent-dark">
-              {destination.name} · {tCountry(destination.country)}
+              {/* The destination opens its guide (what to see around, other houses) */}
+              <Link
+                href={{ pathname: '/destinations/[slug]', params: { slug: destination.slug } }}
+                className="underline-offset-4 hover:underline"
+              >
+                {destination.name}
+              </Link>{' '}
+              · {tCountry(destination.country)}
             </p>
           )}
           <h1 className="mt-1 font-serif text-3xl md:text-5xl font-bold text-primary text-balance">
@@ -365,10 +379,18 @@ export default async function HouseDetails({
                 lat={house.location.lat}
                 lng={house.location.lng}
                 placeLabel={destination ? `${destination.name}, ${tCountry(destination.country)}` : undefined}
+                places={nearby.map((p) => ({
+                  id: p.id,
+                  lat: p.lat,
+                  lng: p.lng,
+                  close: p.mode !== 'car',
+                  label: `${localized(p.name, locale)} · ${tPlaces('time', { minutes: p.minutes })} ${tPlaces(`modesShort.${p.mode}`)}`,
+                }))}
               />
+              <NearbyPlaces places={nearby} locale={locale} />
               {nearbyLines.length > 0 && (
                 <div className="mt-5">
-                  <h3 className="font-semibold text-primary">{t('nearbyTitle')}</h3>
+                  <h3 className="font-semibold text-primary">{nearby.length > 0 ? t('nearbyMoreTitle') : t('nearbyTitle')}</h3>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {nearbyLines.map((line) => (
                       <li key={line} className="flex items-start gap-2.5 rounded-xl bg-white px-3 py-2.5 text-sm text-text/85">

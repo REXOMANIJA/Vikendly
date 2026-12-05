@@ -22,6 +22,16 @@ export const routing = defineRouting({
       sr: '/destinacije',
       en: '/destinations',
     },
+    // Destination guide: story, places worth seeing, houses (migration 0032)
+    '/destinations/[slug]': {
+      sr: '/destinacije/[slug]',
+      en: '/destinations/[slug]',
+    },
+    // One place of the guide (viewpoint, river, trail…) with the houses near it
+    '/places/[slug]': {
+      sr: '/mesta/[slug]',
+      en: '/places/[slug]',
+    },
     '/houses/[slug]': {
       sr: '/kuce/[slug]',
       en: '/houses/[slug]',

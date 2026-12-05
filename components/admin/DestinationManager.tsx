@@ -2,11 +2,11 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Home, ImagePlus, Loader2, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, ExternalLink, Home, ImagePlus, Loader2, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { createBrowserAdminClient } from '@/lib/supabase/browser';
 import { slugify } from '@/lib/slug';
 import { shrinkPhoto } from '@/lib/shrink-photo';
-import { deleteDestination, saveDestination, type DestinationInput } from '@/app/admin/actions';
+import { deleteDestination, resolveMapsLink, saveDestination, type DestinationInput } from '@/app/admin/actions';
 import type { AdminDestination } from '@/lib/admin-data';
 
 const countries: { value: DestinationInput['country']; label: string }[] = [
@@ -20,6 +20,7 @@ const countryName = (c: string) => countries.find((x) => x.value === c)?.label ?
 const input =
   'w-full h-11 px-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-primary';
 const label = 'mb-1.5 block text-sm font-medium';
+const area = 'w-full rounded-lg border border-gray-300 bg-white p-3 focus:outline-none focus:ring-2 focus:ring-primary';
 
 type Draft = DestinationInput & { house_count?: number };
 
@@ -36,16 +37,23 @@ export default function DestinationManager({
   const [error, setError] = useState('');
   const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [centreLink, setCentreLink] = useState('');
+  const [findingCentre, setFindingCentre] = useState(false);
   const [pending, startTransition] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const startNew = () => {
     setError('');
-    setEditing({ name: '', country: 'SR', image_url: '', sort_order: destinations.length });
+    setCentreLink('');
+    setEditing({ name: '', country: 'SR', image_url: '', sort_order: destinations.length, tagline_sr: '', tagline_en: '', story_sr: '', story_en: '', lat: null, lng: null });
   };
   const startEdit = (d: AdminDestination) => {
     setError('');
-    setEditing({ id: d.id, name: d.name, country: d.country, image_url: d.image_url ?? '', sort_order: d.sort_order, house_count: d.house_count });
+    setCentreLink('');
+    setEditing({
+      id: d.id, name: d.name, country: d.country, image_url: d.image_url ?? '', sort_order: d.sort_order, house_count: d.house_count,
+      tagline_sr: d.tagline_sr, tagline_en: d.tagline_en, story_sr: d.story_sr, story_en: d.story_en, lat: d.lat, lng: d.lng,
+    });
   };
 
   const upload = async (original: File | undefined) => {
@@ -67,6 +75,23 @@ export default function DestinationManager({
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = '';
+    }
+  };
+
+  // Centre of the destination: places on its guide page are timed from here
+  const findCentre = async () => {
+    if (!centreLink.trim() || !editing) return;
+    setFindingCentre(true);
+    setError('');
+    try {
+      const result = await resolveMapsLink(centreLink);
+      if (!result.ok) return setError(result.error);
+      setEditing((d) => (d ? { ...d, lat: result.data.lat, lng: result.data.lng } : d));
+      setCentreLink('');
+    } catch {
+      setError('Lokacija nije pronađena. Pokušajte ponovo.');
+    } finally {
+      setFindingCentre(false);
     }
   };
 
@@ -153,9 +178,59 @@ export default function DestinationManager({
                 <p className="mt-1 text-xs text-text/60">Manji broj ide ispred kada dve destinacije imaju isti broj kuća.</p>
               </div>
             </div>
+            {/* Guide page (/destinacije/<id>) */}
+            <div className="space-y-4 rounded-xl bg-background p-4">
+              <div>
+                <h3 className="inline-flex items-center gap-1.5 font-semibold text-primary"><BookOpen className="size-4" aria-hidden /> Vodič (stranica destinacije)</h3>
+                <p className="text-sm text-text/70">Priča o mestu: zašto doći, kada je najlepše, za koga je. Mesta za obilazak se dodaju u admin → Mesta i prikazuju se sama.</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="dest-tagline" className={label}>Kratak opis (ispod naziva)</label>
+                  <input id="dest-tagline" className={input} maxLength={160} placeholder="npr. Nacionalni park, kanjon Drine i najlepši vidikovci Srbije"
+                    value={editing.tagline_sr ?? ''} onChange={(e) => setEditing({ ...editing, tagline_sr: e.target.value })} />
+                </div>
+                <div>
+                  <label htmlFor="dest-tagline-en" className={label}>Kratak opis na engleskom</label>
+                  <input id="dest-tagline-en" className={input} maxLength={160}
+                    value={editing.tagline_en ?? ''} onChange={(e) => setEditing({ ...editing, tagline_en: e.target.value })} />
+                </div>
+                <div>
+                  <label htmlFor="dest-story" className={label}>Priča</label>
+                  <textarea id="dest-story" rows={8} maxLength={8000} className={area}
+                    placeholder={'Prazan red između pasusa.\n\nZašto baš ovde? Šta raditi leti, a šta zimi?'}
+                    value={editing.story_sr ?? ''} onChange={(e) => setEditing({ ...editing, story_sr: e.target.value })} />
+                </div>
+                <div>
+                  <label htmlFor="dest-story-en" className={label}>Priča na engleskom</label>
+                  <textarea id="dest-story-en" rows={8} maxLength={8000} className={area}
+                    value={editing.story_en ?? ''} onChange={(e) => setEditing({ ...editing, story_en: e.target.value })} />
+                  <p className="mt-1 text-xs text-text/60">Prazno = na engleskoj stranici se prikazuje srpski tekst.</p>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="dest-centre" className={label}>Centar destinacije</label>
+                <div className="flex gap-2">
+                  <input id="dest-centre" className={input} placeholder="Link sa Google mapa ili 43.72, 19.69"
+                    value={centreLink} onChange={(e) => setCentreLink(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); findCentre(); } }} />
+                  <button type="button" onClick={findCentre} disabled={findingCentre || !centreLink.trim()}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 font-medium text-white hover:bg-accent-dark disabled:opacity-50">
+                    {findingCentre ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <MapPin className="size-4" aria-hidden />}
+                    Postavi
+                  </button>
+                </div>
+                <p className="mt-1 text-xs text-text/60">
+                  {editing.lat != null && editing.lng != null
+                    ? <>Centar: {editing.lat.toFixed(4)}, {editing.lng.toFixed(4)} · <button type="button" className="font-medium text-accent-dark hover:underline" onClick={() => setEditing({ ...editing, lat: null, lng: null })}>ukloni</button></>
+                    : 'Nije postavljen: koristi se sredina kuća na ovoj destinaciji.'}
+                  {' '}Od centra se računa koja mesta ulaze u vodič (glavne atrakcije do ~1 h kolima, lokalna mesta do ~15 min).
+                </p>
+              </div>
+            </div>
             {error && <p role="alert" className="rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent-dark">{error}</p>}
             <div className="flex gap-2">
-              <button type="submit" disabled={pending || uploading}
+              <button type="submit" disabled={pending || uploading || findingCentre}
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-white hover:bg-accent-dark disabled:opacity-60">
                 {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
                 Sačuvajte
@@ -187,10 +262,12 @@ export default function DestinationManager({
               <div>
                 <p className="font-semibold text-primary">{d.name}</p>
                 <p className="inline-flex items-center gap-1 text-sm text-text/70">
-                  <MapPin className="size-3.5" aria-hidden /> {countryName(d.country)} · {d.house_count} {d.house_count === 1 ? 'kuća' : d.house_count >= 2 && d.house_count <= 4 ? 'kuće' : 'kuća'}
+                  <MapPin className="size-3.5" aria-hidden /> {d.story_sr ? '' : 'Bez priče · '}{countryName(d.country)} · {d.house_count} {d.house_count === 1 ? 'kuća' : d.house_count >= 2 && d.house_count <= 4 ? 'kuće' : 'kuća'}
                 </p>
               </div>
               <div className="flex gap-1">
+                <a href={`/destinacije/${d.id}`} target="_blank" rel="noopener" aria-label={`Otvorite vodič: ${d.name}`} title="Otvorite vodič na sajtu"
+                  className="rounded-lg p-2 text-primary hover:bg-primary/10"><ExternalLink className="size-4" /></a>
                 <button type="button" onClick={() => startEdit(d)} aria-label={`Izmenite ${d.name}`}
                   className="rounded-lg p-2 text-primary hover:bg-primary/10"><Pencil className="size-4" /></button>
                 <button type="button" onClick={() => remove(d)} disabled={pending} aria-label={`Obrišite ${d.name}`}

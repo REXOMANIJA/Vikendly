@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { site } from '@/lib/site';
 import { locales } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
-import { getActiveHolidays, getCategories, getDestinations, getHouses } from '@/lib/data';
+import { getActiveHolidays, getCategories, getDestinations, getHouses, getPlaces } from '@/lib/data';
 
 const baseUrl = site.url;
 
@@ -11,7 +11,32 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
-  const [houses, categories, destinations] = await Promise.all([getHouses(), getCategories(), getDestinations()]);
+  const [houses, categories, destinations, places] = await Promise.all([
+    getHouses(),
+    getCategories(),
+    getDestinations(),
+    getPlaces(),
+  ]);
+
+  // Guide: destinations that have houses, places or a story (/destinacije/tara), and every place (/mesta/…)
+  const guidePages = [
+    ...destinations
+      .filter(
+        (d) =>
+          houses.some((h) => h.destinationId === d.id) ||
+          places.some((p) => p.destinationId === d.id) ||
+          Boolean(d.story?.sr),
+      )
+      .map((d) => ({ href: { pathname: '/destinations/[slug]' as const, params: { slug: d.slug } }, priority: 0.8 })),
+    ...places.map((p) => ({ href: { pathname: '/places/[slug]' as const, params: { slug: p.slug } }, priority: 0.6 })),
+  ].flatMap(({ href, priority }) =>
+    locales.map((locale) => ({
+      url: baseUrl + getPathname({ locale, href }),
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority,
+    })),
+  );
 
   const housePages = houses.flatMap((house) =>
     locales.map((locale) => ({
@@ -82,6 +107,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: href === '/owners' ? 0.8 : href === '/faq' ? 0.5 : 0.3,
       }))
     ),
+    ...guidePages,
     ...housePages,
   ];
 }

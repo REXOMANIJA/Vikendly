@@ -17,6 +17,11 @@ export interface Destination {
   country: 'SR' | 'HR' | 'BA' | 'ME';
   /** Picture for the homepage tile ('/images/…' or a Supabase Storage URL) */
   imageUrl?: string;
+  /** Guide page (migration 0032): short line under the name and the story; empty = none yet */
+  tagline?: { sr: string; en: string };
+  story?: { sr: string; en: string };
+  /** Centre of the destination; places on its page are timed from here */
+  location?: { lat: number; lng: number };
 }
 
 /** A cheaper price for a smaller group: "up to maxGuests people" */
