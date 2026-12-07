@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
-import * as maplibregl from 'maplibre-gl';
+import { LngLatBounds, Marker, Popup } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MAP_STYLE_URL, applyVikendlyLook, mapTexts } from '@/lib/map-style';
+import { createMap, mapFallbackTexts, startView } from '@/lib/map-style';
+import MapUnavailable from '@/components/maps/MapUnavailable';
 
 /** Our house pin (also used on the search map) */
 export const HOUSE_PIN_HTML =
@@ -37,53 +38,46 @@ export default function AreaMap({
   const placesKey = JSON.stringify(places);
   const box = useRef<HTMLDivElement>(null);
   const locale = useLocale();
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!box.current) return;
-    const map = new maplibregl.Map({
-      container: box.current,
-      style: MAP_STYLE_URL,
-      center: [lng, lat],
-      zoom: 12.5,
-      minZoom: 5,
-      maxZoom: 16,
-      // Scrolling the page doesn't move the map: two fingers on phones, Ctrl + wheel on computers
-      cooperativeGestures: true,
-      locale: mapTexts(locale),
-      attributionControl: { compact: true },
-      dragRotate: false,
-      pitchWithRotate: false,
-    });
-    map.touchZoomRotate.disableRotation();
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
-    map.on('load', () => applyVikendlyLook(map, locale));
+    const map = createMap(box.current, locale, { center: [lng, lat], zoom: 12.5 });
+    if (!map) {
+      setFailed(true);
+      return;
+    }
 
     const pin = document.createElement('div');
     pin.className = 'vk-house-pin-wrap';
     pin.innerHTML = HOUSE_PIN_HTML;
-    new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([lng, lat]).addTo(map);
+    new Marker({ element: pin, anchor: 'bottom' }).setLngLat([lng, lat]).addTo(map);
 
     // Guide places: a small dot each, name and time on tap. The view fits the house and the
     // places you can walk or cycle to; places further away show when you zoom out.
     const shown: MapPlace[] = JSON.parse(placesKey);
-    const bounds = new maplibregl.LngLatBounds([lng, lat], [lng, lat]);
+    const bounds = new LngLatBounds([lng, lat], [lng, lat]);
     for (const p of shown) {
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'vk-place-pin';
       dot.setAttribute('aria-label', p.label);
-      new maplibregl.Marker({ element: dot })
+      new Marker({ element: dot })
         .setLngLat([p.lng, p.lat])
-        .setPopup(new maplibregl.Popup({ offset: 10, closeButton: false }).setText(p.label))
+        .setPopup(new Popup({ offset: 12, closeButton: false }).setText(p.label))
         .addTo(map);
       if (p.close) bounds.extend([p.lng, p.lat]);
     }
+    const reset = mapFallbackTexts(locale).reset;
     if (shown.some((p) => p.close)) {
-      map.fitBounds(bounds, { padding: { top: 72, bottom: 32, left: 40, right: 40 }, maxZoom: 14, duration: 0 });
+      startView(map, { bounds, padding: { top: 72, bottom: 32, left: 56, right: 40 }, maxZoom: 14 }, reset);
+    } else {
+      startView(map, { center: [lng, lat], zoom: 12.5 }, reset);
     }
 
     return () => map.remove();
   }, [lat, lng, locale, placesKey]);
 
+  if (failed) return <MapUnavailable locale={locale} />;
   return <div ref={box} role="img" aria-label={label} className="isolate h-full w-full" />;
 }

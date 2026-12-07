@@ -49,6 +49,10 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 
 ---
 
+## Done (7 Dec 2026)
+
+- [x] Maps fixed and improved (`lib/map-style.ts` `createMap`): (1) guide-map pins (houses, the place itself) were rotated with CSS, which also rotated MapLibre's positioning, so they drifted away from their spot when the map moved – now upright SVG pins with the tip on the exact point; (2) browsers without WebGL2 crashed the whole page (Telegram "WebGL2 is required…") – now a sand box "Mapa ne može da se prikaže…" (+ OpenStreetMap link on guide pages, never on house maps); (3) place pages open centred on the place, its name always next to the big orange pin, with the closest points (≤8 km) around it; (4) hill shading (open elevation tiles, credit "Terrain: Mapzen"), full-screen button and a "back to start" button on all maps. Checked: Kablar, Tara, a house page, no-WebGL simulation, desktop + phone.
+
 ## Done (4 Dec 2026)
 
 - [x] Guide phase 1 – "Mesta": new table `places` (migration `0032_places.sql`, **not yet run**), admin → **Mesta** (name sr/en, kind, importance ★–★★★, pin from a Google Maps link or coordinates, text, free-licence photo + credit, link e.g. Wikiloc, shown/hidden; the form lists which houses the place will appear on). House pages show **"Šta je u blizini"** automatically, grouped Pešice / Biciklom / Kolima with "oko X min", and the places as small dots on the house map. Estimates from straight-line distance (`lib/places.ts`): walk ≤2.5 km, bike ≤8 km, car shown up to 15/30/60 min by importance. The old hand-written "Udaljenosti i okolina" stays for practical things (shop, pharmacy) and is titled "Još korisnih informacija" when places show. Not yet seen in the browser: admin → Mesta (owner must log in).

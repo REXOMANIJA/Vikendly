@@ -350,41 +350,65 @@ a {
   height: 22px;
   background: #a84b2e;
 }
-/* Guide maps (components/places/GuideMap.tsx): houses and the page's own place */
-.vk-guide-house {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px 9999px 9999px 2px;
-  rotate: -45deg;
-  background: #1a3c34;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+/* Guide maps (components/places/GuideMap.tsx): houses and the page's own place.
+   Never rotate/translate/scale a marker element itself: MapLibre places it with a CSS transform,
+   and an extra rotation turns that move too (pins then drift away from their spot). */
+.vk-guide-house,
+.vk-guide-focus {
+  display: block;
+  padding: 0;
   cursor: pointer;
 }
 .vk-guide-house svg {
-  width: 16px;
-  height: 16px;
-  rotate: 45deg;
+  display: block;
+  width: 32px;
+  height: 40px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
 }
+/* (MapLibre makes the marker position: absolute, so the name below is placed against the pin) */
 .vk-guide-focus {
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px 9999px 9999px 2px;
-  rotate: -45deg;
-  background: #e07a5f;
-  border: 3px solid #fff;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
-  cursor: pointer;
+  z-index: 2;
+}
+.vk-guide-focus svg {
+  display: block;
+  width: 44px;
+  height: 56px;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.3));
+}
+/* The place's name, always shown to the right of its pin */
+.vk-guide-focus-name {
+  position: absolute;
+  left: 40px;
+  top: 8px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: #fff;
+  color: #1a3c34;
+  font: 700 13px/1 var(--font-sans, system-ui), sans-serif;
+  padding: 6px 10px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+  pointer-events: none;
 }
 .vk-guide-house:focus-visible,
 .vk-guide-focus:focus-visible {
   outline: 2px solid #1a3c34;
   outline-offset: 2px;
+  border-radius: 8px;
 }
-
+/* "Back to the starting view" button under the zoom buttons */
+.vk-map-reset {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: #1a3c34;
+}
+.vk-map-reset svg {
+  width: 18px;
+  height: 18px;
+}
 /* ───── Search results map (components/search/ResultsMap.tsx) ───── */
 .vk-pin {
   display: inline-block;
