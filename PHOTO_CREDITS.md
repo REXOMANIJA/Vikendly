@@ -124,3 +124,59 @@ All from Wikimedia Commons under free licences (CC0, public domain, CC BY, CC BY
 | vrelo-perucac | Danuberiverchild | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B5%D0%BA%D0%B0_%D0%92%D1%80%D0%B5%D0%BB%D0%BE,_%D0%9F%D0%B5%D1%80%D1%83%D1%9B%D0%B0%D1%86.JPG |
 | zaovinsko-jezero | Goldfinger | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Jezero_Zaovine1.jpg |
 | zlatiborsko-jezero | Fortunato32 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Zlatiborsko_jezero_-_panoramio.jpg |
+
+## Guide places, second choice (files `public/images/places/<slug>-2.jpg`, migration `0034_guide_texts_photos.sql`)
+
+Chosen by the owner on 7 Dec 2026 from Wikimedia Commons and Flickr (only CC0, public domain, CC BY and CC BY-SA;
+Flickr licences checked on each photo page). Resized to at most 1600 px. They replace the 0033 photos of these places;
+the credit is saved with each place (`image_credit`) and shown on the photo on the site.
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| andricgrad-2.jpg | Branevgd | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Andri%C4%87grad_ulica_Mlade_Bosne.JPG |
+| avalski-toranj-2.jpg | Ivan Radic | CC BY 2.0 | Flickr https://www.flickr.com/photos/26344495@N05/8922767950/ |
+| banjska-stena-2.jpg | Gorana Gomirac (VMRS) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Banjska_stena_-_Tara_01.jpg |
+| bascarsija-2.jpg | Inkey | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Quartier_ottoman_sarajevo.jpg |
+| biljeska-stena-2.jpg | Bojana Stulic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nacionalni_park_Tara;_Pogled_na_Drinu_sa_vidikovca_Bilje%C5%A1ka_stena_01.JPG |
+| cigota-2.jpg | Svjetlopis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D0%B3%D0%BE%D1%82%D0%B0%2C_%D1%83%D1%81%D0%B0%D0%BC%D1%99%D0%B5%D0%BD%D0%B0_%D0%BA%D1%83%D1%9B%D0%B8%D1%86%D0%B0.jpg |
+| drvengrad-2.jpg | young shanahan | CC BY 2.0 | Flickr https://www.flickr.com/photos/youngshanahan/49281849627/ |
+| gold-gondola-2.jpg | Shixart1985 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Scenic_view_from_a_cable_car_crossing_a_lake_and_hills_in_a_Zlatibor_forested_area.jpg |
+| hram-svetog-save-2.jpg | Mario T. | CC BY-SA 2.0 | Flickr https://www.flickr.com/photos/vygr/6845392118/ |
+| jezero-meduvrsje-2.jpg | BrankaVV | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Jezero_Me%C4%91uvr%C5%A1je%2C_2024_02.jpg |
+| kablar-2.jpg | Vladimir Mijailović | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pogled_sa_planine_Kablar%2C_jesenje_jutro.jpg |
+| krst-osmice-2.jpg | Гојко031 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Kamen_mudrosti_-_panoramio.jpg |
+| kucica-na-drini-2.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Ku%C4%87ica_na_Drini_2022_058.jpg |
+| manastir-blagovestenje-2.jpg | BrankaVV | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_Blagovestenje_u_Ovcar_Banji_02.jpg |
+| manastir-pavlovac-2.jpg | Dragica Žolnaj | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Manastir_pavlovac1.jpg |
+| manastir-raca-2.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_Ra%C4%8Da_042.jpg |
+| manastir-stjenik-2.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki_%C5%A0umadija_VII_Stjenik_Monastery_368.jpg |
+| most-visegrad-2.jpg | Jocelyn Erskine-Kellie | CC BY-SA 2.0 | Flickr https://www.flickr.com/photos/jocelyn777/54546100893/ |
+| nebeske-stolice-2.jpg | Misa.stefanovic.07 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:NP_Kopaonik_(NP02)_-_Nebeske_Stolice_02.jpg |
+| ovcar-banja-2.jpg | AirWolf | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Ov%C4%8Dar_Banja_landscape.jpg |
+| pancicev-vrh-2.jpg | Ratko Bozovic | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pan%C4%8Di%C4%87ev_vrh_during_winter.jpg |
+| perucacko-jezero-2.jpg | Aleksandar Cocek | CC BY-SA 2.0 | Flickr https://www.flickr.com/photos/tamburix/3871038525/ |
+| potpecka-pecina-2.jpg | Михаило Јовановић | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Potpe%C4%87e_cave%2C_Serbia_15.jpg |
+| sarganska-osmica-2.jpg | Fortunato32 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:%C5%A0argan_-_panoramio_(2).jpg |
+| sirogojno-2.jpg | WhiteWriter | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sirogojno.jpg |
+| ski-centar-jahorina-2.jpg | vladotesanovic | CC BY 2.0 | Flickr https://www.flickr.com/photos/30412439@N05/3370756949/ |
+| ski-centar-kopaonik-2.jpg | Mister No | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Ski_centar_Kopaonik_-_panoramio.jpg |
+| smederevska-tvrdjava-2.jpg | Mihailo Fostikov | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Smederevska_tvr%C4%91ava_danas%3B_Smederevo_fortress_today_02.jpg |
+| staza-kaludjerske-bare-jarevac-2.jpg | Bnikolic.092 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tara-2.jpg |
+| staza-kaludjerske-bare-raca-2.jpg | Vesna Mijailović | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nacionalni_park_Tara,Vidikovac_Sokolarica,kanjon_Ra%C4%8De.jpg |
+| staza-kaludjerske-bare-zboriste-2.jpg | Гојко031 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Piramida_je_Zbori%C5%A1te_1544_m._-_panoramio.jpg |
+| staza-mitrovac-banjska-stena-2.jpg | Vladimir Mijailović | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nacionalni_park_Tara%2C_zima_na_Banjskoj_steni.jpg |
+| staza-sedaljka-banjska-stena-2.jpg | Gzanag | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Banjska_stena,_vidikovac_na_Tari_08.jpg |
+| stecci-mramorje-2.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mramorje,_Peru%C4%87ac_005.jpg |
+| stopica-pecina-2.jpg | Lukder | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%97%D0%BB%D0%B0%D1%82%D0%B8%D0%B1%D0%BE%D1%80%2C_%D0%A1%D1%82%D0%BE%D0%BF%D0%B8%D1%9B%D0%B0_%D0%BF%D0%B5%D1%9B%D0%B8%D0%BD%D0%B0_1.jpg |
+| studenica-2.jpg | BrankaVV | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_Studenica%2C_Bogorodi%C4%8Dina_crkva.jpg |
+| tornik-2.jpg | Pears34love | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Zlatibor_gondola_tornik.jpg |
+| uzicki-grad-2.jpg | BrankaVV | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:U%C5%BEi%C4%8Dki_grad_02.jpg |
+| vidikovac-crnjeskovo-2.jpg | Vladimir Mijailović | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kanjon_Ra%C4%8De_sa_vidikovca_Crnjeskovo,_Nacionalni_park_Tara.jpg |
+| vidikovac-oslusa-2.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vidikovac_Oslu%C5%A1a_012.jpg |
+| vidikovac-sokolarica-2.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vidikovac_Sokolarica_016.jpg |
+| vinca-belo-brdo-2.jpg | Sanja2509 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%BD%D1%87%D0%B0_%E2%80%94_%D0%91%D0%B5%D0%BB%D0%BE_%D0%B1%D1%80%D0%B4%D0%BE.jpg |
+| vrelo-bosne-2.jpg | Goran Has | CC BY 2.0 | Flickr https://www.flickr.com/photos/goranhas/43352837725/ |
+| vrelo-perucac-2.jpg | TarjaMitrovic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Reka_Vrelo_(_Reka_Godina),_Peru%C4%87ac.jpg |
+| zaovinsko-jezero-2.jpg | Earlywho | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gavran_pogled_na_Zaovinsko_jezero.jpg |
+| zboriste-2.jpg | Гојко031 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Pogled_na_Zbori%C5%A1te,_vrh_Tare_-_panoramio.jpg |
+| zlatiborsko-jezero-2.jpg | Bukephalos | javno dobro | https://commons.wikimedia.org/wiki/File:Zlatibor_Lake.JPG |

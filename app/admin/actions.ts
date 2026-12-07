@@ -690,8 +690,8 @@ export async function savePlace(input: PlaceInput): Promise<ActionResult<{ id: s
   if (input.lat == null || input.lng == null || !Number.isFinite(input.lat) || !Number.isFinite(input.lng)) {
     return { ok: false, error: 'Dodajte lokaciju (link sa Google mapa ili koordinate).' };
   }
-  if (input.description_sr.length > 2000 || input.description_en.length > 2000) {
-    return { ok: false, error: 'Opis može imati najviše 2000 znakova.' };
+  if (input.description_sr.length > 6000 || input.description_en.length > 6000) {
+    return { ok: false, error: 'Opis može imati najviše 6000 znakova.' };
   }
   const link_url = input.link_url.trim();
   if (link_url && !/^https:\/\/\S+$/.test(link_url)) return { ok: false, error: 'Link mora počinjati sa https://' };

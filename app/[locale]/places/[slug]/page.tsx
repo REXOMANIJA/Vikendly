@@ -151,7 +151,7 @@ export default async function PlacePage({ params }: { params: Params }) {
             </p>
           )}
           {description && (
-            <div className="mt-5 space-y-3 text-lg leading-relaxed text-text/85">
+            <div className="mt-5 space-y-3 text-base leading-relaxed text-text/85 md:text-lg">
               {description.split(/\n\s*\n/).map((para, i) => (
                 <p key={i} className="whitespace-pre-line">{para.trim()}</p>
               ))}
@@ -171,7 +171,8 @@ export default async function PlacePage({ params }: { params: Params }) {
         </div>
 
         {place.imageUrl ? (
-          <figure>
+          // Photo first on phones; on wide screens it stays in view next to the longer text
+          <figure className="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sand shadow-md">
               <Image
                 src={place.imageUrl}

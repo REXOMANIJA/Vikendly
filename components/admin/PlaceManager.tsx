@@ -384,13 +384,13 @@ export default function PlaceManager({
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label htmlFor="place-desc" className={label}>Kratak opis</label>
-              <textarea id="place-desc" rows={4} maxLength={2000} className={area}
+              <textarea id="place-desc" rows={10} maxLength={6000} className={area}
                 placeholder="Šta je ovde posebno, kada je najlepše, kako se stiže…"
                 value={editing.description_sr} onChange={(e) => setEditing({ ...editing, description_sr: e.target.value })} />
             </div>
             <div>
               <label htmlFor="place-desc-en" className={label}>Opis na engleskom</label>
-              <textarea id="place-desc-en" rows={4} maxLength={2000} className={area}
+              <textarea id="place-desc-en" rows={10} maxLength={6000} className={area}
                 value={editing.description_en} onChange={(e) => setEditing({ ...editing, description_en: e.target.value })} />
               <p className="mt-1 text-xs text-text/60">Prazno = prikazuje se srpski tekst.</p>
             </div>
