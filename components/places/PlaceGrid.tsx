@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Star } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { isVector } from '@/lib/images';
+import { skipResize } from '@/lib/images';
 import type { PlaceKind } from '@/lib/places';
 import { placeIcons } from '@/components/places/place-icons';
 
@@ -75,7 +75,7 @@ export default function PlaceGrid({
                       src={p.imageUrl}
                       alt=""
                       fill
-                      unoptimized={isVector(p.imageUrl)}
+                      unoptimized={skipResize(p.imageUrl)}
                       quality={70}
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"

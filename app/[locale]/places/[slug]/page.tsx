@@ -7,7 +7,7 @@ import { Link, getPathname } from '@/i18n/navigation';
 import { type Locale } from '@/i18n/routing';
 import { getDestinations, getHouses, getPlaceBySlug, getPlaceRoutes, getPlaces } from '@/lib/data';
 import { localizedAlternates } from '@/lib/seo';
-import { isVector } from '@/lib/images';
+import { isVector, skipResize } from '@/lib/images';
 import { getLowestNightlyPrice } from '@/lib/pricing';
 import { closestHouses, housesNearPlace, localized, placesNearPlace } from '@/lib/places';
 import { site } from '@/lib/site';
@@ -179,7 +179,7 @@ export default async function PlacePage({ params }: { params: Params }) {
                 alt={name}
                 fill
                 priority
-                unoptimized={isVector(place.imageUrl)}
+                unoptimized={skipResize(place.imageUrl)}
                 quality={75}
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
