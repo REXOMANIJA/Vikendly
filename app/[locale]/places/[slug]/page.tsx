@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, ExternalLink, Navigation, Route, Star } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
 import { type Locale } from '@/i18n/routing';
-import { getDestinations, getHouses, getPlaceBySlug, getPlaceRoutes, getPlaces } from '@/lib/data';
+import { getDestinations, getHouses, getPlaceBySlug, getPlaceRoutes, getPlaces, getTravelTimes } from '@/lib/data';
 import { localizedAlternates } from '@/lib/seo';
 import { isVector, skipResize } from '@/lib/images';
 import { getLowestNightlyPrice } from '@/lib/pricing';
@@ -56,13 +56,14 @@ export default async function PlacePage({ params }: { params: Params }) {
   const place = await getPlaceBySlug(slug);
   if (!place) notFound();
 
-  const [t, tPlaces, houses, places, destinations, routes] = await Promise.all([
+  const [t, tPlaces, houses, places, destinations, routes, travelTimes] = await Promise.all([
     getTranslations('guide'),
     getTranslations('places'),
     getHouses(),
     getPlaces(),
     getDestinations(),
     getPlaceRoutes([place.id]),
+    getTravelTimes(),
   ]);
   const km = (n: number) => n.toLocaleString(locale === 'en' ? 'en-GB' : 'sr-RS', { maximumFractionDigits: 1 });
   const name = localized(place.name, locale);
@@ -70,9 +71,9 @@ export default async function PlacePage({ params }: { params: Params }) {
   const destination = destinations.find((d) => d.id === place.destinationId);
   const destinationName = (id: string) => destinations.find((d) => d.id === id)?.name;
   // Houses that list this place; if none, still the closest houses within an hour's drive
-  const listing = housesNearPlace(place, houses);
-  const near = listing.length > 0 ? listing : closestHouses(place, houses);
-  const alsoNear = placesNearPlace(place, places);
+  const listing = housesNearPlace(place, houses, travelTimes);
+  const near = listing.length > 0 ? listing : closestHouses(place, houses, 6, travelTimes);
+  const alsoNear = placesNearPlace(place, places, 6, travelTimes);
   const Icon = placeIcons[place.kind];
   const houseHref = (s: string) => getPathname({ locale: locale as Locale, href: { pathname: '/houses/[slug]', params: { slug: s } } });
   const placeHref = (s: string) => getPathname({ locale: locale as Locale, href: { pathname: '/places/[slug]', params: { slug: s } } });
@@ -275,7 +276,9 @@ export default async function PlacePage({ params }: { params: Params }) {
           </ul>
         </section>
       )}
-      <p className="mt-8 text-xs text-text/60">{t('estimate')}</p>
+      <p className="mt-8 text-xs text-text/60">
+        {t([...near.map((x) => x.trip), ...alsoNear].some((x) => x.measured) ? 'estimateRoads' : 'estimate')}
+      </p>
     </div>
   );
 }

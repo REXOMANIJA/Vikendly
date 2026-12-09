@@ -6,7 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, ArrowRight, BookOpen, House, MapPin } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
 import { type Locale } from '@/i18n/routing';
-import { getDestinationBySlug, getHouses, getPlaceRoutes, getPlaces } from '@/lib/data';
+import { getDestinationBySlug, getHouses, getPlaceRoutes, getPlaces, getTravelTimes } from '@/lib/data';
 import { localizedAlternates } from '@/lib/seo';
 import { isVector } from '@/lib/images';
 import { recommendHouses } from '@/lib/ranking';
@@ -48,16 +48,17 @@ export default async function DestinationGuidePage({ params }: { params: Params 
   const destination = await getDestinationBySlug(slug);
   if (!destination) notFound();
 
-  const [t, tPlaces, tDest, allHouses, allPlaces] = await Promise.all([
+  const [t, tPlaces, tDest, allHouses, allPlaces, travelTimes] = await Promise.all([
     getTranslations('guide'),
     getTranslations('places'),
     getTranslations('destinations'),
     getHouses(),
     getPlaces(),
+    getTravelTimes(),
   ]);
   const houses = recommendHouses(allHouses.filter((h) => h.destinationId === destination.id));
   const centre = destinationCentre(destination, houses);
-  const places = placesForDestination(destination.id, centre, allPlaces);
+  const places = placesForDestination(destination.id, centre, allPlaces, travelTimes);
   const routes = await getPlaceRoutes(places.filter((p) => p.kind === 'trail').map((p) => p.id));
   const km = (n: number) => n.toLocaleString(locale === 'en' ? 'en-GB' : 'sr-RS', { maximumFractionDigits: 1 });
   const story = destination.story ? localized(destination.story, locale) : '';
@@ -98,7 +99,7 @@ export default async function DestinationGuidePage({ params }: { params: Params 
 
   // Under each house: the two most important places closest to it
   const nearLine = (house: (typeof houses)[number]) => {
-    const near = nearbyPlaces(house.location, allPlaces, 50)
+    const near = nearbyPlaces(house.location, allPlaces, 50, travelTimes)
       .sort((a, b) => b.importance - a.importance || a.minutes - b.minutes)
       .slice(0, 2);
     if (near.length === 0) return '';
@@ -254,7 +255,7 @@ export default async function DestinationGuidePage({ params }: { params: Params 
               imageCredit: p.imageCredit,
             }))}
           />
-          {centre && <p className="mt-3 text-xs text-text/60">{t('estimate')}</p>}
+          {centre && <p className="mt-3 text-xs text-text/60">{t(places.some((p) => p.measured) ? 'estimateRoads' : 'estimate')}</p>}
         </section>
       )}
 

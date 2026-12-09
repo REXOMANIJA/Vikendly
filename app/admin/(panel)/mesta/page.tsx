@@ -1,11 +1,13 @@
-import { getAdminOptions, listHousePins, listPlacesForAdmin } from '@/lib/admin-data';
+import { getAdminOptions, getTravelTimesStatus, listHousePins, listPlacesForAdmin } from '@/lib/admin-data';
 import PlaceManager from '@/components/admin/PlaceManager';
+import TravelTimesPanel from '@/components/admin/TravelTimesPanel';
 
 export default async function AdminPlacesPage() {
-  const [{ places, missingTable }, houses, options] = await Promise.all([
+  const [{ places, missingTable }, houses, options, travelStatus] = await Promise.all([
     listPlacesForAdmin(),
     listHousePins(),
     getAdminOptions(),
+    getTravelTimesStatus(),
   ]);
 
   return (
@@ -22,7 +24,10 @@ export default async function AdminPlacesPage() {
           Editor), pa osvežite ovu stranu.
         </p>
       ) : (
-        <PlaceManager places={places} houses={houses} destinations={options.destinations} />
+        <>
+          <TravelTimesPanel status={travelStatus} />
+          <PlaceManager places={places} houses={houses} destinations={options.destinations} />
+        </>
       )}
     </>
   );

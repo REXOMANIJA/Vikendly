@@ -3,8 +3,10 @@
  * which ones show on a house page and how far away they are. Shared by the public site and the
  * admin (the admin shows which houses a place reaches).
  *
- * Travel times are estimates from the straight-line distance (no routing service yet), so the
- * site always says "oko" / "about". Roads in the hills wind, hence the detour factors below.
+ * Travel times come from real roads and paths when they have been measured (OpenRouteService,
+ * computed in the admin on save and stored in `travel_times`, see lib/travel-times.ts). Until a
+ * pair is measured – or when no road reaches the pin – they are estimated from the straight-line
+ * distance, with detour factors for winding hill roads. Either way the site says "oko" / "about".
  */
 
 export const PLACE_KINDS = [
@@ -50,6 +52,7 @@ export type Place = {
 };
 
 export type TravelMode = 'walk' | 'car';
+type LatLng = { lat: number; lng: number };
 
 /** How far by car each importance is shown (minutes) */
 export const CAR_LIMIT: Record<PlaceImportance, number> = { 3: 60, 2: 30, 1: 15 };
@@ -57,6 +60,22 @@ export const CAR_LIMIT: Record<PlaceImportance, number> = { 3: 60, 2: 30, 1: 15 
 // Straight line → real way (paths and roads wind) and average speeds in km/h
 const WALK = { detour: 1.25, speed: 4.5, maxKm: 2.5 };
 const CAR = { detour: 1.5, speed: 40 };
+/** A measured walk up to this long (km along the path) is shown "on foot", a longer one by car */
+export const WALK_ROUTE_MAX_KM = 3.5;
+
+/** Times measured along real roads and paths (null = no route found that way) */
+export type MeasuredTrip = {
+  carMinutes: number | null;
+  carKm: number | null;
+  walkMinutes: number | null;
+  walkKm: number | null;
+};
+/** Measured trips by `tripKey(from, to)` */
+export type TravelTimes = Map<string, MeasuredTrip>;
+
+/** The key of a trip from one pin to another (pins rounded to ~1 m, so a moved pin is a new trip) */
+export const tripKey = (from: LatLng, to: LatLng) =>
+  `${from.lat.toFixed(5)},${from.lng.toFixed(5)}>${to.lat.toFixed(5)},${to.lng.toFixed(5)}`;
 
 /**
  * Google Maps directions to a point, from wherever the visitor is (their phone's location).
@@ -85,22 +104,29 @@ const minutes = (km: number, mode: { detour: number; speed: number }) => roundMi
  * The easiest way to get there and about how long it takes: on foot when it's close, otherwise
  * by car. Null when it's too far for this place's importance.
  */
-export function travelTo(from: LatLng, place: Pick<Place, 'lat' | 'lng' | 'importance'>) {
-  const trip = travelBetween(from, place);
+export function travelTo(from: LatLng, place: Pick<Place, 'lat' | 'lng' | 'importance'>, times?: TravelTimes) {
+  const trip = travelBetween(from, place, times);
   return trip.mode === 'car' && trip.minutes > CAR_LIMIT[place.importance] ? null : trip;
 }
 
-type LatLng = { lat: number; lng: number };
-export type Trip = { mode: TravelMode; minutes: number; km: number };
+/** `km` is always the straight-line distance (for sorting); `measured` = along real roads */
+export type Trip = { mode: TravelMode; minutes: number; km: number; measured?: boolean };
 
 /** How you'd get from one point to another and about how long it takes, however far */
-export function travelBetween(from: LatLng, to: LatLng): Trip {
+export function travelBetween(from: LatLng, to: LatLng, times?: TravelTimes): Trip {
   const km = distanceKm(from, to);
+  const real = times?.get(tripKey(from, to));
+  if (real) {
+    if (real.walkMinutes != null && real.walkKm != null && real.walkKm <= WALK_ROUTE_MAX_KM) {
+      return { mode: 'walk', minutes: roundMinutes(real.walkMinutes), km, measured: true };
+    }
+    if (real.carMinutes != null) return { mode: 'car', minutes: roundMinutes(real.carMinutes), km, measured: true };
+  }
   if (km <= WALK.maxKm) return { mode: 'walk', minutes: minutes(km, WALK), km };
   return { mode: 'car', minutes: minutes(km, CAR), km };
 }
 
-export type NearbyPlace = Place & { mode: TravelMode; minutes: number; km: number };
+export type NearbyPlace = Place & Trip;
 
 /** Walking distance first (it's closer, even if the walk takes longer than a short drive), then by time */
 const byTrip = (a: Trip, b: Trip) => Number(a.mode === 'car') - Number(b.mode === 'car') || a.minutes - b.minutes;
@@ -113,12 +139,13 @@ export function nearbyPlaces(
   from: { lat?: number; lng?: number },
   places: Place[],
   limit = 12,
+  times?: TravelTimes,
 ): NearbyPlace[] {
   if (from.lat == null || from.lng == null) return [];
   const origin = { lat: from.lat, lng: from.lng };
   return places
     .map((p) => {
-      const trip = travelTo(origin, p);
+      const trip = travelTo(origin, p, times);
       return trip ? { ...p, ...trip } : null;
     })
     .filter((p): p is NearbyPlace => p !== null)
@@ -156,13 +183,14 @@ export function placesForDestination(
   destinationId: string,
   centre: LatLng | undefined,
   places: Place[],
+  times?: TravelTimes,
 ): (Place & Trip)[] {
   return places
     .map((p) => {
       if (centre) {
-        const trip = travelTo(centre, p);
+        const trip = travelTo(centre, p, times);
         if (trip) return { ...p, ...trip };
-        if (p.destinationId === destinationId) return { ...p, ...travelBetween(centre, p) };
+        if (p.destinationId === destinationId) return { ...p, ...travelBetween(centre, p, times) };
         return null;
       }
       return p.destinationId === destinationId ? { ...p, mode: 'car' as TravelMode, minutes: 0, km: 0 } : null;
@@ -175,11 +203,12 @@ export function placesForDestination(
 export function housesNearPlace<H extends { location: { lat?: number; lng?: number } }>(
   place: Place,
   houses: H[],
+  times?: TravelTimes,
 ): { house: H; trip: Trip }[] {
   return houses
     .map((house) => {
       const { lat, lng } = house.location;
-      const trip = lat != null && lng != null ? travelTo({ lat, lng }, place) : null;
+      const trip = lat != null && lng != null ? travelTo({ lat, lng }, place, times) : null;
       return trip ? { house, trip } : null;
     })
     .filter((x): x is { house: H; trip: Trip } => x !== null)
@@ -191,11 +220,12 @@ export function closestHouses<H extends { location: { lat?: number; lng?: number
   to: LatLng,
   houses: H[],
   limit = 6,
+  times?: TravelTimes,
 ): { house: H; trip: Trip }[] {
   return houses
     .map((house) => {
       const { lat, lng } = house.location;
-      return lat != null && lng != null ? { house, trip: travelBetween({ lat, lng }, to) } : null;
+      return lat != null && lng != null ? { house, trip: travelBetween({ lat, lng }, to, times) } : null;
     })
     .filter((x): x is { house: H; trip: Trip } => x !== null && x.trip.minutes <= 60)
     .sort((a, b) => a.trip.km - b.trip.km)
@@ -203,8 +233,8 @@ export function closestHouses<H extends { location: { lat?: number; lng?: number
 }
 
 /** Other places worth combining with this one on the same trip */
-export function placesNearPlace(place: Place, places: Place[], limit = 6): NearbyPlace[] {
-  return nearbyPlaces(place, places.filter((p) => p.id !== place.id), limit);
+export function placesNearPlace(place: Place, places: Place[], limit = 6, times?: TravelTimes): NearbyPlace[] {
+  return nearbyPlaces(place, places.filter((p) => p.id !== place.id), limit, times);
 }
 
 /** The text in the visitor's language, Serbian when there's no English */

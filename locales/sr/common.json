@@ -929,6 +929,7 @@
     "top": "Glavna atrakcija",
     "more": "Više",
     "directions": "Ruta",
+    "credit": "Vreme puta po putevima i stazama: openrouteservice.org by HeiGIT · © OpenStreetMap",
     "directionsFull": "Ruta u Google Mapama",
     "openTrail": "Otvori stazu",
     "kinds": {
@@ -962,6 +963,7 @@
     "all": "Sve",
     "fromCentre": "oko {minutes} min {mode} od centra",
     "estimate": "Vremena su okvirna: računamo ih po razdaljini, uz dodatak za krivudave puteve.",
+    "estimateRoads": "Vremena su okvirna: računamo ih po putevima i stazama sa mape (openrouteservice.org by HeiGIT, © OpenStreetMap), a gde puta nema, po razdaljini.",
     "mapTitle": "Mapa",
     "mapLabel": "Mapa mesta i kuća: {name}",
     "mapLegend": "Narandžaste tačke su mesta za obilazak, zelene oznake su kuće. Dodirnite za više.",

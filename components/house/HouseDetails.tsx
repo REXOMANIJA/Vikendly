@@ -34,6 +34,7 @@ import {
   getHouseReviews,
   getPlaces,
   getSimilarHouses,
+  getTravelTimes,
 } from '@/lib/data';
 import Stars from '@/components/Stars';
 import FavoriteButton from '@/components/FavoriteButton';
@@ -69,14 +70,15 @@ export default async function HouseDetails({
   // Catalogue order; ids without a label (removed options) are skipped
   const amenityIds = sortAmenities(house.amenities).filter((id) => tAmenity.has(id as 'wifi'));
   const tCountry = await getTranslations('destinations.countries');
-  const [destinations, similar, reviews, places] = await Promise.all([
+  const [destinations, similar, reviews, places, travelTimes] = await Promise.all([
     getDestinations(),
     getSimilarHouses(house),
     getHouseReviews(house.id),
     getPlaces(),
+    getTravelTimes(),
   ]);
   // Guide places near the house (admin → Mesta), worked out from the house pin
-  const nearby = nearbyPlaces(house.location, places);
+  const nearby = nearbyPlaces(house.location, places, 12, travelTimes);
   const tPlaces = await getTranslations('places');
   const destinationOf = (id: string) => destinations.find((d) => d.id === id);
   const destination = destinationOf(house.destinationId);

@@ -560,3 +560,21 @@ export async function listHousePins(): Promise<HousePin[]> {
     isPublished: h.is_published,
   }));
 }
+
+export type TravelTimesStatus = {
+  /** ORS_API_KEY is set on the server (the key itself never leaves the server) */
+  hasKey: boolean;
+  /** Stored trips; null = migration 0035 not run yet */
+  stored: number | null;
+  lastComputed: string | null;
+};
+
+/** For admin → Mesta: are real travel times set up, and how many are stored */
+export async function getTravelTimesStatus(): Promise<TravelTimesStatus> {
+  const supabase = await createAdminClient();
+  const hasKey = Boolean(process.env.ORS_API_KEY?.trim());
+  const { count, error } = await supabase.from('travel_times').select('key', { count: 'exact', head: true });
+  if (error) return { hasKey, stored: null, lastComputed: null };
+  const { data } = await supabase.from('travel_times').select('computed_at').order('computed_at', { ascending: false }).limit(1);
+  return { hasKey, stored: count ?? 0, lastComputed: (data?.[0] as { computed_at: string } | undefined)?.computed_at ?? null };
+}

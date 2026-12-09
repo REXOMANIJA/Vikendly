@@ -8,6 +8,7 @@ import { parseCoordinates, type LatLng } from '@/lib/maps';
 import { PLACE_KINDS } from '@/lib/places';
 import { osmRelationId, osmRelationToLines, routeLengthKm, simplifyRoute, type RouteLines } from '@/lib/routes';
 import type { SpecialPriceInput } from '@/lib/admin-data';
+import { updateTravelTimes, type TravelUpdate } from '@/lib/travel-times';
 
 export type HouseInput = {
   id?: string;
@@ -101,6 +102,32 @@ const fail = (error: string, field?: keyof HouseInput): ActionResult<never> => (
 /** Public pages are cached; refresh them so changes show up immediately */
 function refreshPublicSite() {
   revalidatePath('/', 'layout');
+}
+
+/**
+ * After a pin may have changed (house, place, destination): measure the new trips for "Šta je u
+ * blizini" with OpenRouteService. A few requests at most; never makes the save fail.
+ */
+async function refreshTravelTimes(supabase: Awaited<ReturnType<typeof createAdminClient>>) {
+  try {
+    const result = await updateTravelTimes(supabase, { maxRequests: 6 });
+    if (result.ok && result.measured + result.removed > 0) refreshPublicSite();
+    else if (!result.ok && result.reason === 'error') console.error('Travel times:', result.error);
+  } catch (e) {
+    console.error('Travel times:', e);
+  }
+}
+
+/** Admin → Mesta → "Izračunaj vremena puta": every trip not measured yet */
+export async function computeTravelTimes(): Promise<TravelUpdate> {
+  await requireAdmin();
+  const supabase = await createAdminClient();
+  const result = await updateTravelTimes(supabase, { maxRequests: 30 });
+  if (result.ok) {
+    refreshPublicSite();
+    revalidatePath('/admin/mesta');
+  }
+  return result;
 }
 
 async function requireAdmin() {
@@ -356,6 +383,7 @@ export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: str
 
   const savedSpecials = await saveSpecialPrices(supabase, data as string, input.special_prices ?? []);
   refreshPublicSite();
+  await refreshTravelTimes(supabase);
   if (!savedSpecials.ok) return savedSpecials;
   return { ok: true, data: { id: data as string } };
 }
@@ -450,6 +478,7 @@ export async function setHousePublished(id: string, published: boolean): Promise
   }
   const { error } = await supabase.from('houses').update({ is_published: published }).eq('id', id);
   if (error) return fail(error.message);
+  await refreshTravelTimes(supabase); // destination centres follow the published houses
   refreshPublicSite();
   revalidatePath('/admin/kuce');
   return { ok: true };
@@ -479,6 +508,7 @@ export async function deleteHouse(id: string): Promise<ActionResult> {
     }
   }
 
+  await refreshTravelTimes(supabase);
   refreshPublicSite();
   revalidatePath('/admin/kuce');
   return { ok: true };
@@ -611,6 +641,7 @@ export async function saveDestination(input: DestinationInput): Promise<ActionRe
       }
     }
     if (error) return { ok: false, error: `Čuvanje nije uspelo: ${error.message}` };
+    await refreshTravelTimes(supabase);
     refreshPublicSite();
     revalidatePath('/admin', 'layout');
     return { ok: true, data: { id: input.id } };
@@ -633,6 +664,7 @@ export async function saveDestination(input: DestinationInput): Promise<ActionRe
     if (error.code === '23505') return { ok: false, error: `Destinacija „${name}“ već postoji.` };
     return { ok: false, error: `Čuvanje nije uspelo: ${error.message}` };
   }
+  await refreshTravelTimes(supabase);
   refreshPublicSite();
   revalidatePath('/admin', 'layout');
   return { ok: true, data: { id } };
@@ -737,6 +769,7 @@ export async function savePlace(input: PlaceInput): Promise<ActionResult<{ id: s
   if (input.id) {
     const { error } = await supabase.from('places').update(row).eq('id', input.id);
     if (error) return failed(error);
+    await refreshTravelTimes(supabase);
     refreshPublicSite();
     revalidatePath('/admin/mesta');
     return { ok: true, data: { id: input.id } };
@@ -748,6 +781,7 @@ export async function savePlace(input: PlaceInput): Promise<ActionResult<{ id: s
     const slug = n === 1 ? base : `${base}-${n}`;
     const { data, error } = await supabase.from('places').insert({ ...row, slug }).select('id').single();
     if (!error) {
+      await refreshTravelTimes(supabase);
       refreshPublicSite();
       revalidatePath('/admin/mesta');
       return { ok: true, data: { id: (data as { id: string }).id } };
@@ -782,6 +816,7 @@ export async function deletePlace(id: string): Promise<ActionResult> {
   const supabase = await createAdminClient();
   const { error } = await supabase.from('places').delete().eq('id', id);
   if (error) return { ok: false, error: error.message };
+  await refreshTravelTimes(supabase);
   refreshPublicSite();
   revalidatePath('/admin/mesta');
   return { ok: true };

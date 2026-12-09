@@ -90,6 +90,7 @@ export default async function NearbyPlaces({ places, locale }: { places: NearbyP
           );
         })}
       </div>
+      {places.some((p) => p.measured) && <p className="mt-3 text-xs text-text/55">{t('credit')}</p>}
     </div>
   );
 }

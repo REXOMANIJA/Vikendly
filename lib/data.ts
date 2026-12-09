@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { getSupabase } from '@/lib/supabase/public';
 import { recommendHouses } from '@/lib/ranking';
-import { PLACE_KINDS, type Place, type PlaceImportance, type PlaceKind } from '@/lib/places';
+import { PLACE_KINDS, type Place, type PlaceImportance, type PlaceKind, type TravelTimes } from '@/lib/places';
 import type { RouteLines } from '@/lib/routes';
 import type { Category, Destination, Holiday, House, HouseUnit, PartyPrice, PriceTier, RatingSummary, Review, SpecialPrice } from '@/types';
 
@@ -495,6 +495,38 @@ const loadPlaceRoutes = cache(async (): Promise<Map<string, RouteLines>> => {
 export async function getPlaceRoutes(ids: string[]): Promise<{ id: string; lines: RouteLines }[]> {
   const routes = await loadPlaceRoutes();
   return ids.flatMap((id) => (routes.has(id) ? [{ id, lines: routes.get(id)! }] : []));
+}
+
+type TravelTimeRow = { key: string; car_minutes: number | null; car_km: number | null; walk_minutes: number | null; walk_km: number | null };
+
+/**
+ * Travel times measured along real roads (admin → OpenRouteService, migration 0035). Empty before
+ * the migration or before anything was measured: the site then estimates (lib/places.ts).
+ * Read in pages of 1,000 (the most the API returns at once).
+ */
+const loadTravelTimes = cache(async (): Promise<TravelTimes> => {
+  const times: TravelTimes = new Map();
+  if (useSampleData) return times;
+  for (let from = 0; from < 50_000; from += 1000) {
+    const { data, error } = await getSupabase()
+      .from('travel_times')
+      .select('key, car_minutes, car_km, walk_minutes, walk_km')
+      .order('key')
+      .range(from, from + 999);
+    if (error) {
+      if (!['42P01', 'PGRST205'].includes(error.code)) console.error('Could not load travel times:', error.message);
+      return times;
+    }
+    for (const r of data as TravelTimeRow[]) {
+      times.set(r.key, { carMinutes: r.car_minutes, carKm: r.car_km, walkMinutes: r.walk_minutes, walkKm: r.walk_km });
+    }
+    if (data.length < 1000) break;
+  }
+  return times;
+});
+
+export async function getTravelTimes(): Promise<TravelTimes> {
+  return loadTravelTimes();
 }
 
 export async function getPlaceBySlug(slug: string): Promise<Place | undefined> {

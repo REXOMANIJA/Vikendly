@@ -929,6 +929,7 @@
     "top": "Top attraction",
     "more": "More",
     "directions": "Directions",
+    "credit": "Travel times along roads and paths: openrouteservice.org by HeiGIT · © OpenStreetMap",
     "directionsFull": "Directions in Google Maps",
     "openTrail": "Open trail",
     "kinds": {
@@ -962,6 +963,7 @@
     "all": "All",
     "fromCentre": "about {minutes} min {mode} from the centre",
     "estimate": "Times are approximate: worked out from the distance, allowing for winding roads.",
+    "estimateRoads": "Times are approximate: worked out along roads and paths on the map (openrouteservice.org by HeiGIT, © OpenStreetMap), or from the distance where there is no road.",
     "mapTitle": "Map",
     "mapLabel": "Map of places and houses: {name}",
     "mapLegend": "Orange dots are places to visit, green pins are houses. Tap for more.",
