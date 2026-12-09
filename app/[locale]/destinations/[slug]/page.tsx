@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowLeft, ArrowRight, BookOpen, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, House, MapPin } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
 import { type Locale } from '@/i18n/routing';
 import { getDestinationBySlug, getHouses, getPlaceRoutes, getPlaces } from '@/lib/data';
@@ -126,7 +126,7 @@ export default async function DestinationGuidePage({ params }: { params: Params 
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 md:py-10">
+    <div className="container mx-auto px-4 pb-24 pt-6 md:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
       <Link href="/destinations" className="inline-flex items-center gap-1.5 text-sm font-medium text-text/70 hover:text-primary">
         <ArrowLeft className="size-4" aria-hidden />
@@ -160,9 +160,9 @@ export default async function DestinationGuidePage({ params }: { params: Params 
       {/* Quick links */}
       <nav aria-label={t('sections')} className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         {[
+          { id: 'gde-odsesti', label: t('stayTitle') },
           places.length > 0 && { id: 'sta-videti', label: t('seeTitle') },
           points.length > 0 && { id: 'mapa', label: t('mapTitle') },
-          { id: 'gde-odsesti', label: t('stayTitle') },
         ]
           .filter((x): x is { id: string; label: string } => Boolean(x))
           .map((x) => (
@@ -172,17 +172,65 @@ export default async function DestinationGuidePage({ params }: { params: Params 
           ))}
       </nav>
 
-      {/* Story */}
+      {/* Story: the first paragraph, the rest folded so the houses come right after */}
       <section className="mt-8 max-w-3xl">
         {story ? (
           <div className="space-y-4 text-lg leading-relaxed text-text/85">
-            {story.split(/\n\s*\n/).map((para, i) => (
-              <p key={i} className="whitespace-pre-line">{para.trim()}</p>
-            ))}
+            {(() => {
+              const [first, ...rest] = story.split(/\n\s*\n/).map((para) => para.trim()).filter(Boolean);
+              return (
+                <>
+                  <p className="whitespace-pre-line">{first}</p>
+                  {rest.length > 0 && (
+                    <details className="group">
+                      <summary className="cursor-pointer list-none text-base font-semibold text-accent-dark hover:text-primary [&::-webkit-details-marker]:hidden">
+                        <span className="group-open:hidden">{t('readMore')} ↓</span>
+                        <span className="hidden group-open:inline">{t('readLess')} ↑</span>
+                      </summary>
+                      <div className="mt-4 space-y-4">
+                        {rest.map((para, i) => (
+                          <p key={i} className="whitespace-pre-line">{para}</p>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </>
+              );
+            })()}
           </div>
         ) : (
           <p className="text-lg leading-relaxed text-text/80">{t('noStory', { name: destination.name })}</p>
         )}
+      </section>
+
+      {/* Where to stay – right after the intro, so nobody has to scroll past the whole guide */}
+      <section id="gde-odsesti" className="mt-12 scroll-mt-28">
+        <h2 className="font-serif text-2xl font-bold text-primary md:text-3xl">{t('stayTitle')}</h2>
+        <p className="mb-6 mt-1 text-text/70">{houses.length > 0 ? t('staySubtitle') : t('noHouses')}</p>
+        {houses.length > 0 && (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {houses.map((house) => {
+              const line = nearLine(house);
+              return (
+                <li key={house.id} className="flex flex-col gap-2">
+                  <HouseCard house={house} destinationName={destination.name} />
+                  {line && (
+                    <p className="inline-flex items-start gap-1.5 px-1 text-sm text-text/75">
+                      <MapPin className="mt-0.5 size-4 shrink-0 text-accent-dark" aria-hidden /> {line}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <Link
+          href={houses.length > 0 ? { pathname: '/search', query: { destination: destination.slug } } : '/destinations'}
+          className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-accent-dark"
+        >
+          {houses.length > 0 ? t('searchAll', { name: destination.name }) : t('back')}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
       </section>
 
       {/* What to see */}
@@ -224,35 +272,15 @@ export default async function DestinationGuidePage({ params }: { params: Params 
         </section>
       )}
 
-      {/* Where to stay */}
-      <section id="gde-odsesti" className="mt-12 scroll-mt-28">
-        <h2 className="font-serif text-2xl font-bold text-primary md:text-3xl">{t('stayTitle')}</h2>
-        <p className="mb-6 mt-1 text-text/70">{houses.length > 0 ? t('staySubtitle') : t('noHouses')}</p>
-        {houses.length > 0 && (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {houses.map((house) => {
-              const line = nearLine(house);
-              return (
-                <li key={house.id} className="flex flex-col gap-2">
-                  <HouseCard house={house} destinationName={destination.name} />
-                  {line && (
-                    <p className="inline-flex items-start gap-1.5 px-1 text-sm text-text/75">
-                      <MapPin className="mt-0.5 size-4 shrink-0 text-accent-dark" aria-hidden /> {line}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <Link
-          href={houses.length > 0 ? { pathname: '/search', query: { destination: destination.slug } } : '/destinations'}
-          className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-accent-dark"
+      {/* Phones: a button that always leads back to the houses */}
+      {houses.length > 0 && (
+        <a
+          href="#gde-odsesti"
+          className="fixed inset-x-4 bottom-4 z-30 flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 font-semibold text-white shadow-lg md:hidden"
         >
-          {houses.length > 0 ? t('searchAll', { name: destination.name }) : t('back')}
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </section>
+          <House className="size-4" aria-hidden /> {t('housesButton', { count: houses.length })}
+        </a>
+      )}
     </div>
   );
 }
