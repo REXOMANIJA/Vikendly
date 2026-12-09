@@ -63,6 +63,7 @@ export const privacy: Record<'sr' | 'en', LegalSection[]> = {
         'Vikendly tim, u administraciji sajta.',
         'Vlasnik kuće: kada je potrebno da se dogovorite o boravku, prosleđujemo mu vaše ime i broj telefona.',
         'Pružaoci usluga koje koristimo za rad sajta: Supabase (baza podataka), Vercel (hosting sajta) i Telegram (obaveštenja timu o novom upitu ili prijavi). Oni podatke čuvaju i prenose po našem nalogu i ne koriste ih za svoje potrebe.',
+        'Meta (Facebook i Instagram): ako se vlasnik kuće prijavi preko formulara u našoj reklami na Facebooku ili Instagramu, ime, telefon i mesto koje upiše prima kompanija Meta i prosleđuje ih nama. Meta te podatke obrađuje i prema svojoj politici privatnosti (facebook.com/privacy/policy). Mi ih koristimo samo da vas pozovemo u vezi sa izdavanjem kuće.',
       ],
       after: [
         'Neki od ovih pružalaca usluga imaju servere van Srbije (u Evropskoj uniji ili SAD). Sa njima radimo pod njihovim standardnim uslovima za zaštitu podataka.',
@@ -151,6 +152,7 @@ export const privacy: Record<'sr' | 'en', LegalSection[]> = {
         'The Vikendly team, in the site’s admin panel.',
         'The house owner: when you need to agree on your stay, we pass on your name and phone number.',
         'Services that run the site: Supabase (database), Vercel (hosting) and Telegram (alerts to our team about a new request or application). They store and send data on our behalf and don’t use it for their own purposes.',
+        'Meta (Facebook and Instagram): if a house owner applies through the form in our Facebook or Instagram ad, the name, phone number and location they enter are received by Meta and passed on to us. Meta also handles this data under its own privacy policy (facebook.com/privacy/policy). We use it only to call you about listing your house.',
       ],
       after: [
         'Some of these services have servers outside Serbia (in the EU or the USA). We use them under their standard data protection terms.',
