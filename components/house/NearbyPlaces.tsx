@@ -1,10 +1,10 @@
 import { getTranslations } from 'next-intl/server';
-import { ExternalLink, Star } from 'lucide-react';
+import { ExternalLink, Navigation, Star } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { localized, type NearbyPlace, type TravelMode } from '@/lib/places';
+import { directionsUrl, localized, type NearbyPlace, type TravelMode } from '@/lib/places';
 import { placeIcons, travelIcons } from '@/components/places/place-icons';
 
-const MODES: TravelMode[] = ['walk', 'bike', 'car'];
+const MODES: TravelMode[] = ['walk', 'car'];
 
 /**
  * "Šta je u blizini" on a house page: places from the guide (admin → Mesta) worked out from the
@@ -52,6 +52,17 @@ export default async function NearbyPlaces({ places, locale }: { places: NearbyP
                         </span>
                         <span className="block text-xs text-text/65">
                           {t(`kinds.${p.kind}`)}
+                          {' · '}
+                          <a
+                            href={directionsUrl(p, p.mode)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${t('directionsFull')}: ${name}`}
+                            className="inline-flex items-center gap-0.5 font-medium text-accent-dark underline-offset-2 hover:underline"
+                          >
+                            <Navigation className="size-3" aria-hidden />
+                            {t('directions')}
+                          </a>
                           {p.linkUrl && (
                             <>
                               {' · '}

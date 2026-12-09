@@ -13,7 +13,7 @@ export default async function AdminPlacesPage() {
       <h1 className="font-serif text-3xl font-bold text-primary">Mesta</h1>
       <p className="mb-6 max-w-3xl text-text/70">
         Vidikovci, vrhovi, reke, plaže, manastiri, staze… Svako mesto je pin na mapi. Kuće u blizini ga
-        automatski prikazuju u delu „Šta je u blizini“, sa okvirnim vremenom pešice, biciklom ili kolima.
+        automatski prikazuju u delu „Šta je u blizini“, sa okvirnim vremenom pešice ili kolima.
         Koliko daleko se mesto prikazuje zavisi od njegove važnosti.
       </p>
       {missingTable ? (

@@ -16,7 +16,7 @@ export const HOUSE_PIN_HTML =
   '<circle cx="31" cy="15" r="4" fill="#e07a5f" stroke="#fff" stroke-width="2"/>' +
   '</svg>';
 
-/** A guide place shown as a small pin; `close` = reachable on foot or by bike */
+/** A guide place shown as a small pin; `close` = reachable on foot */
 export type MapPlace = { id: string; lat: number; lng: number; label: string; close: boolean };
 
 /**

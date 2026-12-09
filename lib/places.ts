@@ -49,15 +49,24 @@ export type Place = {
   routeSource: string;
 };
 
-export type TravelMode = 'walk' | 'bike' | 'car';
+export type TravelMode = 'walk' | 'car';
 
 /** How far by car each importance is shown (minutes) */
 export const CAR_LIMIT: Record<PlaceImportance, number> = { 3: 60, 2: 30, 1: 15 };
 
 // Straight line → real way (paths and roads wind) and average speeds in km/h
 const WALK = { detour: 1.25, speed: 4.5, maxKm: 2.5 };
-const BIKE = { detour: 1.3, speed: 14, maxKm: 8 };
 const CAR = { detour: 1.5, speed: 40 };
+
+/**
+ * Google Maps directions to a point, from wherever the visitor is (their phone's location).
+ * No origin on purpose: the site never gives directions from a house.
+ */
+export function directionsUrl(to: LatLng, mode?: TravelMode): string {
+  const params = new URLSearchParams({ api: '1', destination: `${to.lat},${to.lng}` });
+  if (mode) params.set('travelmode', mode === 'walk' ? 'walking' : 'driving');
+  return `https://www.google.com/maps/dir/?${params}`;
+}
 
 /** Straight-line distance in km between two points */
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
@@ -73,8 +82,8 @@ const roundMinutes = (m: number) => (m < 10 ? Math.max(1, Math.round(m)) : Math.
 const minutes = (km: number, mode: { detour: number; speed: number }) => roundMinutes(((km * mode.detour) / mode.speed) * 60);
 
 /**
- * The easiest way to get there and about how long it takes: on foot when it's close, by bike a
- * bit further, otherwise by car. Null when it's too far for this place's importance.
+ * The easiest way to get there and about how long it takes: on foot when it's close, otherwise
+ * by car. Null when it's too far for this place's importance.
  */
 export function travelTo(from: LatLng, place: Pick<Place, 'lat' | 'lng' | 'importance'>) {
   const trip = travelBetween(from, place);
@@ -88,11 +97,13 @@ export type Trip = { mode: TravelMode; minutes: number; km: number };
 export function travelBetween(from: LatLng, to: LatLng): Trip {
   const km = distanceKm(from, to);
   if (km <= WALK.maxKm) return { mode: 'walk', minutes: minutes(km, WALK), km };
-  if (km <= BIKE.maxKm) return { mode: 'bike', minutes: minutes(km, BIKE), km };
   return { mode: 'car', minutes: minutes(km, CAR), km };
 }
 
 export type NearbyPlace = Place & { mode: TravelMode; minutes: number; km: number };
+
+/** Walking distance first (it's closer, even if the walk takes longer than a short drive), then by time */
+const byTrip = (a: Trip, b: Trip) => Number(a.mode === 'car') - Number(b.mode === 'car') || a.minutes - b.minutes;
 
 /**
  * Places shown on a house page: closest first; when two are about as close, the more important
@@ -111,7 +122,7 @@ export function nearbyPlaces(
       return trip ? { ...p, ...trip } : null;
     })
     .filter((p): p is NearbyPlace => p !== null)
-    .sort((a, b) => a.minutes - b.minutes || b.importance - a.importance || a.km - b.km)
+    .sort((a, b) => byTrip(a, b) || b.importance - a.importance || a.km - b.km)
     .slice(0, limit);
 }
 
@@ -172,7 +183,7 @@ export function housesNearPlace<H extends { location: { lat?: number; lng?: numb
       return trip ? { house, trip } : null;
     })
     .filter((x): x is { house: H; trip: Trip } => x !== null)
-    .sort((a, b) => a.trip.minutes - b.trip.minutes || a.trip.km - b.trip.km);
+    .sort((a, b) => byTrip(a.trip, b.trip) || a.trip.km - b.trip.km);
 }
 
 /** The closest houses to a point, up to an hour's drive, whatever the place's importance */

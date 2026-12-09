@@ -39,7 +39,7 @@ const IMPORTANCE: { value: PlaceImportance; title: string; text: string }[] = [
   { value: 1, title: 'Lokalno', text: `Do ~${CAR_LIMIT[1]} min kolima. Npr. plažica, izvor, mala staza.` },
 ];
 
-const MODE_LABEL: Record<TravelMode, string> = { walk: 'pešice', bike: 'biciklom', car: 'kolima' };
+const MODE_LABEL: Record<TravelMode, string> = { walk: 'pešice', car: 'kolima' };
 
 const input =
   'w-full h-11 px-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-primary';
@@ -293,7 +293,7 @@ export default function PlaceManager({
                 </label>
               ))}
             </div>
-            <p className="mt-2 text-xs text-text/60">Mesta do ~2,5 km se uvek prikazuju kao „pešice“, do ~8 km kao „biciklom“, bez obzira na važnost.</p>
+            <p className="mt-2 text-xs text-text/60">Mesta do ~2,5 km se uvek prikazuju kao „pešice“, bez obzira na važnost.</p>
           </fieldset>
 
           {/* Location */}

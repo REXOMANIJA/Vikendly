@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {
   destinationCentre,
+  directionsUrl,
   distanceKm,
   housesNearPlace,
   localized,
@@ -44,9 +45,9 @@ describe('distance and travel time', () => {
     expect(distanceKm({ lat: 44.8125, lng: 20.4612 }, { lat: 45.2671, lng: 19.8335 })).toBeGreaterThan(65);
   });
 
-  it('walks when close, cycles a bit further, drives otherwise', () => {
+  it('walks when close, drives otherwise (no bike)', () => {
     expect(travelTo(house, { ...east(1), importance: 1 })).toMatchObject({ mode: 'walk', minutes: 15 });
-    expect(travelTo(house, { ...east(5), importance: 1 })).toMatchObject({ mode: 'bike', minutes: 30 });
+    expect(travelTo(house, { ...east(5), importance: 1 })).toMatchObject({ mode: 'car', minutes: 10 });
     expect(travelTo(house, { ...east(12), importance: 2 })).toMatchObject({ mode: 'car', minutes: 25 });
   });
 
@@ -58,6 +59,13 @@ describe('distance and travel time', () => {
     expect(travelTo(house, { ...east(25), importance: 2 })).toBeNull();
     expect(travelTo(house, { ...east(25), importance: 3 })?.minutes).toBeLessThanOrEqual(60);
     expect(travelTo(house, { ...east(40), importance: 3 })).toBeNull();
+  });
+
+  it('links to Google Maps directions from where the visitor is', () => {
+    expect(directionsUrl({ lat: 43.9, lng: 19.5 }, 'walk')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=43.9%2C19.5&travelmode=walking',
+    );
+    expect(directionsUrl({ lat: 43.9, lng: 19.5 })).not.toContain('origin');
   });
 
   it('rounds times the way people say them', () => {

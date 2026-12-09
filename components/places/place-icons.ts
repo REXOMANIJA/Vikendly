@@ -1,6 +1,5 @@
 import {
   Bath,
-  Bike,
   Binoculars,
   Car,
   Castle,
@@ -43,6 +42,5 @@ export const placeIcons: Record<PlaceKind, LucideIcon> = {
 
 export const travelIcons: Record<TravelMode, LucideIcon> = {
   walk: Footprints,
-  bike: Bike,
   car: Car,
 };

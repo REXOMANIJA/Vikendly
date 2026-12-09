@@ -67,7 +67,7 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
   `components/house/amenity-icons.ts`, labels in locales `amenities`; a new option also needs a row in the
   `amenities` table (migration). Test `__tests__/amenities.test.ts` checks all three agree.
 - **Guide / "Mesta"** (places worth seeing, migration 0032): table `places`, rules in `lib/places.ts`
-  (`nearbyPlaces`, `travelTo`: straight-line estimate – walk ≤2.5 km, bike ≤8 km, car up to 15/30/60 min by
+  (`nearbyPlaces`, `travelTo`: straight-line estimate – walk ≤2.5 km, otherwise car up to 15/30/60 min by
   importance 1/2/3), icons `components/places/place-icons.ts`, labels in locales `places.kinds` (test
   `__tests__/places.test.ts` checks kinds = icons = labels = SQL check). House page: `components/house/NearbyPlaces.tsx`
   + dots on `AreaMap`. Admin: `components/admin/PlaceManager.tsx`. Guide pages: `/destinacije/[slug]`

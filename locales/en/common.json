@@ -919,17 +919,17 @@
     "intro": "Viewpoints, rivers, trails and places worth a visit around the house. Times are approximate, from the house.",
     "modes": {
       "walk": "On foot",
-      "bike": "By bike",
       "car": "By car"
     },
     "modesShort": {
       "walk": "on foot",
-      "bike": "by bike",
       "car": "by car"
     },
     "time": "about {minutes} min",
     "top": "Top attraction",
     "more": "More",
+    "directions": "Directions",
+    "directionsFull": "Directions in Google Maps",
     "openTrail": "Open trail",
     "kinds": {
       "viewpoint": "Viewpoint",

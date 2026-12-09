@@ -919,17 +919,17 @@
     "intro": "Vidikovci, reke, staze i mesta vredna posete oko kuće. Vreme je okvirno, računato od kuće.",
     "modes": {
       "walk": "Pešice",
-      "bike": "Biciklom",
       "car": "Kolima"
     },
     "modesShort": {
       "walk": "pešice",
-      "bike": "biciklom",
       "car": "kolima"
     },
     "time": "oko {minutes} min",
     "top": "Glavna atrakcija",
     "more": "Više",
+    "directions": "Ruta",
+    "directionsFull": "Ruta u Google Mapama",
     "openTrail": "Otvori stazu",
     "kinds": {
       "viewpoint": "Vidikovac",

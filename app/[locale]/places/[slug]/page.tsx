@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowLeft, ExternalLink, Route, Star } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Navigation, Route, Star } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
 import { type Locale } from '@/i18n/routing';
 import { getDestinations, getHouses, getPlaceBySlug, getPlaceRoutes, getPlaces } from '@/lib/data';
 import { localizedAlternates } from '@/lib/seo';
 import { isVector, skipResize } from '@/lib/images';
 import { getLowestNightlyPrice } from '@/lib/pricing';
-import { closestHouses, housesNearPlace, localized, placesNearPlace } from '@/lib/places';
+import { closestHouses, directionsUrl, housesNearPlace, localized, placesNearPlace, type TravelMode } from '@/lib/places';
 import { site } from '@/lib/site';
 import HouseCard from '@/components/cards/HouseCard';
 import GuideMapLazy from '@/components/places/GuideMapLazy';
@@ -76,7 +76,7 @@ export default async function PlacePage({ params }: { params: Params }) {
   const Icon = placeIcons[place.kind];
   const houseHref = (s: string) => getPathname({ locale: locale as Locale, href: { pathname: '/houses/[slug]', params: { slug: s } } });
   const placeHref = (s: string) => getPathname({ locale: locale as Locale, href: { pathname: '/places/[slug]', params: { slug: s } } });
-  const tripText = (trip: { minutes: number; mode: 'walk' | 'bike' | 'car' }) =>
+  const tripText = (trip: { minutes: number; mode: TravelMode }) =>
     `${tPlaces('time', { minutes: trip.minutes })} ${tPlaces(`modesShort.${trip.mode}`)}`;
 
   const points: GuidePoint[] = [
@@ -150,23 +150,34 @@ export default async function PlacePage({ params }: { params: Params }) {
               <Star className="size-3.5 fill-accent text-accent" aria-hidden /> {tPlaces('top')}
             </p>
           )}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a
+              href={directionsUrl(place)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-accent-dark"
+            >
+              <Navigation className="size-4" aria-hidden />
+              {tPlaces('directionsFull')}
+            </a>
+            {place.linkUrl && (
+              <a
+                href={place.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-primary ring-1 ring-primary/20 hover:ring-primary/40"
+              >
+                {isWikiloc(place.linkUrl) ? t('openWikiloc') : place.kind === 'trail' ? tPlaces('openTrail') : t('openLink')}
+                <ExternalLink className="size-4" aria-hidden />
+              </a>
+            )}
+          </div>
           {description && (
             <div className="mt-5 space-y-3 text-base leading-relaxed text-text/85 md:text-lg">
               {description.split(/\n\s*\n/).map((para, i) => (
                 <p key={i} className="whitespace-pre-line">{para.trim()}</p>
               ))}
             </div>
-          )}
-          {place.linkUrl && (
-            <a
-              href={place.linkUrl}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white hover:bg-accent-dark"
-            >
-              {isWikiloc(place.linkUrl) ? t('openWikiloc') : place.kind === 'trail' ? tPlaces('openTrail') : t('openLink')}
-              <ExternalLink className="size-4" aria-hidden />
-            </a>
           )}
         </div>
 
