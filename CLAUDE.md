@@ -159,8 +159,9 @@ The same must exist in Vercel. Template: `.env.example`.
   (the booking box) don't hydrate and view transitions stall – show the pane (`show_pane preview`),
   and use DOM checks instead of screenshots if the pane is very small.
 - `proxy.ts` matcher must keep skipping files with a dot and `apple-icon`.
-- `next/image`: use `unoptimized={isVector(src)}` (`lib/images.ts`) – SVG drawings unoptimized,
-  photos optimized. Allowed qualities: 70, 75.
+- `next/image`: **all pictures are sent as they are** (`images.unoptimized: true` in `next.config.mjs`, 9 Dec 2026):
+  Vercel's free plan ran out of image resizes and new photos failed with 402. Keep photos web-sized (~1600 px,
+  under ~1 MB). On Vercel Pro, remove that line to get resizing back (`isVector`/`skipResize` in `lib/images.ts` stay).
 - To preview a feature that needs DB data that doesn't exist yet, a temporary override in
   `lib/data.ts` marked `// TEMP-PREVIEW` is OK – **remove it and re-run checks before finishing**
   (watch for a lost trailing comma).

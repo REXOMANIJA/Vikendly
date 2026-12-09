@@ -53,6 +53,11 @@ const nextConfig = {
     ];
   },
   images: {
+    // Photos are sent as they are, without Vercel's resizing: the free plan allows only a limited
+    // number of new resizes a month, and when it runs out every new photo fails with 402 (Dec 2026).
+    // Our photos are already web-sized (under ~1 MB). To turn resizing back on (e.g. on Vercel Pro),
+    // remove this line.
+    unoptimized: true,
     // Resized photos are kept 31 days (default is 4 hours). Uploaded photos get a new file name
     // every time, so a long cache never shows an old picture, and Vercel resizes far less often.
     // The originals in Supabase Storage are already cached for a year (set on upload).
