@@ -1,7 +1,7 @@
 import Gallery from '@/components/house/Gallery';
 import HouseMap from '@/components/house/HouseMap';
 import NearbyPlaces from '@/components/house/NearbyPlaces';
-import { localized, nearbyPlaces } from '@/lib/places';
+import { linesNotInNearby, localized, nearbyPlaces } from '@/lib/places';
 import { getTranslations } from 'next-intl/server';
 import {
   ArrowLeft,
@@ -135,7 +135,8 @@ export default async function HouseDetails({
     });
   // Distances and nearby places (admin → "Udaljenosti"), one per line
   const nearbyText = house.nearby ? house.nearby[locale as Locale] || house.nearby.sr : '';
-  const nearbyLines = nearbyText.split('\n').map((line) => line.trim()).filter(Boolean);
+  // Lines about a place the automatic "Šta je u blizini" list already shows are left out (no two times)
+  const nearbyLines = linesNotInNearby(nearbyText.split('\n').map((line) => line.trim()).filter(Boolean), nearby);
 
   // Quick links to the parts of this page (desktop)
   const sectionLinks = [
@@ -200,9 +201,20 @@ export default async function HouseDetails({
               · {tCountry(destination.country)}
             </p>
           )}
-          <h1 className="mt-1 font-serif text-3xl md:text-5xl font-bold text-primary text-balance">
-            {house.name}
-          </h1>
+          {/* Save + share sit on the title's line (below it on phones when the name is long) */}
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <h1 className="min-w-0 font-serif text-3xl md:text-5xl font-bold text-primary text-balance">
+              {house.name}
+            </h1>
+            <span className="flex shrink-0 gap-2">
+              <FavoriteButton slug={house.slug} name={house.name} variant="pill" />
+              <ShareButton
+                title={house.name}
+                text={t('shareText', { name: house.name, destination: destination?.name ?? '' })}
+              />
+            </span>
+          </div>
+          {(verifiedOn || house.rating) && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {verifiedOn && <VerifiedBadge />}
             {house.rating && (
@@ -212,14 +224,8 @@ export default async function HouseDetails({
                 <span className="font-normal text-text/60">({house.rating.count})</span>
               </a>
             )}
-            <span className="ml-auto flex gap-2">
-              <FavoriteButton slug={house.slug} name={house.name} variant="pill" />
-              <ShareButton
-                title={house.name}
-                text={t('shareText', { name: house.name, destination: destination?.name ?? '' })}
-              />
-            </span>
           </div>
+          )}
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-text/80">
             {!venue && (
               <li className="inline-flex items-center gap-1.5">

@@ -153,6 +153,38 @@ export function nearbyPlaces(
     .slice(0, limit);
 }
 
+/** Lowercase, no Serbian letters, words split by single spaces and padded (" banjska stena ") */
+const plainWords = (text: string) =>
+  ` ${text
+    .toLowerCase()
+    .replace(/đ/g, 'd')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()} `;
+
+/**
+ * The house's own "Udaljenosti" lines without the ones about a place the automatic "Šta je u
+ * blizini" list already shows (with a measured time), so the page doesn't give two different times
+ * for the same viewpoint. A line is dropped when it names one of those places, in either language;
+ * "Drvengrad (Mećavnik)" matches a line with "Drvengrad" or "Mećavnik". Restaurants, shops and
+ * anything else the guide doesn't know stay.
+ */
+export function linesNotInNearby(lines: string[], shown: Pick<Place, 'name'>[]): string[] {
+  const names = shown.flatMap((p) =>
+    [p.name.sr, p.name.en].flatMap((name) => {
+      const inBrackets = name.match(/\(([^)]*)\)/)?.[1];
+      return [name, name.replace(/\([^)]*\)/g, ''), inBrackets ?? ''];
+    }),
+  )
+    .map(plainWords)
+    .filter((name) => name.trim().length >= 4);
+  return lines.filter((line) => {
+    const text = plainWords(line);
+    return !names.some((name) => text.includes(name));
+  });
+}
+
 // ───────────── Guide pages ─────────────
 
 /**

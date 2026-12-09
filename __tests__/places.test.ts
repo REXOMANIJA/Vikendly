@@ -5,6 +5,7 @@ import {
   directionsUrl,
   distanceKm,
   housesNearPlace,
+  linesNotInNearby,
   localized,
   nearbyPlaces,
   placesForDestination,
@@ -95,6 +96,33 @@ describe('places near a house', () => {
     expect(localized({ sr: 'Vidikovac', en: '' }, 'en')).toBe('Vidikovac');
     expect(localized({ sr: 'Vidikovac', en: 'Viewpoint' }, 'en')).toBe('Viewpoint');
     expect(localized({ sr: 'Vidikovac', en: 'Viewpoint' }, 'sr')).toBe('Vidikovac');
+  });
+});
+
+describe('house distance lines next to the nearby list', () => {
+  const shown = [
+    { name: { sr: 'Vidikovac Banjska stena', en: 'Banjska Stena viewpoint' } },
+    { name: { sr: 'Drvengrad (Mećavnik)', en: 'Drvengrad (Mećavnik)' } },
+    { name: { sr: 'Zaovinsko jezero', en: 'Zaovine Lake' } },
+  ];
+
+  it('drops lines about places the list already shows, keeps the rest', () => {
+    const lines = [
+      'Restoran Nagramak – 250 m (donosi obroke)',
+      'Vidikovac Banjska stena – 11 km (25 min)',
+      'Drvengrad, Mokra Gora – 19 km (45 min)',
+      'ZAOVINSKO JEZERO – 9 km',
+      'Mitrovac, info centar NP Tara – 7 km (15 min)',
+    ];
+    expect(linesNotInNearby(lines, shown)).toEqual([
+      'Restoran Nagramak – 250 m (donosi obroke)',
+      'Mitrovac, info centar NP Tara – 7 km (15 min)',
+    ]);
+  });
+
+  it('matches whole words only and works for English lines', () => {
+    expect(linesNotInNearby(['Zaovine Lake – 9 km', 'Mećavnikova kafana'], shown)).toEqual(['Mećavnikova kafana']);
+    expect(linesNotInNearby(['Restoran – 1 km'], [])).toEqual(['Restoran – 1 km']);
   });
 });
 

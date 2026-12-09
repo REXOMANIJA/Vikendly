@@ -90,7 +90,7 @@ export default function SearchBar({ destinations }: { destinations: Destination[
 
         {/* Where → when → how many → budget; the house name (rarely known) last.
             Phones: destination, dates, budget and name full width; guests + party side by side */}
-        <div className="grid grid-cols-2 lg:grid-cols-[1fr_1.2fr_0.6fr_0.75fr_0.75fr_1fr] gap-3 md:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-[0.95fr_1.1fr_0.8fr_0.75fr_0.75fr_0.95fr] gap-3 md:gap-4">
           <div className="col-span-2 lg:col-span-1">
             <label htmlFor="destination" className={labelClass}>
               {t('destination')}
