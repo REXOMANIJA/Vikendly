@@ -51,6 +51,10 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 
 ---
 
+## Done (10 Dec 2026)
+
+- [x] Vila Avramović (Kumanica, Ivanjica, at the foot of Golija), unpublished: 7 rooms as units (4 × four-bed €50, three-bed €40, 2 × double €30, same price every day, 23 people), pool 12 × 4 m, food at extra cost, 21 photos from vilaavramovic.com (no people) in `public/images/houses/vila-avramovic/`, new destination "Golija". Migration `0037_vila_avramovic.sql` **not yet run**. Then in admin: owner phone, move the map pin from the village centre to the house, check arrival/departure times (14 h / 10 h guessed), Wi-Fi and pets (not stated), then publish.
+
 ## Done (7 Dec 2026)
 
 - [x] Maps fixed and improved (`lib/map-style.ts` `createMap`): (1) guide-map pins (houses, the place itself) were rotated with CSS, which also rotated MapLibre's positioning, so they drifted away from their spot when the map moved – now upright SVG pins with the tip on the exact point; (2) browsers without WebGL2 crashed the whole page (Telegram "WebGL2 is required…") – now a sand box "Mapa ne može da se prikaže…" (+ OpenStreetMap link on guide pages, never on house maps); (3) place pages open centred on the place, its name always next to the big orange pin, with the closest points (≤8 km) around it; (4) hill shading (open elevation tiles, credit "Terrain: Mapzen"), full-screen button and a "back to start" button on all maps. Checked: Kablar, Tara, a house page, no-WebGL simulation, desktop + phone.
