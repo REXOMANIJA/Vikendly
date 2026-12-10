@@ -180,3 +180,40 @@ the credit is saved with each place (`image_credit`) and shown on the photo on t
 | zaovinsko-jezero-2.jpg | Earlywho | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gavran_pogled_na_Zaovinsko_jezero.jpg |
 | zboriste-2.jpg | Гојко031 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Pogled_na_Zbori%C5%A1te,_vrh_Tare_-_panoramio.jpg |
 | zlatiborsko-jezero-2.jpg | Bukephalos | javno dobro | https://commons.wikimedia.org/wiki/File:Zlatibor_Lake.JPG |
+
+## Guide photos, round 4 (migration 0040)
+
+Chosen by the owner on 10 Dec 2026 from Wikimedia Commons and Flickr (only public domain, CC BY and CC BY-SA).
+Resized to at most 1600 px. In `public/images/places/`.
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| brankovina.jpg | Pavle Marjanović | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Brankovina%2C_sobra%C5%A1ice.jpg |
+| bukovicka-banja.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki_%C5%A0umadija_XI_Bukovi%C4%8Dka_banja_026.jpg |
+| crkva-svetog-ahilija.jpg | Tomislav Ž. Popović | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hram_Svetog_Ahilija_u_Arilju%2C_zadu%C5%BEbina_kralja_Dragutina.jpg |
+| dajicko-jezero.jpg | Žolnaj Stanislav | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Jezero_Ticar_na_Goliji.jpg |
+| grocka-carsija.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki_%C5%A0umadija_XIVRestoran_Vinogradi_Grocka_215.jpg |
+| guca-sabor-trubaca.jpg | svickova | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gucastatue.JPG |
+| iriski-venac.jpg | Klovovi | CC BY 2.0 | Flickr https://www.flickr.com/photos/klovovi/7824803716/ |
+| ivanjica-slap.jpg | BrankaVV | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Ivanjica_28.jpg |
+| jankov-kamen.jpg | Marko Randjic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Road_to_Jankov_Kamen.jpg |
+| kosuta-vrh.jpg | Mario Knezović | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Jahorina_044.jpg |
+| manastir-celije.jpg | Dekanski | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2014-08-04_09-20-27_Celije.jpg |
+| manastir-gradac.jpg | Дидаскалос | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BD%D0%B0%D1%81%D1%82%D0%B8%D1%80_%D0%93%D1%80%D0%B0%D0%B4%D0%B0%D1%861.jpg |
+| manastir-grgeteg.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_Grgeteg%2C_april_2018_089.jpg |
+| manastir-kovilje.jpg | Tomislav Ž. Popović | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Man%D0%B0%D1%81%D1%82%D0%B8%D1%80_Kovilje.jpg |
+| manastir-krusedol.jpg | 11sasapus11 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kru%C5%A1edol_6.jpg |
+| manastir-novo-hopovo.jpg | Pudelek | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fruska_gora_-_Novo_Hopovo_monastery.jpg |
+| manastir-tresije.jpg | Vacant0 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_Tresije_2021_6.jpg |
+| manastir-velika-remeta.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_Velika_Remeta_057.jpg |
+| petnicka-pecina.jpg | Vladimir Pecikoza | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Selo_Petnica_-_op%C5%A1tina_Valjevo_-_zapadna_Srbija_-_Petni%C4%8Dka_pe%C4%87ina_-_Dvorana_sa_vigledima_-_Detalj_14.jpg |
+| petrovaradinska-tvrdjava.jpg | Dennis Jarvis | CC BY-SA 2.0 | Flickr https://www.flickr.com/photos/archer10/7355239420/ |
+| risovaca-pecina.jpg | Dragan Antić | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pe%C4%87ina_Risova%C4%8Da%2C_Risovaca_Cave_-_panoramio.jpg |
+| skakalo.jpg | Vladimir Pecikoza | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Maljen_-_zapadna_Srbija_-_Div%C4%8Dibare_-_mesto_Ljuti_kr%C5%A1_-_Crna_reka_4.jpg |
+| sremski-karlovci.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vidikovac_Sremski_Karlovci_8295_02.jpg |
+| strazilovo.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stra%C5%BEilovo_15.7.2018_055.jpg |
+| tesnjar.jpg | Nikolina Šepić | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Te%C5%A1njar_04.jpg |
+| tri-klupe.jpg | BuhaM | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kopaonik_vidikovac_2.jpg |
+| usce-tise.jpg | Путник (sr.wikipedia) | javno dobro | https://commons.wikimedia.org/wiki/File:Stari_Slankamen1.jpg |
+| viminacijum.jpg | Saskafoto | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Viminacium_kostolac_pozarevac3.JPG |
+| vrdnik.jpg | Vladimirk | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:%D0%9A%D1%83%D0%BB%D0%B0_%D1%83_%D0%92%D1%80%D0%B4%D0%BD%D0%B8%D0%BA%D1%83_1.jpg |
