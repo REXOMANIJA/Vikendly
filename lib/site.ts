@@ -9,7 +9,7 @@ export const site = {
   operator: 'Vikendly tim',
   email: 'info@vikendly.com',
   /** Shown as written; also used for call / WhatsApp / Viber links */
-  phone: '+381 64 477 3663',
+  phone: '+381 61 2723927',
   instagram: 'vikendly_', // without @
   /** Date the privacy policy and terms were last changed */
   legalUpdated: '2026-11-26',
