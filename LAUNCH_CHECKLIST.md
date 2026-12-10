@@ -54,6 +54,7 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 ## Done (10 Dec 2026)
 
 - [x] Vila Avramović (Kumanica, Ivanjica, at the foot of Golija), unpublished: 7 rooms as units (4 × four-bed €50, three-bed €40, 2 × double €30, same price every day, 23 people), pool 12 × 4 m, food at extra cost, 21 photos from vilaavramovic.com (no people) in `public/images/houses/vila-avramovic/`, new destination "Golija". Migration `0037_vila_avramovic.sql` **not yet run**. Then in admin: owner phone, move the map pin from the village centre to the house, check arrival/departure times (14 h / 10 h guessed), Wi-Fi and pets (not stated), then publish.
+- [x] Naše Brdo Ivanjica (Seosko domaćinstvo Bešević, Sveštica, 2 km from Ivanjica – not the house "Nase Brdo Guča"), unpublished: 7 log cabins as units (4 people, €60 each), pool with hot tub, restaurant, playground, 27 photos from nasebrdo.rs in `public/images/houses/nase-brdo-ivanjica/`, destination "Golija". Migration `0038_nase_brdo_ivanjica.sql` **not yet run** (run 0037 first). Then in admin: owner phone, move the pin from the village centre to the complex, ask the owner whether a cabin takes 5 with the sofa bed (and the price for the 5th), then publish.
 
 ## Done (7 Dec 2026)
 
