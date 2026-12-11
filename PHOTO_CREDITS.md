@@ -72,6 +72,10 @@ photos are the owner's own from the Booking.com page "premecki-konak").
 Top Hill Vista, Tara (migration `0031_top_hill_vista_tara.sql`, added 3 Dec 2026; 30 photos are the
 owner's own from the house's website tophillvista.rs – confirm the owner agrees before publishing).
 
+Vila Ruža vetrova, Berkasovo (migration `0051_ruza_vetrova.sql`, party venue, owner contacted us 10 Dec 2026;
+11 photos are the owner's own from Instagram @vilaruzavetrova, no guests in them – the owner sees the listing
+before it is published).
+
 ## Guide places ("Mesta", files in `public/images/places/<slug>.jpg`, migration `0033_guide_content.sql`)
 
 All from Wikimedia Commons under free licences (CC0, public domain, CC BY, CC BY-SA); resized to at most
