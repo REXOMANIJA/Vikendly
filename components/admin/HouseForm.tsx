@@ -15,6 +15,7 @@ import { publishMissing } from '@/lib/house-publish';
 import { houseHealth } from '@/lib/admin-health';
 import type { AdminHouse } from '@/lib/admin-data';
 import UnitsEditor, { type UnitFormRow } from '@/components/admin/UnitsEditor';
+import { MinGuestsField, PriceKindChoice } from '@/components/admin/PerPersonFields';
 import PhotoManager from '@/components/admin/PhotoManager';
 import { type PartyPriceRow } from '@/components/admin/PartyPricesEditor';
 import SpecialPricesEditor, { WHOLE, type SpecialRow } from '@/components/admin/SpecialPricesEditor';
@@ -30,9 +31,11 @@ type FormState = Omit<
   HouseInput,
   | 'capacity' | 'day_capacity' | 'bedrooms' | 'bathrooms' | 'weekday_price' | 'weekend_price'
   | 'min_nights' | 'featured_rank' | 'price_tiers' | 'lat' | 'lng' | 'verified_at' | 'party_prices' | 'units'
-  | 'special_prices'
+  | 'special_prices' | 'min_guests'
 > & {
   special_prices: SpecialRow[];
+  /** Per person: fewest people charged ('' = 1) */
+  min_guests: string;
   capacity: string;
   day_capacity: string;
   bedrooms: string;
@@ -55,7 +58,7 @@ type TierRow = { key: string; max_guests: string; weekday_price: string; weekend
 const empty: FormState = {
   slug: '', name: '', destination_id: '',
   capacity: '', day_capacity: '', bedrooms: '', bathrooms: '', price_tiers: [],
-  weekday_price: '', weekend_price: '', min_nights: '2',
+  weekday_price: '', weekend_price: '', min_nights: '2', per_person: false, min_guests: '',
   description_sr: '', description_en: '', rules_sr: '', rules_en: '', nearby_sr: '', nearby_en: '',
   parties_allowed: false, pets_allowed: false, smoking_allowed: false,
   check_in_time: '15:00', check_out_time: '11:00',
@@ -74,7 +77,9 @@ const partyPlace = (unitKey: string, maxGuests: number | string) => `${unitKey}@
 function specialPlaces(units: UnitFormRow[]) {
   if (units.length === 0) return [{ key: WHOLE, name: '', index: null as number | null, maxGuests: null as number | null }];
   return units.flatMap((u, i) =>
-    u.party_only
+    u.party_only && u.per_person
+      ? [{ key: u.key, name: `${u.name || 'Prostor'}, po osobi`, index: i as number | null, maxGuests: null as number | null }]
+      : u.party_only
       ? u.party_prices
           .filter((p) => Number(p.max_guests) > 0)
           .map((p) => ({ key: partyPlace(u.key, p.max_guests), name: `${u.name || 'Prostor'}, do ${p.max_guests} osoba`, index: i as number | null, maxGuests: Number(p.max_guests) as number | null }))
@@ -118,6 +123,8 @@ function fromHouse(house: AdminHouse): FormState {
     nearby_en: h.nearby_en ?? '',
     capacity: String(h.capacity),
     day_capacity: h.day_capacity === null ? '' : String(h.day_capacity),
+    per_person: h.per_person === true,
+    min_guests: h.min_guests == null ? '' : String(h.min_guests),
     bedrooms: h.bedrooms === null ? '' : String(h.bedrooms),
     bathrooms: h.bathrooms === null ? '' : String(h.bathrooms),
     lat: h.lat === null ? '' : String(h.lat),
@@ -140,6 +147,8 @@ function fromHouse(house: AdminHouse): FormState {
       key: u.id,
       capacity: String(u.capacity),
       day_capacity: u.day_capacity === null ? '' : String(u.day_capacity),
+      per_person: u.per_person === true,
+      min_guests: u.min_guests == null ? '' : String(u.min_guests),
       weekday_price: String(u.weekday_price),
       weekend_price: String(u.weekend_price),
       party_prices: u.party_prices.map(priceRow),
@@ -323,6 +332,7 @@ export default function HouseForm({
       application_id: isNew ? applicationId : undefined,
       capacity: num(form.capacity),
       day_capacity: optionalNum(form.day_capacity),
+      min_guests: form.per_person ? optionalNum(form.min_guests) : null,
       lat: optionalNum(form.lat),
       lng: optionalNum(form.lng),
       bedrooms: optionalNum(form.bedrooms),
@@ -343,6 +353,7 @@ export default function HouseForm({
         ...u,
         capacity: num(u.capacity),
         day_capacity: optionalNum(u.day_capacity),
+        min_guests: u.per_person ? optionalNum(u.min_guests) : null,
         weekday_price: num(u.weekday_price),
         weekend_price: num(u.weekend_price),
         party_prices: u.party_prices.map(priceNumbers),
@@ -536,24 +547,40 @@ export default function HouseForm({
       {/* ── Cene ── */}
       <section className={sec('cene')} id="cene">
         <h2 className={h2}>Cene</h2>
-        {/* How the price is counted: by who sleeps (usual) or by everyone there that day */}
+        {/* How the price is counted: for the whole house or per person */}
+        {!hasUnits && <PriceKindChoice name="price-kind" perPerson={form.per_person === true} onChange={(v) => set('per_person', v)} />}
+        {/* ...and by who sleeps (usual) or by everyone there that day */}
         {!hasUnits && (
           <label id="field-day_pricing" className="flex cursor-pointer items-start gap-3 rounded-xl bg-background p-4">
             <input type="checkbox" className="mt-1 size-5 accent-primary" checked={form.day_pricing === true}
               onChange={(e) => set('day_pricing', e.target.checked)} />
             <span>
-              <span className="block font-semibold text-primary">Cena zavisi od broja ljudi tokom dana</span>
-              <span className="block text-sm text-text/70">
-                Za kuće za proslave: cena se računa po tome koliko ljudi ukupno dolazi tog dana (do „Tokom dana
-                najviše“), a ne samo po onima koji spavaju. Noćenje je uključeno u cenu. Npr. spava 12, a do 10 ljudi
-                €250, do 20 ljudi €300, do 30 ljudi €400.
-              </span>
+              {form.per_person ? (
+                <>
+                  <span className="block font-semibold text-primary">Računaju se i gosti koji dolaze samo tokom dana</span>
+                  <span className="block text-sm text-text/70">
+                    Za proslave: cena po osobi važi za svakoga ko dođe tog dana (do „Tokom dana najviše“), a ne samo za
+                    one koji spavaju. Noćenje je uključeno u cenu.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="block font-semibold text-primary">Cena zavisi od broja ljudi tokom dana</span>
+                  <span className="block text-sm text-text/70">
+                    Za kuće za proslave: cena se računa po tome koliko ljudi ukupno dolazi tog dana (do „Tokom dana
+                    najviše“), a ne samo po onima koji spavaju. Noćenje je uključeno u cenu. Npr. spava 12, a do 10 ljudi
+                    €250, do 20 ljudi €300, do 30 ljudi €400.
+                  </span>
+                </>
+              )}
             </span>
           </label>
         )}
         <p className="text-sm text-text/70">
           {hasUnits
             ? 'Cene se unose za svaku jedinicu posebno, u delu „Delovi objekta“. Ovde je samo najmanji broj noći, za ceo objekat.'
+            : form.per_person
+              ? `Cena za jednu osobu za jednu noć. Gosti plaćaju za onoliko ljudi koliko ih dolazi (do ${(form.day_pricing ? form.day_capacity : form.capacity) || '…'}).`
             : form.day_pricing
               ? `Glavna cena važi za do ${form.day_capacity || '…'} ljudi tokom dana (spava do ${form.capacity || '…'}). Manje grupe unesite ispod.`
               : `Cena cele kuće važi za grupu do ${form.capacity || '…'} osoba.`}
@@ -565,8 +592,8 @@ export default function HouseForm({
         )}
         <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
           {([
-            ['weekday_price', 'Radnim danima (€/noć)'],
-            ['weekend_price', 'Petak i subota (€/noć)'],
+            ['weekday_price', form.per_person && !hasUnits ? 'Po osobi, radnim danima (€)' : 'Radnim danima (€/noć)'],
+            ['weekend_price', form.per_person && !hasUnits ? 'Po osobi, petak i subota (€)' : 'Petak i subota (€/noć)'],
             ['min_nights', 'Najmanje noći'],
           ] as const).filter(([key]) => !hasUnits || key === 'min_nights').map(([key, text]) => (
             <div key={key} id={`field-${key}`}>
@@ -578,11 +605,21 @@ export default function HouseForm({
           ))}
         </div>
 
+        {!hasUnits && form.per_person && (
+          <MinGuestsField
+            id="min_guests"
+            value={form.min_guests}
+            onChange={(v) => set('min_guests', v)}
+            price={form.weekday_price}
+            error={fieldError('min_guests')}
+          />
+        )}
+
         {/* Optional cheaper prices for smaller groups. With units it is left out completely (not just
             hidden): hidden required fields would block saving with a browser error nobody can see.
             The rows stay in memory and come back if the units are removed; the server ignores them
             while there are units. */}
-        {!hasUnits && (
+        {!hasUnits && !form.per_person && (
         <div id="field-price_tiers" className="space-y-3 rounded-xl bg-background p-4">
           <div>
             <h3 className="font-semibold text-primary">
@@ -667,7 +704,8 @@ export default function HouseForm({
           </h2>
           <p className="mt-1 text-sm text-text/70">
             Cena po noći za određene noći (Nova godina, Božić, Srpska Nova godina, Uskrs…), kako ste se dogovorili
-            sa vlasnikom. Za te noći zamenjuje običnu cenu i cene za manje grupe. Ako je upisan najkraći boravak,
+            sa vlasnikom. Za te noći zamenjuje običnu cenu i cene za manje grupe (kod cene po osobi i ova cena je po
+            osobi). Ako je upisan najkraći boravak,
             gost koji uzima neku od tih noći mora ostati bar toliko.
           </p>
         </div>

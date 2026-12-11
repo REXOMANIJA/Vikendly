@@ -258,6 +258,11 @@ export default function PriceCalculator({
   const wholeLine = lines[whole.id];
   const wholeMax = guestLimit(whole);
   const onlyStay = quote && !multi && quote.partyGuests === 0;
+  // "1 noć radnim danima × €90", or per person "1 noć radnim danima × 3 osobe × €30"
+  const perPersonLine = (kind: 'weekday' | 'weekend', count: number, rate: number, people?: number) =>
+    people
+      ? t(kind === 'weekday' ? 'weekdayLinePerPerson' : 'weekendLinePerPerson', { count, people, price: eur(rate / people) })
+      : t(kind === 'weekday' ? 'weekdayLine' : 'weekendLine', { count, price: eur(rate) });
 
   return (
     <form
@@ -339,15 +344,22 @@ export default function PriceCalculator({
                       {b.partyOnly ? (
                         <span className="block text-xs text-text/70">
                           {t('partyOnlyCard', { count: partyLimit(b) })}
-                          {b.partyPrices.length > 0 &&
-                            ` · ${t('fromPrice', { price: eur(Math.min(...b.partyPrices.map((p) => p.weekdayPrice))) })}`}
+                          {b.pricing.perPerson
+                            ? ` · ${t('fromPerPerson', { price: eur(Math.min(b.pricing.weekdayPrice, b.pricing.weekendPrice)) })}`
+                            : b.partyPrices.length > 0 &&
+                              ` · ${t('fromPrice', { price: eur(Math.min(...b.partyPrices.map((p) => p.weekdayPrice))) })}`}
                         </span>
                       ) : (
                       <span className="block text-xs text-text/70">
                         {t('unitSleeps', { count: b.capacity })} ·{' '}
-                        {b.pricing.weekdayPrice === b.pricing.weekendPrice
-                          ? t('unitPrice', { price: eur(b.pricing.weekdayPrice) })
-                          : t('unitPrices', { weekday: eur(b.pricing.weekdayPrice), weekend: eur(b.pricing.weekendPrice) })}
+                        {b.pricing.perPerson
+                          ? b.pricing.weekdayPrice === b.pricing.weekendPrice
+                            ? t('unitPricePerPerson', { price: eur(b.pricing.weekdayPrice) })
+                            : t('unitPricesPerPerson', { weekday: eur(b.pricing.weekdayPrice), weekend: eur(b.pricing.weekendPrice) })
+                          : b.pricing.weekdayPrice === b.pricing.weekendPrice
+                            ? t('unitPrice', { price: eur(b.pricing.weekdayPrice) })
+                            : t('unitPrices', { weekday: eur(b.pricing.weekdayPrice), weekend: eur(b.pricing.weekendPrice) })}
+                        {(b.pricing.minGuests ?? 0) > 1 && ` · ${t('minGuestsNote', { count: b.pricing.minGuests! })}`}
                         {(b.pricing.tiers ?? []).length > 0 &&
                           ` · ${t('fromGroup', { price: eur(Math.min(...b.pricing.tiers!.map((x) => x.weekdayPrice))) })}`}
                       </span>
@@ -412,13 +424,13 @@ export default function PriceCalculator({
                 <>
                   {quote.lines[0].stay.weekdayNights > 0 && (
                     <Row
-                      label={t('weekdayLine', { count: quote.lines[0].stay.weekdayNights, price: eur(quote.lines[0].stay.weekdayRate) })}
+                      label={perPersonLine('weekday', quote.lines[0].stay.weekdayNights, quote.lines[0].stay.weekdayRate, quote.lines[0].stay.perPersonPeople)}
                       value={eur(quote.lines[0].stay.weekdayNights * quote.lines[0].stay.weekdayRate)}
                     />
                   )}
                   {quote.lines[0].stay.weekendNights > 0 && (
                     <Row
-                      label={t('weekendLine', { count: quote.lines[0].stay.weekendNights, price: eur(quote.lines[0].stay.weekendRate) })}
+                      label={perPersonLine('weekend', quote.lines[0].stay.weekendNights, quote.lines[0].stay.weekendRate, quote.lines[0].stay.perPersonPeople)}
                       value={eur(quote.lines[0].stay.weekendNights * quote.lines[0].stay.weekendRate)}
                     />
                   )}
@@ -456,6 +468,13 @@ export default function PriceCalculator({
               <span className="text-2xl font-bold text-primary">{eur(quote.total)}</span>
             </div>
             {quote.partyOnRequest && <p className="mt-1 text-right text-sm text-text/70">{t('totalPlusParty')}</p>}
+            {quote.lines.some((l) => (l.stay.perPersonPeople ?? 0) > l.guests && !l.bookable.partyOnly) && (
+              <p className="mt-1 text-right text-sm text-text/70">
+                {t('minGuestsApplied', {
+                  count: Math.max(...quote.lines.map((l) => l.bookable.pricing.minGuests ?? 0)),
+                })}
+              </p>
+            )}
             {onlyStay && quote.guests > 1 && (
               <p className="mt-1 text-right text-sm font-medium text-accent-dark">
                 {t('perPerson', { price: eur(Math.round(quote.total / quote.guests)) })}
@@ -560,8 +579,10 @@ function WholeHouseRates({
 }) {
   const t = useTranslations('house.calculator');
   const { pricing, capacity } = house;
-  // Group prices below the whole-house price (prices for the full capacity are the house price)
-  const tiers = (pricing.tiers ?? []).filter((tier) => tier.maxGuests < limit);
+  // Group prices below the whole-house price (prices for the full capacity are the house price);
+  // none for a per-person price
+  const tiers = pricing.perPerson ? [] : (pricing.tiers ?? []).filter((tier) => tier.maxGuests < limit);
+  const rate = pricing.perPerson ? 'perPersonNight' : 'perNight';
   const activeTierMax = getNightlyRates(house, guestCount).tier?.maxGuests ?? limit;
 
   if (tiers.length === 0) {
@@ -569,12 +590,15 @@ function WholeHouseRates({
       <dl className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-background p-3">
           <dt className="text-xs text-text/70">{t('weekdayRate')}</dt>
-          <dd className="font-semibold text-primary">{t('perNight', { price: eur(pricing.weekdayPrice) })}</dd>
+          <dd className="font-semibold text-primary">{t(rate, { price: eur(pricing.weekdayPrice) })}</dd>
         </div>
         <div className="rounded-xl bg-background p-3">
           <dt className="text-xs text-text/70">{t('weekendRate')}</dt>
-          <dd className="font-semibold text-primary">{t('perNight', { price: eur(pricing.weekendPrice) })}</dd>
+          <dd className="font-semibold text-primary">{t(rate, { price: eur(pricing.weekendPrice) })}</dd>
         </div>
+        {pricing.perPerson && (pricing.minGuests ?? 0) > 1 && (
+          <p className="col-span-2 -mt-1 text-sm text-text/70">{t('minGuestsNote', { count: pricing.minGuests! })}</p>
+        )}
       </dl>
     );
   }
@@ -648,7 +672,18 @@ function PartyOnlyFields({
           className={fieldClass}
         />
       </div>
-      {bookable.partyPrices.length > 0 ? (
+      {bookable.pricing.perPerson ? (
+        <div className="rounded-xl bg-background p-3 text-sm">
+          <p className="text-xs font-medium text-text/70">{t('partyPerPerson')}</p>
+          <p className="mt-1 font-medium text-primary">
+            {eur(bookable.pricing.weekdayPrice)} / {eur(bookable.pricing.weekendPrice)}
+          </p>
+          {(bookable.pricing.minGuests ?? 0) > 1 && (
+            <p className="mt-1 text-xs text-text/60">{t('minGuestsNote', { count: bookable.pricing.minGuests! })}</p>
+          )}
+          <p className="mt-1 text-xs text-text/60">{t('partyWeekendHint')}</p>
+        </div>
+      ) : bookable.partyPrices.length > 0 ? (
         <div className="rounded-xl bg-background p-3 text-sm">
           <p className="text-xs font-medium text-text/70">{t('partyLevels')}</p>
           <ul className="mt-1 space-y-0.5">

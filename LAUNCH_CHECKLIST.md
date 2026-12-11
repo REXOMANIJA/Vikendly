@@ -73,6 +73,11 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 
 ---
 
+## Done (11 Dec 2026)
+
+- [x] **Price per person.** Admin → house (or each unit) → "Cene": choose "Cena za ceo smeštaj" or "Cena po osobi" (party spaces: "Cena po veličini žurke" or "Cena po osobi"), plus optional "Najmanje osoba" (fewer guests pay for that many). Works for nights, for "everyone there that day" and for party spaces; holiday prices are per person too. Cards show "Od €30 po osobi / noć", the booking box "1 noć × 3 osobe × €30". Migration `0046_per_person_prices.sql` **not yet run** – until then admin refuses to save a per-person price. Admin form not yet seen in the browser (owner must log in).
+- [x] **Marković Valjevo per person** (owner: €30 / €20 per person + 15% for Vikendly → €35 house for 6, €23 burići for 4; celebrations up to 20, only overnight guests are charged). Migration `0047_markovic_per_person.sql` **not yet run** (run 0046 first). Owner phone still to enter in admin.
+
 ## Done (10 Dec 2026)
 
 - [x] Vila Avramović (Kumanica, Ivanjica, at the foot of Golija), unpublished: 7 rooms as units (4 × four-bed €50, three-bed €40, 2 × double €30, same price every day, 23 people), pool 12 × 4 m, food at extra cost, 21 photos from vilaavramovic.com (no people) in `public/images/houses/vila-avramovic/`, new destination "Golija". Migration `0037_vila_avramovic.sql` **not yet run**. Then in admin: owner phone, move the map pin from the village centre to the house, check arrival/departure times (14 h / 10 h guessed), Wi-Fi and pets (not stated), then publish.

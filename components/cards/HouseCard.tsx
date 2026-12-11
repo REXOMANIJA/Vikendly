@@ -4,7 +4,7 @@ import { PartyPopper, Moon, PawPrint, WavesLadder, Users, BedDouble, Images, Sta
 import FavoriteButton from '@/components/FavoriteButton';
 import type { LucideIcon } from 'lucide-react';
 import { House, PriceCalculation } from '@/types';
-import { getLowestNightlyPrice, groupOption, isVenue, maxGuestsOf } from '@/lib/pricing';
+import { getLowestNightlyPrice, groupOption, isVenue, maxGuestsOf, perPersonFrom } from '@/lib/pricing';
 import { Link } from '@/i18n/navigation';
 import { isVector } from '@/lib/images';
 import VerifiedBadge from '@/components/VerifiedBadge';
@@ -47,6 +47,8 @@ export default function HouseCard({
   // group would book (4 people → "Noćenje: do 6 osoba · Za vas: Šale 1"), not all 29 beds.
   // With dates the units come from the price (quote); without dates from groupOption.
   const option = guests && !venue ? groupOption(house, guests) : undefined;
+  // Priced per person: cards say "Od €30 po osobi / noć"
+  const perPerson = perPersonFrom(house);
   const pickedNames = quote?.units && !quote.partyDay ? quote.units : option?.units ?? [];
   const pickedBeds = pickedNames.length
     ? (house.units ?? []).filter((u) => pickedNames.includes(u.name)).reduce((sum, u) => sum + u.capacity, 0)
@@ -180,9 +182,13 @@ export default function HouseCard({
           ) : (
             <p>
               <span className="text-lg font-bold text-primary">
-                {t('from', { price: eur(option?.weekdayPrice ?? getLowestNightlyPrice(house)) })}
+                {t('from', { price: eur(option?.weekdayPrice ?? perPerson ?? getLowestNightlyPrice(house)) })}
               </span>
-              <span className="text-sm text-text/70">{venue ? t('perParty') : t('perNight')}</span>
+              <span className="text-sm text-text/70">
+                {!option && perPerson !== undefined
+                  ? venue ? t('perPersonParty') : t('perPersonNight')
+                  : venue ? t('perParty') : t('perNight')}
+              </span>
             </p>
           )}
         </div>

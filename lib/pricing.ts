@@ -59,6 +59,8 @@ export function getBookables(house: House): Bookable[] {
       minNights: house.pricing.minNights,
       tiers: u.tiers ?? [],
       specials: u.specials ?? [],
+      perPerson: u.perPerson === true,
+      minGuests: u.minGuests,
     },
     rules: u.rules,
     // Party prices only for party-only spaces
@@ -72,11 +74,40 @@ export function getBookables(house: House): Bookable[] {
  * priced by day the daytime limit).
  */
 function ratesFor(pricing: PricingRule, capacity: number, guests: number) {
+  if (pricing.perPerson) {
+    // Per person: everyone pays the same, at least the minimum number of people
+    const people = chargedPeople(pricing, guests);
+    return {
+      weekdayPrice: pricing.weekdayPrice * people,
+      weekendPrice: pricing.weekendPrice * people,
+      tier: undefined as PriceTier | undefined,
+      people,
+    };
+  }
   const tier = [...(pricing.tiers ?? [])]
     .sort((a, b) => a.maxGuests - b.maxGuests)
     .find((t) => guests <= t.maxGuests && t.maxGuests < capacity);
-  if (tier) return { weekdayPrice: tier.weekdayPrice, weekendPrice: tier.weekendPrice, tier };
-  return { weekdayPrice: pricing.weekdayPrice, weekendPrice: pricing.weekendPrice, tier: undefined as PriceTier | undefined };
+  if (tier) return { weekdayPrice: tier.weekdayPrice, weekendPrice: tier.weekendPrice, tier, people: undefined as number | undefined };
+  return {
+    weekdayPrice: pricing.weekdayPrice,
+    weekendPrice: pricing.weekendPrice,
+    tier: undefined as PriceTier | undefined,
+    people: undefined as number | undefined,
+  };
+}
+
+/** Per-person price: how many people are charged – the group, but at least the minimum */
+export const chargedPeople = (pricing: Pick<PricingRule, 'minGuests'>, guests: number) =>
+  Math.max(1, Math.round(guests) || 0, pricing.minGuests ?? 0);
+
+/**
+ * The per-person price a listing is shown with ("od €30 po osobi"), when every place a guest can
+ * book is priced per person (for a venue: every party space); otherwise undefined.
+ */
+export function perPersonFrom(house: House): number | undefined {
+  const places = getBookables(house).filter((b) => (isVenue(house) ? b.partyOnly : !b.partyOnly));
+  if (!places.length || !places.every((b) => b.pricing.perPerson)) return undefined;
+  return Math.min(...places.map((b) => b.pricing.weekdayPrice));
 }
 
 export function getNightlyRates(
@@ -117,15 +148,18 @@ export const maxGuestsOf = (house: House) =>
  * For a venue: the lowest party price ("od €190 po žurci").
  */
 export function getLowestNightlyPrice(house: House): number {
+  // Per person: the price for the fewest people it can be booked for
+  const lowest = (p: PricingRule) =>
+    p.perPerson
+      ? p.weekdayPrice * chargedPeople(p, 1)
+      : Math.min(p.weekdayPrice, ...(p.tiers ?? []).map((t) => t.weekdayPrice));
   if (isVenue(house)) {
-    const prices = house.units!.flatMap((u) => u.partyPrices.map((p) => p.weekdayPrice));
+    const prices = getBookables(house).flatMap((b) =>
+      b.pricing.perPerson ? [lowest(b.pricing)] : b.partyPrices.map((p) => p.weekdayPrice)
+    );
     return prices.length ? Math.min(...prices) : 0;
   }
-  const withBeds = (house.units ?? []).filter((u) => !u.partyOnly);
-  if (withBeds.length > 0) {
-    return Math.min(...withBeds.flatMap((u) => [u.weekdayPrice, ...(u.tiers ?? []).map((t) => t.weekdayPrice)]));
-  }
-  return Math.min(house.pricing.weekdayPrice, ...(house.pricing.tiers ?? []).map((t) => t.weekdayPrice));
+  return Math.min(...getBookables(house).filter((b) => !b.partyOnly).map((b) => lowest(b.pricing)));
 }
 
 /** What a group would book in a listing: how many people it sleeps, its nightly price, which units */
@@ -199,7 +233,7 @@ export function specialFor(specials: SpecialPrice[] | undefined, date: Date): Sp
 
 function priceNights(pricing: PricingRule, capacity: number, checkIn: Date, checkOut: Date, guests: number): PriceCalculation {
   const nights = countNights(checkIn, checkOut);
-  const { weekdayPrice, weekendPrice, tier } = ratesFor(pricing, capacity, guests);
+  const { weekdayPrice, weekendPrice, tier, people } = ratesFor(pricing, capacity, guests);
 
   let weekdayNights = 0;
   let weekendNights = 0;
@@ -211,7 +245,8 @@ function priceNights(pricing: PricingRule, capacity: number, checkIn: Date, chec
     const special = specialFor(pricing.specials, currentDate);
     if (special) {
       specialNights++;
-      specialTotal += special.price;
+      // Per person: the holiday price is per person too
+      specialTotal += people ? special.price * people : special.price;
     } else if (WEEKEND_DAYS.includes(currentDate.getDay())) weekendNights++;
     else weekdayNights++;
     currentDate.setDate(currentDate.getDate() + 1);
@@ -225,6 +260,7 @@ function priceNights(pricing: PricingRule, capacity: number, checkIn: Date, chec
     weekdayRate: weekdayPrice,
     weekendRate: weekendPrice,
     tierMaxGuests: tier?.maxGuests,
+    ...(people ? { perPersonPeople: people } : {}),
     ...(specialNights > 0 ? { specialNights, specialTotal } : {}),
   };
 }
@@ -280,6 +316,12 @@ export const isWeekendDay = (date: Date) => WEEKEND_DAYS.includes(date.getDay())
  * `null` = parties are allowed but the owner set no price for this size (agreed in person).
  */
 export function getPartyPrice(b: Bookable, people: number, weekend: boolean, day?: Date): number | null {
+  if (b.pricing.perPerson) {
+    // Per person for the party day; a holiday price that day (per person) replaces it
+    const special = day ? specialFor(b.pricing.specials, day) : undefined;
+    const rate = special ? special.price : weekend ? b.pricing.weekendPrice : b.pricing.weekdayPrice;
+    return rate * chargedPeople(b.pricing, people);
+  }
   const level = b.partyPrices.find((p) => people <= p.maxGuests);
   if (!level) return null;
   // A holiday price for this party size on that day replaces the normal one

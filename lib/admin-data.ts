@@ -39,6 +39,9 @@ export type AdminHouse = {
   day_capacity: number | null;
   /** Price by everyone there that day (migration 0027; missing before it) */
   day_pricing?: boolean;
+  /** Prices per person, fewest people charged (migration 0046; missing before it) */
+  per_person?: boolean;
+  min_guests?: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
   weekday_price: number;
@@ -103,6 +106,9 @@ export type AdminUnit = {
   day_capacity: number | null;
   /** Price by everyone there that day (migration 0027) */
   day_pricing: boolean;
+  /** Prices per person, fewest people charged (migration 0046) */
+  per_person?: boolean;
+  min_guests?: number | null;
   weekday_price: number;
   weekend_price: number;
   parties_allowed: boolean;
@@ -397,6 +403,8 @@ export async function getHouseForAdmin(id: string): Promise<AdminHouse | null> {
         capacity: u.capacity,
         day_capacity: u.day_capacity,
         day_pricing: u.day_pricing === true,
+        per_person: u.per_person === true,
+        min_guests: u.min_guests ?? null,
         weekday_price: Number(u.weekday_price),
         weekend_price: Number(u.weekend_price),
         parties_allowed: u.parties_allowed,

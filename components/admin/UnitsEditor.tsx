@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import PartyPricesEditor, { type PartyPriceRow } from './PartyPricesEditor';
 import GroupPricesEditor, { type GroupPriceRow } from './GroupPricesEditor';
+import { MinGuestsField, PriceKindChoice } from './PerPersonFields';
 
 /** One unit as edited in the form (numbers kept as text while typing) */
 export type UnitFormRow = {
@@ -26,6 +27,10 @@ export type UnitFormRow = {
   party_only: boolean;
   /** Priced by everyone there that day (up to day_capacity), not only by who sleeps */
   day_pricing?: boolean;
+  /** Prices per person (for a party-only space: per person for the party, instead of party_prices) */
+  per_person?: boolean;
+  /** Per person: fewest people charged ('' = 1) */
+  min_guests: string;
 };
 
 export const emptyUnit = (): UnitFormRow => ({
@@ -44,6 +49,8 @@ export const emptyUnit = (): UnitFormRow => ({
   price_tiers: [],
   party_only: false,
   day_pricing: false,
+  per_person: false,
+  min_guests: '',
 });
 
 const input =
@@ -134,12 +141,22 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
                   <input id={id('day')} className={input} inputMode="numeric" value={u.day_capacity}
                     onChange={(e) => update(i, { day_capacity: e.target.value.replace(/\D/g, '') })} required />
                 </div>
-                <PartyPricesEditor
-                  idPrefix={`unit-${u.key}`}
-                  rows={u.party_prices}
-                  onChange={(party_prices) => update(i, { party_prices })}
-                  limit={Number(u.day_capacity) || undefined}
-                />
+                <PriceKindChoice party name={id('kind')} perPerson={u.per_person === true}
+                  onChange={(per_person) => update(i, { per_person })} />
+                {u.per_person ? (
+                  <>
+                    <PerPersonPrices u={u} id={id} unit="žurku" onChange={(changes) => update(i, changes)} />
+                    <MinGuestsField id={id('min')} value={u.min_guests} price={u.weekday_price} unit="žurku"
+                      onChange={(min_guests) => update(i, { min_guests })} />
+                  </>
+                ) : (
+                  <PartyPricesEditor
+                    idPrefix={`unit-${u.key}`}
+                    rows={u.party_prices}
+                    onChange={(party_prices) => update(i, { party_prices })}
+                    limit={Number(u.day_capacity) || undefined}
+                  />
+                )}
                 <div className="grid gap-3 sm:grid-cols-2">
                   {([
                     ['pets_allowed', 'Ljubimci su dozvoljeni'],
@@ -155,6 +172,8 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
               </>
             ) : (
             <>
+            <PriceKindChoice name={id('kind')} perPerson={u.per_person === true}
+              onChange={(per_person) => update(i, { per_person })} />
             <div className="grid gap-4 md:grid-cols-3">
               <div>
                 <label htmlFor={id('capacity')} className={label}>Broj osoba za noćenje</label>
@@ -162,24 +181,29 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
                   onChange={(e) => update(i, { capacity: e.target.value.replace(/\D/g, '') })} required />
               </div>
               <div>
-                <label htmlFor={id('weekday')} className={label}>Radnim danima (€/noć)</label>
+                <label htmlFor={id('weekday')} className={label}>{u.per_person ? 'Po osobi, radnim danima (€)' : 'Radnim danima (€/noć)'}</label>
                 <input id={id('weekday')} className={input} inputMode="decimal" value={u.weekday_price}
                   onChange={(e) => update(i, { weekday_price: e.target.value })} required />
               </div>
               <div>
-                <label htmlFor={id('weekend')} className={label}>Petak i subota (€/noć)</label>
+                <label htmlFor={id('weekend')} className={label}>{u.per_person ? 'Po osobi, petak i subota (€)' : 'Petak i subota (€/noć)'}</label>
                 <input id={id('weekend')} className={input} inputMode="decimal" value={u.weekend_price}
                   onChange={(e) => update(i, { weekend_price: e.target.value })} required />
               </div>
             </div>
 
-            <GroupPricesEditor
-              idPrefix={`unit-${u.key}`}
-              rows={u.price_tiers}
-              onChange={(price_tiers) => update(i, { price_tiers })}
-              capacity={Number(u.capacity) || undefined}
-              dayLimit={u.day_pricing ? Number(u.day_capacity) || undefined : undefined}
-            />
+            {u.per_person ? (
+              <MinGuestsField id={id('min')} value={u.min_guests} price={u.weekday_price}
+                onChange={(min_guests) => update(i, { min_guests })} />
+            ) : (
+              <GroupPricesEditor
+                idPrefix={`unit-${u.key}`}
+                rows={u.price_tiers}
+                onChange={(price_tiers) => update(i, { price_tiers })}
+                capacity={Number(u.capacity) || undefined}
+                dayLimit={u.day_pricing ? Number(u.day_capacity) || undefined : undefined}
+              />
+            )}
 
             <div className="grid gap-3 sm:grid-cols-3">
               {([
@@ -217,10 +241,13 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
               <input type="checkbox" className="mt-1 size-5 accent-primary" checked={u.day_pricing === true}
                 onChange={(e) => update(i, { day_pricing: e.target.checked })} />
               <span>
-                <span className="block font-medium">Cena zavisi od broja ljudi tokom dana</span>
+                <span className="block font-medium">
+                  {u.per_person ? 'Računaju se i gosti koji dolaze samo tokom dana' : 'Cena zavisi od broja ljudi tokom dana'}
+                </span>
                 <span className="block text-xs text-text/60">
-                  Cena se računa po tome koliko ljudi ukupno dolazi tog dana (do „tokom dana najviše“), noćenje je
-                  uključeno. Cena iznad važi za najviše ljudi, a manje grupe unesite u „Cene po broju ljudi“.
+                  {u.per_person
+                    ? 'Cena po osobi važi za svakoga ko dođe tog dana (do „tokom dana najviše“), ne samo za one koji spavaju. Noćenje je uključeno.'
+                    : 'Cena se računa po tome koliko ljudi ukupno dolazi tog dana (do „tokom dana najviše“), noćenje je uključeno. Cena iznad važi za najviše ljudi, a manje grupe unesite u „Cene po broju ljudi“.'}
                 </span>
                 {u.day_pricing && !(Number(u.day_capacity) > Number(u.capacity)) && (
                   <span className="mt-1 block text-xs font-medium text-accent-dark">
@@ -242,6 +269,35 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
       >
         <Plus className="size-4" aria-hidden /> Dodajte jedinicu
       </button>
+    </div>
+  );
+}
+
+/** Party-only space priced per person: weekday and weekend price for one person */
+function PerPersonPrices({
+  u,
+  id,
+  unit,
+  onChange,
+}: {
+  u: UnitFormRow;
+  id: (field: string) => string;
+  unit: string;
+  onChange: (changes: Partial<UnitFormRow>) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-4 md:max-w-md">
+      <div>
+        <label htmlFor={id('weekday')} className={label}>Po osobi, radnim danima (€)</label>
+        <input id={id('weekday')} className={input} inputMode="decimal" value={u.weekday_price}
+          onChange={(e) => onChange({ weekday_price: e.target.value })} required />
+      </div>
+      <div>
+        <label htmlFor={id('weekend')} className={label}>Po osobi, petak i subota (€)</label>
+        <input id={id('weekend')} className={input} inputMode="decimal" value={u.weekend_price}
+          onChange={(e) => onChange({ weekend_price: e.target.value })} required />
+      </div>
+      <p className="col-span-2 -mt-2 text-xs text-text/60">Cena za jednu osobu za {unit}.</p>
     </div>
   );
 }

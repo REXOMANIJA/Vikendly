@@ -28,6 +28,9 @@ type HouseRow = {
   day_capacity: number | null;
   /** Price by everyone there that day; missing until migration 0027 is run */
   day_pricing?: boolean;
+  /** Price per person; missing until migration 0046 is run */
+  per_person?: boolean;
+  min_guests?: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
   weekday_price: number;
@@ -80,6 +83,9 @@ type UnitRow = {
   party_only?: boolean;
   /** Missing until migration 0027 is run */
   day_pricing?: boolean;
+  /** Missing until migration 0046 is run */
+  per_person?: boolean;
+  min_guests?: number | null;
 };
 
 /**
@@ -119,6 +125,8 @@ function toUnit(row: UnitRow): HouseUnit {
     weekendPrice: Number(row.weekend_price),
     tiers: toTiers(row.price_tiers),
     partyOnly: row.party_only === true,
+    perPerson: row.per_person === true,
+    minGuests: row.min_guests ?? undefined,
     rules: {
       partiesAllowed: row.parties_allowed,
       petsAllowed: row.pets_allowed,
@@ -169,6 +177,8 @@ function toHouse(row: HouseRow): House & { featuredRank: number | null } {
           weekendPrice: Number(t.weekend_price),
         }))
         .sort((a, b) => a.maxGuests - b.maxGuests),
+      perPerson: row.per_person === true,
+      minGuests: row.min_guests ?? undefined,
     },
     amenities: row.house_amenities.map((a) => a.amenity_id),
     photos: [...row.house_photos].sort((a, b) => a.sort_order - b.sort_order).map((p) => p.url),
@@ -234,16 +244,18 @@ const loadHouses = cache(async (): Promise<(House & { featuredRank: number | nul
     'house_photos(url, sort_order), house_categories(category_id), house_amenities(amenity_id), house_price_tiers(max_guests, weekday_price, weekend_price)';
   // Named columns, never "*": the written address is not read by the public site
   // (and after migration 0023 the public key may not read it at all)
-  const query = (withUnits: boolean, withDayPricing = true) =>
+  const query = (withUnits: boolean, withDayPricing = true, withPerPerson = withDayPricing) =>
     getSupabase()
       .from('houses')
       .select(
-        `${PUBLIC_HOUSE_COLUMNS}${withDayPricing ? ', day_pricing' : ''}, ${related}${withUnits ? ', house_units(*)' : ''}`
+        `${PUBLIC_HOUSE_COLUMNS}${withDayPricing ? ', day_pricing' : ''}${withPerPerson ? ', per_person, min_guests' : ''}, ${related}${withUnits ? ', house_units(*)' : ''}`
       )
       .eq('is_published', true)
       .order('name');
   const [first, reviews, specials] = await Promise.all([query(true), loadReviews(), loadSpecialPrices()]);
   let { data, error } = first;
+  // Before migration 0046 there are no per_person / min_guests columns (or the public may not read them)
+  if (error && /per_person|min_guests|permission denied/.test(error.message)) ({ data, error } = await query(true, true, false));
   // Before migration 0026 there is no day_pricing column (or the public may not read it yet)
   if (error && /day_pricing|permission denied/.test(error.message)) ({ data, error } = await query(true, false));
   // Before migration 0010 the units table doesn't exist yet: load the houses without units

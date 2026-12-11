@@ -73,6 +73,9 @@ export interface HouseUnit {
   specials?: SpecialPrice[];
   /** Rented only for parties/gatherings: no beds, priced by the number of people (partyPrices) */
   partyOnly?: boolean;
+  /** Prices are per person (see PricingRule.perPerson); a party-only space then ignores partyPrices */
+  perPerson?: boolean;
+  minGuests?: number;
   rules: HouseRules;
   partyPrices: PartyPrice[];
 }
@@ -121,6 +124,14 @@ export interface PricingRule {
   tiers?: PriceTier[];
   /** Special prices for chosen nights (holidays) */
   specials?: SpecialPrice[];
+  /**
+   * Prices are per person (migration 0046): weekday/weekend (and holiday) prices are for one
+   * person per night – or, for a party-only space, per person for the party day. Group prices
+   * are not used then.
+   */
+  perPerson?: boolean;
+  /** Per person: the fewest people charged (fewer guests still pay for this many) */
+  minGuests?: number;
 }
 
 /** Text stored in both site languages (maps to sr/en columns in the database later) */
@@ -209,6 +220,8 @@ export interface PriceCalculation {
   weekendRate: number;
   /** Set when a smaller-group price was used ("up to N people") */
   tierMaxGuests?: number;
+  /** Per-person price: how many people are charged (weekday/weekendRate are for all of them) */
+  perPersonPeople?: number;
   /** Nights at a special (holiday) price, and what they cost; not in weekday/weekendNights */
   specialNights?: number;
   specialTotal?: number;

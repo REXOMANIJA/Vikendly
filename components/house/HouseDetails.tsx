@@ -42,7 +42,7 @@ import ShareButton from '@/components/ShareButton';
 import HouseReviews from '@/components/house/HouseReviews';
 import { houseStructuredData } from '@/lib/structured-data';
 import { PriceCalculatorFromUrl } from '@/components/house/PriceCalculator';
-import { getLowestNightlyPrice, hasUnits, isVenue } from '@/lib/pricing';
+import { getLowestNightlyPrice, hasUnits, isVenue, perPersonFrom } from '@/lib/pricing';
 import HouseUnits from '@/components/house/HouseUnits';
 import HouseCard from '@/components/cards/HouseCard';
 import MobileBookingBar from '@/components/house/MobileBookingBar';
@@ -441,7 +441,11 @@ export default async function HouseDetails({
       {/* Phones: price and a shortcut to the calculator, hidden while the calculator is on screen */}
       <MobileBookingBar
         targetId="booking-box"
-        price={t(venue ? 'mobilePriceParty' : 'mobilePrice', { price: eur(getLowestNightlyPrice(house)) })}
+        price={
+          perPersonFrom(house) !== undefined
+            ? t(venue ? 'mobilePricePerPersonParty' : 'mobilePricePerPerson', { price: eur(perPersonFrom(house)!) })
+            : t(venue ? 'mobilePriceParty' : 'mobilePrice', { price: eur(getLowestNightlyPrice(house)) })
+        }
         cta={t('mobileCta')}
       />
     </>

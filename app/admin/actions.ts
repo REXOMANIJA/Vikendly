@@ -27,6 +27,13 @@ export type HouseInput = {
    * may go up to day_capacity and the house price is for day_capacity people (migration 0027)
    */
   day_pricing?: boolean;
+  /**
+   * Prices are per person (migration 0046): weekday/weekend/holiday prices are for one person per
+   * night. Group prices are not used then.
+   */
+  per_person?: boolean;
+  /** Per person: the fewest people charged (optional) */
+  min_guests?: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
   /** Whole-house price */
@@ -82,6 +89,12 @@ export type UnitInput = {
   day_capacity: number | null;
   /** Price by everyone there that day (see HouseInput.day_pricing) */
   day_pricing?: boolean;
+  /**
+   * Prices per person (see HouseInput.per_person). For a party-only space: weekday/weekend price
+   * per person for the party day, instead of party_prices.
+   */
+  per_person?: boolean;
+  min_guests?: number | null;
   weekday_price: number;
   weekend_price: number;
   parties_allowed: boolean;
@@ -207,6 +220,22 @@ function partyPricesProblem(prices: PartyPriceInput[], limit: number, where: str
   return null;
 }
 
+/**
+ * Per person: the fewest people charged must be a whole number from 1 up to the most people the
+ * place takes (`limit`), or empty
+ */
+function minGuestsProblem(min: number | null | undefined, limit: number, where: string): string | null {
+  if (min == null) return null;
+  if (!Number.isInteger(min) || min < 1 || (limit > 0 && min > limit)) {
+    return `${where}„najmanje osoba“ mora biti ceo broj od 1 do ${limit || '…'}, ili ostavite prazno.`;
+  }
+  return null;
+}
+
+/** Lowest price for the fewest people a place takes (per person: price × minimum people) */
+const lowestFor = (price: number, x: { per_person?: boolean; min_guests?: number | null }) =>
+  x.per_person ? price * Math.max(1, x.min_guests ?? 1) : price;
+
 function validateUnits(units: UnitInput[]): string | null {
   const names = new Set<string>();
   for (const [i, u] of units.entries()) {
@@ -219,6 +248,15 @@ function validateUnits(units: UnitInput[]): string | null {
       if (!Number.isInteger(u.day_capacity) || (u.day_capacity as number) < 1) {
         return `${where}unesite koliko najviše osoba može biti na žurci.`;
       }
+      if (u.per_person) {
+        // One price per person instead of price levels
+        if (![u.weekday_price, u.weekend_price].every((p) => Number.isFinite(p) && p >= 0)) {
+          return `${where}unesite cenu po osobi u evrima (radnim danima i vikendom).`;
+        }
+        const minProblem = minGuestsProblem(u.min_guests, u.day_capacity as number, where);
+        if (minProblem) return minProblem;
+        continue;
+      }
       const problem = partyPricesProblem(u.party_prices, u.day_capacity as number, where);
       if (problem) return problem;
       continue; // no beds, nightly prices or check-in times to check
@@ -229,6 +267,15 @@ function validateUnits(units: UnitInput[]): string | null {
     }
     if (![u.weekday_price, u.weekend_price].every((p) => Number.isFinite(p) && p >= 0)) return `${where}unesite cene u evrima.`;
     for (const t of [u.check_in_time, u.check_out_time]) if (!/^\d{2}:\d{2}$/.test(t)) return `${where}vreme upišite kao 15:00.`;
+    if (u.per_person) {
+      // No group prices; only the day limit (when priced by day) and the minimum to check
+      if (u.day_pricing && groupPriceLimit(u) === null) {
+        return `${where}za cenu po broju ljudi tokom dana unesite „tokom dana najviše“ veće od broja osoba za noćenje.`;
+      }
+      const minProblem = minGuestsProblem(u.min_guests, groupPriceLimit(u) ?? u.capacity, where);
+      if (minProblem) return minProblem;
+      continue;
+    }
     const groupsProblem = groupPricesProblem(u.price_tiers ?? [], u, where);
     if (groupsProblem) return groupsProblem;
   }
@@ -243,24 +290,41 @@ function validateUnits(units: UnitInput[]): string | null {
 function withUnitTotals(h: HouseInput): HouseInput {
   // Clean each unit for its type: party-only spaces have no beds or nightly prices,
   // places with beds have no party prices
+  // Per person: no group prices or party levels; otherwise no minimum number of people
+  const perPerson = <T extends { per_person?: boolean; min_guests?: number | null }>(x: T) =>
+    x.per_person === true ? { per_person: true, min_guests: x.min_guests ?? null } : { per_person: false, min_guests: null };
   const units = h.units.map((u) =>
     u.party_only
-      ? { ...u, capacity: 0, weekday_price: 0, weekend_price: 0, price_tiers: [], parties_allowed: true, day_pricing: false }
-      : { ...u, party_prices: [], day_pricing: u.day_pricing === true }
+      ? u.per_person
+        ? { ...u, ...perPerson(u), capacity: 0, party_prices: [], price_tiers: [], parties_allowed: true, day_pricing: false }
+        : { ...u, ...perPerson(u), capacity: 0, weekday_price: 0, weekend_price: 0, price_tiers: [], parties_allowed: true, day_pricing: false }
+      : { ...u, ...perPerson(u), party_prices: [], price_tiers: u.per_person ? [] : u.price_tiers, day_pricing: u.day_pricing === true }
   );
   const beds = units.filter((u) => !u.party_only);
-  if (units.length === 0) return { ...h, units, party_prices: [], day_pricing: h.day_pricing === true };
+  if (units.length === 0) {
+    return {
+      ...h,
+      ...perPerson(h),
+      units,
+      party_prices: [],
+      price_tiers: h.per_person ? [] : h.price_tiers,
+      day_pricing: h.day_pricing === true,
+    };
+  }
   if (beds.length === 0) {
     // Event venue: nobody sleeps there. "Prices" are the lowest party prices (for sorting),
     // the daytime limit is the biggest party space.
-    const levels = units.flatMap((u) => u.party_prices);
+    const weekday = units.flatMap((u) => (u.per_person ? [lowestFor(u.weekday_price, u)] : u.party_prices.map((p) => p.weekday_price)));
+    const weekend = units.flatMap((u) => (u.per_person ? [lowestFor(u.weekend_price, u)] : u.party_prices.map((p) => p.weekend_price)));
     return {
       ...h,
       units,
+      per_person: false,
+      min_guests: null,
       capacity: 0,
       day_capacity: Math.max(...units.map((u) => u.day_capacity ?? 0)),
-      weekday_price: levels.length ? Math.min(...levels.map((p) => p.weekday_price)) : 0,
-      weekend_price: levels.length ? Math.min(...levels.map((p) => p.weekend_price)) : 0,
+      weekday_price: weekday.length ? Math.min(...weekday) : 0,
+      weekend_price: weekend.length ? Math.min(...weekend) : 0,
       parties_allowed: true,
       pets_allowed: units.some((u) => u.pets_allowed),
       smoking_allowed: units.some((u) => u.smoking_allowed),
@@ -278,8 +342,11 @@ function withUnitTotals(h: HouseInput): HouseInput {
     units,
     capacity,
     day_capacity: biggest > capacity ? biggest : null,
-    weekday_price: Math.min(...beds.flatMap((u) => [u.weekday_price, ...(u.price_tiers ?? []).map((t) => t.weekday_price)])),
-    weekend_price: Math.min(...beds.map((u) => u.weekend_price)),
+    weekday_price: Math.min(...beds.flatMap((u) => [lowestFor(u.weekday_price, u), ...(u.price_tiers ?? []).map((t) => t.weekday_price)])),
+    weekend_price: Math.min(...beds.map((u) => lowestFor(u.weekend_price, u))),
+    // Per person is set per unit
+    per_person: false,
+    min_guests: null,
     parties_allowed: units.some((u) => u.parties_allowed),
     pets_allowed: units.some((u) => u.pets_allowed),
     smoking_allowed: units.some((u) => u.smoking_allowed),
@@ -328,8 +395,13 @@ function validateHouse(h: HouseInput): ActionResult<never> | null {
     if (h.day_pricing && groupPriceLimit(h) === null) {
       return fail('Za cenu po broju ljudi tokom dana unesite „Tokom dana najviše“ veće od broja osoba za noćenje.', 'day_capacity');
     }
-    const tiersProblem = groupPricesProblem(h.price_tiers, h, '');
-    if (tiersProblem) return fail(tiersProblem.charAt(0).toUpperCase() + tiersProblem.slice(1), 'price_tiers');
+    if (h.per_person) {
+      const minProblem = minGuestsProblem(h.min_guests, groupPriceLimit(h) ?? h.capacity, '');
+      if (minProblem) return fail(minProblem.charAt(0).toUpperCase() + minProblem.slice(1), 'min_guests');
+    } else {
+      const tiersProblem = groupPricesProblem(h.price_tiers, h, '');
+      if (tiersProblem) return fail(tiersProblem.charAt(0).toUpperCase() + tiersProblem.slice(1), 'price_tiers');
+    }
   }
   if ((h.rules_sr ?? '').trim().length > 4000) return fail('Pravila na srpskom su predugačka (najviše 4000 znakova).', 'rules_sr');
   if ((h.rules_en ?? '').trim().length > 4000) return fail('Pravila na engleskom su predugačka (najviše 4000 znakova).', 'rules_en');
@@ -383,6 +455,13 @@ export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: str
   if (invalid) return invalid;
 
   const supabase = await createAdminClient();
+  // Per-person prices need migration 0046: without it they would be saved as whole-house prices
+  if (input.per_person || input.units.some((u) => u.per_person)) {
+    const check = await supabase.from('house_units').select('per_person').limit(1);
+    if (check.error) {
+      return fail('Cena po osobi još ne radi: prvo pokrenite migraciju 0046 u Supabase-u. Kuća nije sačuvana.', 'weekday_price');
+    }
+  }
   const { data, error } = await supabase.rpc('admin_save_house', {
     payload: {
       ...input,
@@ -398,6 +477,8 @@ export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: str
       featured_rank: input.featured_rank ?? '',
       verified_at: input.verified_at ?? '',
       day_pricing: input.day_pricing === true,
+      per_person: input.per_person === true,
+      min_guests: input.min_guests ?? '',
       // Houses rented as one have no party price (only the daytime limit)
       party_prices: [],
       units: input.units.map((u) => ({
@@ -406,6 +487,8 @@ export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: str
         name: u.name.trim(),
         day_capacity: u.day_capacity ?? '',
         day_pricing: u.day_pricing === true,
+        per_person: u.per_person === true,
+        min_guests: u.min_guests ?? '',
         party_prices: u.party_only ? u.party_prices : [],
         price_tiers: u.price_tiers ?? [],
         party_only: u.party_only === true,
@@ -454,7 +537,7 @@ function validateSpecialPrices(h: HouseInput): ActionResult | null {
     // Places with beds: a nightly price; party-only spaces: a party price for one of their sizes
     const fits = units.length === 0
       ? s.unit_index === null && s.max_guests === null
-      : !!unit && (unit.party_only
+      : !!unit && (unit.party_only && !unit.per_person
         ? s.max_guests !== null && unit.party_prices.some((p) => p.max_guests === s.max_guests)
         : s.max_guests === null);
     if (!fits) {

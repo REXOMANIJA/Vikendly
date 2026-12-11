@@ -109,7 +109,9 @@
     "partyDay": "party, one day",
     "reviews": "({count, plural, one {# review} other {# reviews}})",
     "pickedUnits": "{count, plural, one {For you: {names}} other {For you, # units: {names}}}",
-    "wholePlace": "Whole place {count, plural, one {up to # guest} other {up to # guests}}"
+    "wholePlace": "Whole place {count, plural, one {up to # guest} other {up to # guests}}",
+    "perPersonNight": " per person / night",
+    "perPersonParty": " per person"
   },
   "search": {
     "title": "Search results",
@@ -520,7 +522,16 @@
       "venueGuests": "People at the party",
       "specialLine": "{count, plural, one {# night} other {# nights}} at the holiday price",
       "specialIncluded": "Includes the holiday price for {count, plural, one {# night} other {# nights}}.",
-      "tooFewNightsHoliday": "Over the holidays the minimum stay is {count, plural, one {# night} other {# nights}}."
+      "tooFewNightsHoliday": "Over the holidays the minimum stay is {count, plural, one {# night} other {# nights}}.",
+      "perPersonNight": "{price} per person / night",
+      "unitPricePerPerson": "{price} per person, per night",
+      "unitPricesPerPerson": "{weekday} weekdays · {weekend} weekends (per person, per night)",
+      "fromPerPerson": "from {price} per person",
+      "partyPerPerson": "Price per person (weekdays / weekend)",
+      "minGuestsNote": "Charged for at least {count, plural, one {# person} other {# people}}.",
+      "minGuestsApplied": "The price is for at least {count, plural, one {# person} other {# people}}.",
+      "weekdayLinePerPerson": "{count, plural, one {# weekday night} other {# weekday nights}} × {people, plural, one {# person} other {# people}} × {price}",
+      "weekendLinePerPerson": "{count, plural, one {# weekend night} other {# weekend nights}} × {people, plural, one {# person} other {# people}} × {price}"
     },
     "sleeps": "Sleeps {count, plural, one {up to # guest} other {up to # guests}}",
     "dayCapacity": "Parties and gatherings: {count, plural, one {up to # guest} other {up to # guests}}",
@@ -629,7 +640,9 @@
       "notPublished": "This house is not on the site yet: only people with this link can see the page.",
       "published": "The house is published; this is a private preview link.",
       "metaTitle": "Preview: {name} | Vikendly"
-    }
+    },
+    "mobilePricePerPerson": "from {price} per person / night",
+    "mobilePricePerPersonParty": "from {price} per person"
   },
   "datePicker": {
     "label": "Dates",

@@ -109,7 +109,9 @@
     "partyDay": "žurka, jedan dan",
     "reviews": "({count, plural, one {# ocena} few {# ocene} other {# ocena}})",
     "pickedUnits": "{count, plural, one {Za vas: {names}} few {Za vas # smeštaja: {names}} other {Za vas # smeštaja: {names}}}",
-    "wholePlace": "Ceo objekat {count, plural, one {do # osobe} few {do # osobe} other {do # osoba}}"
+    "wholePlace": "Ceo objekat {count, plural, one {do # osobe} few {do # osobe} other {do # osoba}}",
+    "perPersonNight": " po osobi / noć",
+    "perPersonParty": " po osobi"
   },
   "search": {
     "title": "Rezultati pretrage",
@@ -520,7 +522,16 @@
       "venueGuests": "Broj osoba na žurci",
       "specialLine": "{count, plural, one {# noć} few {# noći} other {# noći}} po prazničnoj ceni",
       "specialIncluded": "Uključena praznična cena za {count, plural, one {# noć} few {# noći} other {# noći}}.",
-      "tooFewNightsHoliday": "Za praznične dane najkraći boravak je {count, plural, one {# noć} few {# noći} other {# noći}}."
+      "tooFewNightsHoliday": "Za praznične dane najkraći boravak je {count, plural, one {# noć} few {# noći} other {# noći}}.",
+      "perPersonNight": "{price} po osobi / noć",
+      "unitPricePerPerson": "{price} po osobi, po noći",
+      "unitPricesPerPerson": "{weekday} radnim danima · {weekend} vikendom (po osobi, po noći)",
+      "fromPerPerson": "od {price} po osobi",
+      "partyPerPerson": "Cena po osobi (radnim danima / vikend)",
+      "minGuestsNote": "Plaća se najmanje za {count, plural, one {# osobu} few {# osobe} other {# osoba}}.",
+      "minGuestsApplied": "Cena je za najmanje {count, plural, one {# osobu} few {# osobe} other {# osoba}}.",
+      "weekdayLinePerPerson": "{count, plural, one {# noć} few {# noći} other {# noći}} radnim danima × {people, plural, one {# osoba} few {# osobe} other {# osoba}} × {price}",
+      "weekendLinePerPerson": "{count, plural, one {# noć} few {# noći} other {# noći}} vikendom × {people, plural, one {# osoba} few {# osobe} other {# osoba}} × {price}"
     },
     "sleeps": "Noćenje: {count, plural, one {do # osobe} few {do # osobe} other {do # osoba}}",
     "dayCapacity": "Žurka ili druženje: {count, plural, one {do # osobe} few {do # osobe} other {do # osoba}}",
@@ -629,7 +640,9 @@
       "notPublished": "Ova kuća još nije objavljena na sajtu: stranicu vidi samo ko ima ovaj link.",
       "published": "Kuća je objavljena; ovo je privatni link za pregled.",
       "metaTitle": "Pregled: {name} | Vikendly"
-    }
+    },
+    "mobilePricePerPerson": "od {price} po osobi / noć",
+    "mobilePricePerPersonParty": "od {price} po osobi"
   },
   "datePicker": {
     "label": "Datumi",
