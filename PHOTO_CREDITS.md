@@ -81,6 +81,10 @@ Planinska rezidencija Trest, Vitovnica (migration `0052_planinska_rezidencija_tr
 us on WhatsApp on 10 Dec 2026 for the listing): 25 photos, the owner's own, in
 `public/images/houses/planinska-rezidencija-trest/`.
 
+Apartmani Spa Maca, Petrovaradin (migration `0053_apartmani_spa_maca.sql`, owner contacted us on WhatsApp on
+11 Dec 2026): 20 photos, the owner's own – 7 sent on WhatsApp, 13 from the owner's gallery on ludikamen.rs –
+in `public/images/houses/apartmani-spa-maca/`, none with guests. Confirm the owner agrees before publishing.
+
 ## Guide places ("Mesta", files in `public/images/places/<slug>.jpg`, migration `0033_guide_content.sql`)
 
 All from Wikimedia Commons under free licences (CC0, public domain, CC BY, CC BY-SA); resized to at most
