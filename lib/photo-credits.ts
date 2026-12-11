@@ -9,6 +9,7 @@ export const destinationPhotoCredits: Record<string, string> = {
   '/images/destinations/cacak.jpg': 'Svjetlopis, CC BY-SA 4.0, Wikimedia Commons',
   '/images/destinations/vlasina.jpg': 'Jenny Poole, CC BY 2.0, Wikimedia Commons',
   '/images/destinations/homolje.jpg': 'Тајга, CC BY-SA 3.0, Wikimedia Commons',
+  '/images/destinations/deliblatska-pescara.jpg': 'Milena Arsenic, CC BY-SA 4.0, Wikimedia Commons',
 };
 
 export function destinationPhotoCredit(imageUrl: string | undefined | null): string | undefined {
