@@ -145,7 +145,7 @@ export default function ContactCard({
   const summary = latest
     ? latest.kind === 'b'
       ? `${latest.b.house_name} · ${short(latest.b.check_in)}–${short(latest.b.check_out)} · ${latest.b.guests} os. · €${Math.round(latest.b.quoted_total)}`
-      : `Prijava vlasnika · ${latest.a.location}`
+      : `Prijava vlasnika${latest.a.source === 'meta' ? ' (Meta)' : ''} · ${latest.a.location}`
     : 'Samo beleške';
 
   const chip = 'rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-colors disabled:opacity-60';
@@ -171,6 +171,9 @@ export default function ContactCard({
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-semibold text-primary">{contact.name}</span>
             {fresh && <span className="rounded-full bg-accent-dark px-2 py-0.5 text-[11px] font-bold uppercase text-white">Novo</span>}
+            {contact.applications.some((a) => a.source === 'meta') && (
+              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-900">Meta</span>
+            )}
             {items.length > 1 && (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">javio se {items.length}×</span>
             )}

@@ -9,7 +9,7 @@ export default async function OwnerApplicationsPage() {
     <>
       <h1 className="font-serif text-3xl font-bold text-primary">Prijave vlasnika</h1>
       <p className="mb-6 text-text/70">
-        Iz forme „Izdajte svoju kuću“ · {applications.length} ukupno · {newCount} novih
+        Sa sajta i iz Meta reklama · {applications.length} ukupno · {newCount} novih
       </p>
       <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
         <ul className="divide-y divide-primary/10">

@@ -50,7 +50,7 @@ export default function Inbox({ data, nowIso, focus }: { data: InboxData; nowIso
       if (!words.length) return true;
       if (digits.length >= 4 && (c.phone ?? '').replace(/\D/g, '').includes(digits)) return true;
       const haystack = normalize(
-        [c.name, c.email ?? '', ...c.bookings.map((b) => b.house_name), ...c.applications.map((a) => a.location)].join(' ')
+        [c.name, c.email ?? '', ...c.bookings.map((b) => b.house_name), ...c.applications.map((a) => `${a.location} ${a.campaign ?? ''}`)].join(' ')
       );
       return words.every((w) => haystack.includes(w));
     });

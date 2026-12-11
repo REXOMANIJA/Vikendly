@@ -1,4 +1,5 @@
-import { getTeamSettings } from '@/lib/inbox-data';
+import { getMetaStatus, getTeamSettings } from '@/lib/inbox-data';
+import MetaPanel from '@/components/admin/MetaPanel';
 import PushSetup from '@/components/admin/PushSetup';
 import MyNameForm from '@/components/admin/MyNameForm';
 
@@ -6,7 +7,7 @@ const card = 'rounded-2xl bg-white p-5 shadow-sm space-y-3';
 const h2 = 'font-serif text-xl font-bold text-primary';
 
 export default async function SettingsPage() {
-  const { team, me, ready } = await getTeamSettings();
+  const [{ team, me, ready }, meta] = await Promise.all([getTeamSettings(), getMetaStatus()]);
   const mine = team.find((t) => t.user_id === me);
 
   return (
@@ -16,6 +17,11 @@ export default async function SettingsPage() {
         <section className={card}>
           <h2 className={h2}>Obaveštenja na ovom uređaju</h2>
           <PushSetup variant="full" />
+        </section>
+
+        <section className={card}>
+          <h2 className={h2}>Meta reklame (lidovi)</h2>
+          <MetaPanel status={meta} />
         </section>
 
         <section className={card}>

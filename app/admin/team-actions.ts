@@ -115,3 +115,28 @@ export async function setMyName(name: string): Promise<TeamResult> {
   revalidatePath('/admin', 'layout');
   return { ok: true };
 }
+
+// ───────────── Meta lead ads (migration 0042) ─────────────
+
+/** "Proveri sada": brings in new Meta leads right away */
+export async function checkMetaNow(): Promise<TeamResult<{ forms: number; imported: number }>> {
+  await session();
+  const { syncMetaLeads } = await import('@/lib/meta-leads');
+  const result = await syncMetaLeads({ force: true });
+  if (!result || !result.ok) return { ok: false, error: result?.error ?? 'Nije uspelo.' };
+  revalidatePath('/admin', 'layout');
+  return { ok: true, data: { forms: result.forms, imported: result.imported } };
+}
+
+/** Turns on instant leads (Meta calls the site the moment someone fills the form) */
+export async function connectMetaInstant(): Promise<TeamResult> {
+  await session();
+  const { metaConfigured, subscribePageToLeads } = await import('@/lib/meta-leads');
+  if (!metaConfigured()) return { ok: false, error: 'Meta nije povezana (fale META_ACCESS_TOKEN i META_PAGE_ID).' };
+  try {
+    await subscribePageToLeads();
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}

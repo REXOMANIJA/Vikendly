@@ -138,6 +138,11 @@ export type OwnerApplication = {
   created_at: string;
   /** The person in the inbox (migration 0041) */
   contact_id?: string | null;
+  /** 'site' = form on vikendly.com, 'meta' = Meta lead ad (migration 0042) */
+  source?: 'site' | 'meta';
+  /** Meta campaign / ad name */
+  campaign?: string | null;
+  email?: string | null;
 };
 
 export type BookingRequest = {

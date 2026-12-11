@@ -43,9 +43,21 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 | Phase | What | Status |
 |---|---|---|
 | 1 | Admin installable as a phone app, bottom menu on phones, push notifications, **Sanduče** (one card per person, who handles it, notes, "pozovi ponovo" reminders, no second notification when the same phone/e-mail writes again within 7 days), Podešavanja (notifications, my name) | **Done 11 Dec** – `0041` run, checked in the preview (desktop + phone). Owner: add 3 Vercel settings (below), install on both phones, send a test notification |
-| 2 | Meta lead ads → Sanduče automatically (webhook), same no-duplicates rule | Next |
+| 2 | Meta lead ads → Sanduče automatically: checked every 5 min (first check = last 90 days, quietly), optional instant webhook; shown as owner applications marked "Meta" with campaign/ad; same person from site + Meta = one card, one notification | **Done 11 Dec** – 0042 run, Meta connected, 73 leads imported. Live once pushed. Optional: instant leads (step 9 below) |
 | 3 | Houses from the phone: step-by-step from an owner application, photos from the camera (resized on the phone) | Later |
 | 4 | Statistics: owner applications, requests, confirmations, per house, per source (site / Meta), per month, conversion | Later |
+
+**Connect Meta leads** – steps 1–8 done 11 Dec (app "Vikendly sajt", system user "Vikendly sajt"; the token also needs `pages_manage_ads`, and the system user needs page access "Ads" + "Potencijalni klijenti"). Only step 9 (optional) is left.
+
+1. business.facebook.com → Podešavanja → Korisnici → **Sistemski korisnici** → Dodaj → ime "Vikendly sajt", uloga Admin.
+2. developers.facebook.com → Moje aplikacije → **Napravi aplikaciju** → "Drugo" → tip "Business" → poveži sa Vikendly poslovnim nalogom. (Ako već postoji aplikacija, može ona.)
+3. Nazad u Business → Sistemski korisnici → "Vikendly sajt" → **Dodeli sredstva**: Facebook stranica Vikendly (puna kontrola) i ta aplikacija.
+4. Isti sistemski korisnik → **Generiši token**: izaberi aplikaciju, rok "Nikad", dozvole `leads_retrieval`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, `pages_manage_ads`, `ads_read` → kopiraj token.
+5. Business → Integracije → **Pristup potencijalnim klijentima** (Leads Access) → stranica Vikendly → CRM-ovi → dodaj tu aplikaciju.
+6. ID stranice: Facebook stranica → O stranici → Transparentnost stranice (ili Business → Stranice) → broj.
+7. Vercel → Environment Variables: `META_ACCESS_TOKEN` = token, `META_PAGE_ID` = broj → Redeploy. (Isto u `.env.local` za lokalno.)
+8. Admin → Podešavanja → Meta → **Proveri sada**: treba da piše broj formulara i koliko lidova je stiglo.
+9. (Opciono, lidovi odmah umesto za 5 min) Aplikacija → Podešavanja → Osnovno → kopiraj **App Secret** → Vercel `META_APP_SECRET`; smisli bilo koju reč → Vercel `META_VERIFY_TOKEN`; Redeploy. U aplikaciji → Webhooks → Page → callback `https://vikendly.com/api/meta/webhook`, verify token = ta reč → pretplati se na `leadgen`. Aplikaciju prebaci u Live (polisa privatnosti: https://vikendly.com/privatnost). Zatim admin → Podešavanja → **Uključi trenutne lidove**.
 
 ### Running the business (owner, outside the code)
 

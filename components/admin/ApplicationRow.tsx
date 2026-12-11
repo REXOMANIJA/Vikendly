@@ -56,6 +56,15 @@ export default function ApplicationRow({ application }: { application: OwnerAppl
         <div>
           <p className="font-semibold text-primary">{application.name}</p>
           <p className="text-sm text-text/60">{date}{application.locale === 'en' ? ' · engleski' : ''}</p>
+          <p className="mt-1">
+            {application.source === 'meta' ? (
+              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-900" title={application.campaign ?? ''}>
+                Meta reklama{application.campaign ? ` · ${application.campaign}` : ''}
+              </span>
+            ) : (
+              <span className="rounded-full bg-sand px-2 py-0.5 text-xs font-semibold text-primary">Sajt</span>
+            )}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${current.className}`}>{current.label}</span>

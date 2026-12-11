@@ -73,6 +73,12 @@ export async function getInbox(): Promise<Inbox | null> {
   for (const b of bookings) cardFor(b).bookings.push(b);
   for (const a of applications) cardFor(a).applications.push(a);
 
+  // "Last seen" = when they last wrote, not when a lead was imported from Meta
+  for (const c of byId.values()) {
+    const times = [...c.bookings, ...c.applications].map((i) => i.created_at);
+    if (times.length) c.last_seen_at = times.reduce((a, b) => (a > b ? a : b));
+  }
+
   return {
     contacts: [...byId.values()].filter((c) => c.bookings.length + c.applications.length > 0 || c.notes.length > 0),
     team: (teamRes.data as TeamMember[] | null) ?? [],
@@ -85,4 +91,40 @@ export async function getTeamSettings(): Promise<{ team: TeamMember[]; me: strin
   const supabase = await createAdminClient();
   const [{ data, error }, { data: user }] = await Promise.all([supabase.rpc('admin_team'), supabase.auth.getUser()]);
   return { team: (data as TeamMember[] | null) ?? [], me: user.user?.id ?? '', ready: !error };
+}
+
+export type MetaStatus = {
+  /** Token and page id are set on the server */
+  configured: boolean;
+  /** Webhook (instant) settings are there too */
+  instant: boolean;
+  /** Migration 0042 run */
+  ready: boolean;
+  checked_at: string | null;
+  ok: boolean | null;
+  message: string | null;
+  forms: number | null;
+  imported: number | null;
+  /** All Meta leads saved so far */
+  total: number;
+};
+
+export async function getMetaStatus(): Promise<MetaStatus> {
+  const supabase = await createAdminClient();
+  const [state, count] = await Promise.all([
+    supabase.from('meta_sync').select('checked_at, ok, message, forms, imported').eq('id', 1).maybeSingle(),
+    supabase.from('owner_applications').select('id', { count: 'exact', head: true }).eq('source', 'meta'),
+  ]);
+  const row = state.data as Pick<MetaStatus, 'checked_at' | 'ok' | 'message' | 'forms' | 'imported'> | null;
+  return {
+    configured: !!(process.env.META_ACCESS_TOKEN && process.env.META_PAGE_ID),
+    instant: !!(process.env.META_APP_SECRET && process.env.META_VERIFY_TOKEN),
+    ready: !state.error,
+    checked_at: row?.checked_at ?? null,
+    ok: row?.ok ?? null,
+    message: row?.message ?? null,
+    forms: row?.forms ?? null,
+    imported: row?.imported ?? null,
+    total: count.count ?? 0,
+  };
 }
