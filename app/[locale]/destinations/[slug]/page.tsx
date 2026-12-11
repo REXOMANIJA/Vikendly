@@ -1,7 +1,7 @@
 import { ViewTransition } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, ArrowRight, BookOpen, House, MapPin } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
@@ -10,6 +10,7 @@ import { getDestinationBySlug, getHouses, getPlaceRoutes, getPlaces, getTravelTi
 import { localizedAlternates } from '@/lib/seo';
 import { isVector } from '@/lib/images';
 import { destinationPhotoCredit } from '@/lib/photo-credits';
+import { MERGED_DESTINATIONS } from '@/lib/destinations';
 import { recommendHouses } from '@/lib/ranking';
 import { getLowestNightlyPrice } from '@/lib/pricing';
 import { destinationCentre, localized, nearbyPlaces, placesForDestination } from '@/lib/places';
@@ -46,6 +47,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function DestinationGuidePage({ params }: { params: Params }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  // A destination merged into a bigger one: its old address moves there for good
+  const mergedInto = MERGED_DESTINATIONS[slug];
+  if (mergedInto) {
+    permanentRedirect(getPathname({ locale: locale as Locale, href: { pathname: '/destinations/[slug]', params: { slug: mergedInto } } }));
+  }
   const destination = await getDestinationBySlug(slug);
   if (!destination) notFound();
 

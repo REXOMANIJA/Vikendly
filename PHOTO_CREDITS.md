@@ -42,12 +42,15 @@ photo used for Golija. Fruška Gora (lavender, Unsplash) was checked again with 
 
 | File | Author | Licence | Source |
 |---|---|---|---|
-| novi-sad.jpg | BojanPavlukovic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gornja_i_donja_Petrovaradinska_tvr%C4%91ava_sa_podgra%C4%91em_-_Petrovaradin_Fortress_01.jpg |
-| valjevo.jpg | Thruserbia | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stara_carsija_Tesnjar,_Valjevo_PKIC_7-1.jpg |
 | vrnjacka-banja.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki_%C5%A0umadija_I_Park_in_Vrnja%C4%8Dka_Banja_208.jpg |
 | golija.jpg | Marko Randjic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Golija_-_Medovine_-_Vuki%C4%87evi%C4%87i.jpg |
+| cacak.jpg (Čačak i Guča, 0050) | Svjetlopis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D0%B0%D0%BD%D0%B4%D0%B0%D1%80_%D0%97%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D0%B5_%D0%9C%D0%BE%D1%80%D0%B0%D0%B2%D0%B5.jpg |
+| vlasina.jpg (0050) | Jenny Poole | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lake_Vlasina,_Serbia,.jpg |
 
-Not a photo: the Vlasina destination is an illustration (`public/images/destination-vlasina.svg`),
+Okolina Beograda (id `beograd`) keeps its photo of the Church of Saint Sava: Unsplash https://unsplash.com/photos/X4ld3qM0PcM (checked with TinEye, 11 Dec).
+The old Čačak photo (aerial view of the town, unknown source) was replaced by cacak.jpg above.
+
+Until 0050: the Vlasina destination was an illustration (`public/images/destination-vlasina.svg`),
 because no free photo of Vlasina was available.
 
 House photos must always be real photos of the house, supplied by the owner.

@@ -59,6 +59,13 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 8. Admin → Podešavanja → Meta → **Proveri sada**: treba da piše broj formulara i koliko lidova je stiglo.
 9. (Opciono, lidovi odmah umesto za 5 min) Aplikacija → Podešavanja → Osnovno → kopiraj **App Secret** → Vercel `META_APP_SECRET`; smisli bilo koju reč → Vercel `META_VERIFY_TOKEN`; Redeploy. U aplikaciji → Webhooks → Page → callback `https://vikendly.com/api/meta/webhook`, verify token = ta reč → pretplati se na `leadgen`. Aplikaciju prebaci u Live (polisa privatnosti: https://vikendly.com/privatnost). Zatim admin → Podešavanja → **Uključi trenutne lidove**.
 
+**Places ("Mesta") still missing after the destination merge (0050)** – rule: every destination gets a photo, a story and places. Admin → Destinacije shows "bez mesta" / filter "Nedovršene".
+- Fruška Gora i Novi Sad: Novi Sad itself (Trg slobode, Dunavski park, Štrand, Katedrala), wineries.
+- Divčibare i Valjevo: check that Tešnjar, Gradac, Petnička pećina, Brankovina, Muselimov konak, Ćelije, Lelić belong to it.
+- Okolina Beograda: places near Vranić / Barajevo and on the Danube (Grocka has some).
+- Vrnjačka Banja, Vlasina, Durmitor: no places at all (no houses yet, hidden on the site).
+- After adding places or moving a centre: admin → Mesta → measure travel times again.
+
 ### Running the business (owner, outside the code)
 
 | # | Pri | What |
@@ -75,6 +82,7 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 
 ## Done (11 Dec 2026)
 
+- [x] **Destinations merged (0050):** Kosmaj → Okolina Beograda, Novi Sad → Fruška Gora i Novi Sad, Mokra Gora + Drina → Tara i Mokra Gora, Valjevo → Divčibare i Valjevo, Čačak → Čačak i Guča, Golija → Golija i Ivanjica. Old links redirect (`MERGED_DESTINATIONS` in `lib/destinations.ts`). All remaining destinations have a photo (checked: free licence) and a story; Durmitor and Vlasina too. Admin → Destinacije: compact list, search, filters, "bez mesta". House text fixes (0049). **0049 and 0050 not yet run.**
 - [x] **Price per person.** Admin → house (or each unit) → "Cene": choose "Cena za ceo smeštaj" or "Cena po osobi" (party spaces: "Cena po veličini žurke" or "Cena po osobi"), plus optional "Najmanje osoba" (fewer guests pay for that many). Works for nights, for "everyone there that day" and for party spaces; holiday prices are per person too. Cards show "Od €30 po osobi / noć", the booking box "1 noć × 3 osobe × €30". Migration `0046_per_person_prices.sql` **not yet run** – until then admin refuses to save a per-person price. Admin form not yet seen in the browser (owner must log in).
 - [x] **Marković Valjevo per person** (owner: €30 / €20 per person + 15% for Vikendly → €35 house for 6, €23 burići for 4; celebrations up to 20, only overnight guests are charged). Migration `0047_markovic_per_person.sql` **not yet run** (run 0046 first). Owner phone still to enter in admin.
 

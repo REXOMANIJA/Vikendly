@@ -21,6 +21,23 @@ export function pickHomepageDestinations(
     .map((d) => d.destination);
 }
 
+/**
+ * Destinations merged into a bigger one (migration 0050). Old links (/destinacije/kosmaj,
+ * /pretraga?destination=kosmaj) lead to the destination they are now part of.
+ */
+export const MERGED_DESTINATIONS: Record<string, string> = {
+  kosmaj: 'beograd',
+  'novi-sad': 'fruska-gora',
+  'mokra-gora': 'tara',
+  drina: 'tara',
+  valjevo: 'divcibare',
+};
+
+/** The destination a (possibly old) slug stands for today */
+export function currentDestinationSlug(slug: string): string {
+  return MERGED_DESTINATIONS[slug] ?? slug;
+}
+
 /** Countries in the order they're shown (most destinations are in Serbia) */
 export const COUNTRY_ORDER: Destination['country'][] = ['SR', 'BA', 'ME', 'HR'];
 

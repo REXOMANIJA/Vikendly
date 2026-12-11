@@ -434,6 +434,8 @@ export type AdminDestination = {
   sort_order: number;
   /** All houses there, published or not */
   house_count: number;
+  /** Places in admin → Mesta that belong to it */
+  place_count: number;
   /** Guide page (migration 0032; empty before it runs) */
   tagline_sr: string;
   tagline_en: string;
@@ -445,13 +447,14 @@ export type AdminDestination = {
 
 export async function listDestinationsForAdmin(): Promise<AdminDestination[]> {
   const supabase = await createAdminClient();
-  const [full, houses] = await Promise.all([
+  const [full, houses, places] = await Promise.all([
     supabase
       .from('destinations')
       .select('id, name, country, image_url, sort_order, tagline_sr, tagline_en, story_sr, story_en, lat, lng')
       .order('sort_order')
       .order('name'),
     supabase.from('houses').select('destination_id'),
+    supabase.from('places').select('destination_id'),
   ]);
   // Before migration 0032 the guide columns don't exist yet
   const destinations = full.error
@@ -460,6 +463,8 @@ export async function listDestinationsForAdmin(): Promise<AdminDestination[]> {
   if (destinations.error) throw new Error(destinations.error.message);
   const counts: Record<string, number> = {};
   for (const h of houses.data ?? []) counts[h.destination_id] = (counts[h.destination_id] ?? 0) + 1;
+  const placeCounts: Record<string, number> = {};
+  for (const p of places.data ?? []) if (p.destination_id) placeCounts[p.destination_id] = (placeCounts[p.destination_id] ?? 0) + 1;
   return (destinations.data as Partial<AdminDestination>[]).map((d) => ({
     tagline_sr: '',
     tagline_en: '',
@@ -469,6 +474,7 @@ export async function listDestinationsForAdmin(): Promise<AdminDestination[]> {
     lng: null,
     ...(d as Partial<AdminDestination> & Pick<AdminDestination, 'id' | 'name' | 'country' | 'image_url' | 'sort_order'>),
     house_count: counts[d.id!] ?? 0,
+    place_count: placeCounts[d.id!] ?? 0,
   }));
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { localizedAlternates } from '@/lib/seo';
 import { getHouses, getDestinations, getCategories, getCategoryBySlug, getHouseCountsByDestination } from '@/lib/data';
+import { currentDestinationSlug } from '@/lib/destinations';
 import { dayLimitOf, getLowestNightlyPrice, isVenue, maxGuestsOf, pricedByDay, quoteStay } from '@/lib/pricing';
 import { recommendHouses } from '@/lib/ranking';
 import { parseDateParam } from '@/lib/dates';
@@ -42,6 +43,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const sp = await searchParams;
+  // A destination merged into a bigger one still finds its houses
+  if (sp.destination) sp.destination = currentDestinationSlug(sp.destination);
   const t = await getTranslations({ locale, namespace: 'search' });
   const tCat = await getTranslations({ locale, namespace: 'categories' });
   const destination = sp.destination ? (await getDestinations()).find((d) => d.slug === sp.destination) : undefined;
@@ -111,6 +114,8 @@ export default async function SearchPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const sp = await searchParams;
+  // A destination merged into a bigger one still finds its houses
+  if (sp.destination) sp.destination = currentDestinationSlug(sp.destination);
   const t = await getTranslations('search');
   const tCat = await getTranslations('categories');
   const tCountry = await getTranslations('destinations.countries');

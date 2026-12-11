@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, ExternalLink, Home, ImagePlus, Loader2, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, ExternalLink, Home, ImagePlus, Loader2, MapPin, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { createBrowserAdminClient } from '@/lib/supabase/browser';
 import { slugify } from '@/lib/slug';
 import { shrinkPhoto } from '@/lib/shrink-photo';
@@ -24,6 +24,20 @@ const area = 'w-full rounded-lg border border-gray-300 bg-white p-3 focus:outlin
 
 type Draft = DestinationInput & { house_count?: number };
 
+type Filter = 'all' | 'houses' | 'empty' | 'nostory';
+const filters: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'Sve' },
+  { value: 'houses', label: 'Sa kućama' },
+  { value: 'empty', label: 'Bez kuća' },
+  { value: 'nostory', label: 'Nedovršene' },
+];
+
+/** Lowercase without č/ć/š/ž/đ, so "vrnjacka" finds "Vrnjačka Banja" */
+const plain = (text: string) =>
+  text.toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const houseWord = (n: number) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'kuće' : 'kuća');
+
 export default function DestinationManager({
   destinations,
   homepageIds,
@@ -41,6 +55,17 @@ export default function DestinationManager({
   const [findingCentre, setFindingCentre] = useState(false);
   const [pending, startTransition] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const q = plain(query.trim());
+  const shown = destinations
+    .filter((d) => !q || plain(`${d.name} ${d.id} ${countryName(d.country)}`).includes(q))
+    .filter((d) =>
+      filter === 'houses' ? d.house_count > 0 : filter === 'empty' ? d.house_count === 0 : filter === 'nostory' ? !d.story_sr || !d.image_url || d.place_count === 0 : true,
+    )
+    // Most houses first, then the admin's order
+    .sort((a, b) => b.house_count - a.house_count || a.sort_order - b.sort_order || a.name.localeCompare(b.name, 'sr'));
 
   const startNew = () => {
     setError('');
@@ -243,41 +268,62 @@ export default function DestinationManager({
         </form>
       )}
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {destinations.map((d) => (
-          <li key={d.id} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-primary/10">
-            <div className="relative aspect-[16/9] bg-background">
+      {/* Search and filters: the list stays usable with many destinations */}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative sm:max-w-xs sm:flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text/50" aria-hidden />
+          <input type="search" aria-label="Pretraga destinacija" placeholder="Pretraga (npr. tara)" value={query}
+            onChange={(e) => setQuery(e.target.value)} className={`${input} pl-9`} />
+        </div>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          {filters.map((f) => (
+            <button key={f.value} type="button" onClick={() => setFilter(f.value)} aria-pressed={filter === f.value}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ring-1 ${filter === f.value ? 'bg-primary text-white ring-primary' : 'bg-white text-primary ring-primary/15 hover:ring-primary/40'}`}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mb-2 text-sm text-text/60">{shown.length} od {destinations.length} destinacija</p>
+
+      <ul className="divide-y divide-primary/10 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-primary/10">
+        {shown.map((d) => (
+          <li key={d.id} className="flex items-center gap-3 p-3">
+            <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-background">
               {d.image_url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={d.image_url} alt="" className="absolute inset-0 size-full object-cover" />
-              )}
-              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-primary">#{d.sort_order}</span>
-              {homepageIds.includes(d.id) && (
-                <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-white">
-                  <Home className="size-3" aria-hidden /> Na početnoj
-                </span>
+                <img src={d.image_url} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
               )}
             </div>
-            <div className="flex items-start justify-between gap-2 p-4">
-              <div>
-                <p className="font-semibold text-primary">{d.name}</p>
-                <p className="inline-flex items-center gap-1 text-sm text-text/70">
-                  <MapPin className="size-3.5" aria-hidden /> {d.story_sr ? '' : 'Bez priče · '}{countryName(d.country)} · {d.house_count} {d.house_count === 1 ? 'kuća' : d.house_count >= 2 && d.house_count <= 4 ? 'kuće' : 'kuća'}
-                </p>
-              </div>
-              <div className="flex gap-1">
-                <a href={`/destinacije/${d.id}`} target="_blank" rel="noopener" aria-label={`Otvorite vodič: ${d.name}`} title="Otvorite vodič na sajtu"
-                  className="rounded-lg p-2 text-primary hover:bg-primary/10"><ExternalLink className="size-4" /></a>
-                <button type="button" onClick={() => startEdit(d)} aria-label={`Izmenite ${d.name}`}
-                  className="rounded-lg p-2 text-primary hover:bg-primary/10"><Pencil className="size-4" /></button>
-                <button type="button" onClick={() => remove(d)} disabled={pending} aria-label={`Obrišite ${d.name}`}
-                  title={d.house_count ? 'Destinacija ima kuće, ne može se obrisati' : undefined}
-                  className="rounded-lg p-2 text-accent-dark hover:bg-accent/10 disabled:opacity-40"><Trash2 className="size-4" /></button>
-              </div>
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2 font-semibold text-primary">
+                {d.name}
+                {homepageIds.includes(d.id) && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-white">
+                    <Home className="size-3" aria-hidden /> Na početnoj
+                  </span>
+                )}
+              </p>
+              <p className="truncate text-sm text-text/70">
+                {countryName(d.country)} · {d.house_count} {houseWord(d.house_count)}
+                {!d.story_sr && <span className="text-accent-dark"> · bez priče</span>}
+                {!d.image_url && <span className="text-accent-dark"> · bez slike</span>}
+                {d.place_count === 0 ? <span className="text-accent-dark"> · bez mesta</span> : <> · {d.place_count} mesta</>}
+              </p>
+              {rowError?.id === d.id && <p className="text-sm text-accent-dark">{rowError.message}</p>}
             </div>
-            {rowError?.id === d.id && <p className="px-4 pb-4 text-sm text-accent-dark">{rowError.message}</p>}
+            <div className="flex shrink-0 gap-1">
+              <a href={`/destinacije/${d.id}`} target="_blank" rel="noopener" aria-label={`Otvorite vodič: ${d.name}`} title="Otvorite vodič na sajtu"
+                className="rounded-lg p-2 text-primary hover:bg-primary/10"><ExternalLink className="size-4" /></a>
+              <button type="button" onClick={() => { startEdit(d); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label={`Izmenite ${d.name}`}
+                className="rounded-lg p-2 text-primary hover:bg-primary/10"><Pencil className="size-4" /></button>
+              <button type="button" onClick={() => remove(d)} disabled={pending} aria-label={`Obrišite ${d.name}`}
+                title={d.house_count ? 'Destinacija ima kuće, ne može se obrisati' : undefined}
+                className="rounded-lg p-2 text-accent-dark hover:bg-accent/10 disabled:opacity-40"><Trash2 className="size-4" /></button>
+            </div>
           </li>
         ))}
+        {shown.length === 0 && <li className="p-6 text-center text-text/60">Nema destinacija za ovu pretragu.</li>}
       </ul>
     </>
   );

@@ -1,16 +1,14 @@
--- 0048: destinations Novi Sad, Valjevo, Vrnjačka Banja, Golija, Fruška Gora
---  * new cover photos for Novi Sad, Valjevo, Vrnjačka Banja (the uploaded ones were paid stock
---    photos from Shutterstock / Adobe Stock / Alamy, or of unknown origin) and Golija (it used a
---    house photo). Files in public/images/destinations/, Wikimedia Commons, CC BY-SA 4.0,
---    credits in PHOTO_CREDITS.md and under the photo (lib/photo-credits.ts).
+-- 0048: destinations Vrnjačka Banja, Golija, Fruška Gora
+--  * new cover photos for Vrnjačka Banja (the uploaded one was a paid Shutterstock / Adobe Stock photo)
+--    and Golija (it used a house photo). Files in public/images/destinations/, Wikimedia Commons,
+--    CC BY-SA 4.0, credits in PHOTO_CREDITS.md and under the photo (lib/photo-credits.ts).
 --    Fruška Gora keeps its Unsplash photo (checked: free licence).
+--    Novi Sad and Valjevo are merged into Fruška Gora and Divčibare by 0050, so they get nothing here.
 --  * short guide text (tagline + story, sr/en) in the same style as Tara and Zlatibor.
 --  * centre pin for Fruška Gora (Iriški venac) and Golija (Ivanjica), only when empty.
 -- Safe to run twice.
 
 -- Photos ---------------------------------------------------------------------------------------
-update public.destinations set image_url = '/images/destinations/novi-sad.jpg' where id = 'novi-sad';
-update public.destinations set image_url = '/images/destinations/valjevo.jpg' where id = 'valjevo';
 update public.destinations set image_url = '/images/destinations/vrnjacka-banja.jpg' where id = 'vrnjacka-banja';
 update public.destinations set image_url = '/images/destinations/golija.jpg' where id = 'golija';
 
@@ -49,38 +47,6 @@ The mountain is known for its dense beech and spruce forests, meadows with old s
 
 Houses are in the villages around Ivanjica, at 800 to 1,000 metres, such as Kumanica and Sveštica. Ivanjica is a small town on the Moravica river, with a stone bridge and a waterfall in its centre, and Kovilje Monastery, Arilje with the Church of St Achillius and Gradac Monastery are all close by for a day out.'
   where id = 'golija';
-
--- Novi Sad -------------------------------------------------------------------------------------
-update public.destinations set
-  tagline_sr = 'Dunav, Petrovaradinska tvrđava i vojvođanski mir, na pragu Fruške gore',
-  tagline_en = 'The Danube, Petrovaradin Fortress and the calm of Vojvodina, on the edge of Fruška Gora',
-  story_sr = 'Novi Sad je drugi grad po veličini u Srbiji, na levoj obali Dunava, preko puta Fruške gore. Centar je pešački i lako se obilazi peške: Zmaj Jovina i Dunavska ulica, Trg slobode sa Gradskom kućom i katedralom, i Dunavski park. Preko Varadinskog mosta je Petrovaradinska tvrđava, sa podzemnim galerijama i satom čije kazaljke idu obrnuto, a sa njenih bedema pruža se najlepši pogled na grad i reku.
-
-Leti se kupa na plaži Štrand i šeta kejom pored Dunava, a ostatak godine grad je miran, pun kafića, pekara i vojvođanske kuhinje.
-
-Za izlet su na korak Sremski Karlovci, manastiri i vinarije Fruške gore i salaši u okolini. Beograd je na oko sat vremena kolima, a brzim vozom za nešto više od pola sata. Kuće su na obodu grada i u selima oko njega, za mirniji vikend van gradske vreve.',
-  story_en = 'Novi Sad is the second-largest city in Serbia, on the left bank of the Danube, across from Fruška Gora. Its centre is pedestrian and easy to explore on foot: Zmaj Jovina and Dunavska streets, Liberty Square with the City Hall and the cathedral, and the Danube Park. Across the Varadin Bridge stands Petrovaradin Fortress, with underground galleries and a clock whose hands run backwards, and its walls give the best view of the city and the river.
-
-In summer people swim at Štrand beach and stroll along the Danube quay; the rest of the year the city is calm, full of cafés, bakeries and Vojvodina cooking.
-
-Sremski Karlovci, the monasteries and wineries of Fruška Gora and the old farmsteads (salaši) around the city are all an easy day out. Belgrade is about an hour away by car, or just over half an hour by fast train. Houses are on the edge of the city and in the villages around it, for a quieter weekend away from the bustle.'
-  where id = 'novi-sad';
-
--- Valjevo --------------------------------------------------------------------------------------
-update public.destinations set
-  tagline_sr = 'Tešnjar, kristalni Gradac i planine Maljen i Povlen na dohvat ruke',
-  tagline_en = 'Tešnjar, the crystal-clear Gradac river and the Maljen and Povlen mountains close at hand',
-  story_sr = 'Valjevo je grad u zapadnoj Srbiji, na reci Kolubari, okružen planinama Maljen, Povlen i Medvednik. Njegovo srce je Tešnjar, stara čaršija iz 18. i 19. veka sa kaldrmom, zanatskim radnjama i kafanama, gde se svakog avgusta održavaju Tešnjarske večeri. U blizini su Muselimov konak, vezan za Prvi srpski ustanak, i kula Nenadovića na brdu iznad grada.
-
-Najveći prirodni dragulj je reka Gradac, jedna od najčistijih u Srbiji. Uz nju vodi staza kroz kanjon, leti se kupa u brzacima, a nedaleko je i Petnička pećina. Brankovina, selo prote Mateje Nenadovića i Desanke Maksimović, udaljena je petnaestak minuta.
-
-Divčibare su na oko 40 minuta vožnje, a za izlet su tu i manastiri Ćelije i Lelić. Kuće su u selima oko grada i na obroncima planina, okružene šumom i voćnjacima, a Beograd je na oko sat i po vožnje autoputem.',
-  story_en = 'Valjevo is a town in western Serbia on the Kolubara river, surrounded by the Maljen, Povlen and Medvednik mountains. Its heart is Tešnjar, an old bazaar quarter from the 18th and 19th centuries with cobbled streets, craft shops and taverns, which hosts the Tešnjar Evenings festival every August. Nearby are the Muselim''s Residence, linked to the First Serbian Uprising, and the Nenadović Tower on the hill above the town.
-
-Its greatest natural treasure is the Gradac river, one of the cleanest in Serbia. A path follows it through the canyon, people swim in its rapids in summer, and Petnica Cave is close by. Brankovina, the village of Archpriest Mateja Nenadović and the poet Desanka Maksimović, is about fifteen minutes away.
-
-Divčibare is about 40 minutes by car, and the Ćelije and Lelić monasteries make good day trips. Houses are in the villages around the town and on the mountain slopes, among forests and orchards, and Belgrade is about an hour and a half away on the motorway.'
-  where id = 'valjevo';
 
 -- Vrnjačka Banja -------------------------------------------------------------------------------
 update public.destinations set
