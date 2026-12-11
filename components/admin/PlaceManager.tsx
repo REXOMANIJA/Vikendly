@@ -476,7 +476,7 @@ export default function PlaceManager({
             const Icon = placeIcons[p.kind];
             const count = reachedHouses(p, houses).length;
             return (
-              <li key={p.id} className="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-primary/10">
+              <li key={p.id} className="flex min-w-0 items-start gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-primary/10">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Icon className="size-5" aria-hidden />
                 </span>

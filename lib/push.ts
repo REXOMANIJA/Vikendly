@@ -1,6 +1,7 @@
 import 'server-only';
 import webpush from 'web-push';
 import { getSupabase } from '@/lib/supabase/public';
+import { morningMessage, type MorningSummary } from '@/lib/morning';
 
 /**
  * Push notifications on the team's phones (the "Vikendly Tim" app = /admin installed on the
@@ -79,6 +80,32 @@ export async function pushNewLead(
   const url = message.url ?? (info.contact_id ? `/admin/sanduce?k=${info.contact_id}` : '/admin/sanduce');
   await sendPush(info.targets, { ...message, url });
   return { repeat: false };
+}
+
+/**
+ * 9:00 morning summary (migration 0044): the database decides when (once a day, 9–12 h Belgrade).
+ * `force` sends it now (test button in Podešavanja), only to `onlyUser` when given.
+ */
+export async function sendMorningSummary(opts: { force?: boolean; onlyUser?: string } = {}): Promise<number | null> {
+  if (!configured()) return null;
+  const { data, error } = await getSupabase().rpc('morning_summary', {
+    p_secret: process.env.PUSH_SECRET,
+    p_force: opts.force === true,
+  });
+  if (error || !data) return error ? null : 0; // null = before migration 0044; 0 = not the time
+  const { targets, ...summary } = data as MorningSummary & { targets: Target[] };
+  let sent = 0;
+  const users = [...new Set(targets.map((t) => t.user_id))].filter((u) => !opts.onlyUser || u === opts.onlyUser);
+  for (const user of users) {
+    const text = morningMessage(summary, user);
+    if (!text && !opts.force) continue;
+    sent += await sendPush(targets.filter((t) => t.user_id === user), {
+      ...(text ?? { title: '☀️ Dobro jutro', body: 'Danas nema ništa hitno. ✓' }),
+      url: '/admin',
+      tag: 'morning',
+    });
+  }
+  return sent;
 }
 
 /** Sends "call again" reminders that are due (called every 5 minutes by Supabase pg_cron) */

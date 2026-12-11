@@ -13,7 +13,7 @@ import { publishMissing, publishMissingSentence } from '@/lib/house-publish';
 
 export type HouseInput = {
   id?: string;
-  /** New house made from an owner application: that application moves on to "Obiđena kuća" */
+  /** New house made from an owner application: that application moves on to "U dogovoru" (status value 'visited') */
   application_id?: string;
   slug: string;
   name: string;
@@ -427,7 +427,7 @@ export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: str
   return { ok: true, data: { id: data as string } };
 }
 
-/** House made from an application: the application moves on (only from "Nova"/"Kontaktiran") */
+/** House made from an application: the application moves on to "U dogovoru" (only from "Nova"/"Poslata poruka / pozvan") */
 async function markApplicationVisited(supabase: Awaited<ReturnType<typeof createAdminClient>>, id: string) {
   const { error } = await supabase.from('owner_applications').update({ status: 'visited' }).eq('id', id).in('status', ['new', 'contacted']);
   if (!error) await claimContact(supabase, 'owner_applications', id);

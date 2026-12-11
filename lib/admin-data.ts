@@ -134,6 +134,7 @@ export type OwnerApplication = {
   location: string;
   description: string;
   locale: string;
+  /** Shown as: Nova, Poslata poruka / pozvan (contacted), U dogovoru (visited), Objavljena, Odbijena */
   status: 'new' | 'contacted' | 'visited' | 'published' | 'rejected';
   created_at: string;
   /** The person in the inbox (migration 0041) */

@@ -2,6 +2,7 @@ import { getMetaStatus, getTeamSettings } from '@/lib/inbox-data';
 import MetaPanel from '@/components/admin/MetaPanel';
 import PushSetup from '@/components/admin/PushSetup';
 import MyNameForm from '@/components/admin/MyNameForm';
+import MorningTest from '@/components/admin/MorningTest';
 
 const card = 'rounded-2xl bg-white p-5 shadow-sm space-y-3';
 const h2 = 'font-serif text-xl font-bold text-primary';
@@ -17,6 +18,7 @@ export default async function SettingsPage() {
         <section className={card}>
           <h2 className={h2}>Obaveštenja na ovom uređaju</h2>
           <PushSetup variant="full" />
+          <MorningTest />
         </section>
 
         <section className={card}>

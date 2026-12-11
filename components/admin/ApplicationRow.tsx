@@ -9,8 +9,8 @@ import type { OwnerApplication } from '@/lib/admin-data';
 
 const statuses: { value: OwnerApplication['status']; label: string; className: string }[] = [
   { value: 'new', label: 'Nova', className: 'bg-accent-dark text-white' },
-  { value: 'contacted', label: 'Kontaktiran', className: 'bg-amber-100 text-amber-900' },
-  { value: 'visited', label: 'Obiđena kuća', className: 'bg-sky-100 text-sky-900' },
+  { value: 'contacted', label: 'Poslata poruka / pozvan', className: 'bg-amber-100 text-amber-900' },
+  { value: 'visited', label: 'U dogovoru', className: 'bg-sky-100 text-sky-900' },
   { value: 'published', label: 'Objavljena', className: 'bg-primary text-white' },
   { value: 'rejected', label: 'Odbijena', className: 'bg-gray-200 text-text/70' },
 ];

@@ -43,7 +43,7 @@ export default async function NewHousePage({ searchParams }: { searchParams: Pro
           </p>
           <p className="whitespace-pre-line rounded-lg bg-white p-3 text-text/85">{application.description}</p>
           <p className="text-text/60">
-            Kad sačuvate kuću, prijava prelazi u „Obiđena kuća“. Kada objavite kuću, promenite status prijave u „Objavljena“ na strani{' '}
+            Kad sačuvate kuću, prijava prelazi u „U dogovoru“. Kada objavite kuću, promenite status prijave u „Objavljena“ na strani{' '}
             <Link href="/admin/prijave" className="underline">Prijave vlasnika</Link>.
           </p>
         </div>

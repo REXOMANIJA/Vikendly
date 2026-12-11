@@ -3,7 +3,8 @@ import { getStats } from '@/lib/stats-data';
 import { PERIODS, parsePeriod } from '@/lib/stats';
 import { COMMISSION_RATE } from '@/lib/site';
 
-const card = 'rounded-2xl bg-white p-5 shadow-sm md:p-6';
+// min-w-0: a wide table inside must scroll in its card, not stretch the card past the screen
+const card = 'min-w-0 rounded-2xl bg-white p-5 shadow-sm md:p-6';
 const h2 = 'font-serif text-xl font-bold text-primary';
 const euro = new Intl.NumberFormat('sr-Latn', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
@@ -146,8 +147,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           <h2 className={`${h2} mb-4`}>Prijave vlasnika</h2>
           <Bars rows={[
             ['Nove', o.status.new, 'bg-accent'],
-            ['Kontaktirani', o.status.contacted, 'bg-amber-400'],
-            ['Obiđene kuće', o.status.visited, 'bg-sky-500'],
+            ['Poslata poruka / pozvan', o.status.contacted, 'bg-amber-400'],
+            ['U dogovoru', o.status.visited, 'bg-sky-500'],
             ['Objavljene', o.status.published, 'bg-primary'],
             ['Odbijene', o.status.rejected, 'bg-gray-400'],
           ]} />

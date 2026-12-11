@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createAdminClient, getAdminUser } from '@/lib/supabase/server';
-import { sendPush } from '@/lib/push';
+import { sendMorningSummary, sendPush } from '@/lib/push';
 
 /** Team app actions (migration 0041): inbox cards, notes, reminders, notifications, my name */
 
@@ -101,6 +101,14 @@ export async function sendTestPush(): Promise<TeamResult<{ sent: number }>> {
     body: 'Ovako će stizati novi upiti i prijave vlasnika.',
     url: '/admin/sanduce',
   });
+  return { ok: true, data: { sent } };
+}
+
+/** "Pošaljite jutarnji pregled sada": today's 9:00 summary, only to my devices */
+export async function sendMorningNow(): Promise<TeamResult<{ sent: number }>> {
+  const { user } = await session();
+  const sent = await sendMorningSummary({ force: true, onlyUser: user.id });
+  if (sent === null) return { ok: false, error: 'Prvo pokrenite migraciju 0044 u Supabase-u (i proverite ključeve za obaveštenja).' };
   return { ok: true, data: { sent } };
 }
 
