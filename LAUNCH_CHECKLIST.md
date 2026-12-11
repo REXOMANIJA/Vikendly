@@ -38,10 +38,20 @@ Migrations 0015–0017 have run (13 Nov). Holiday "Nova godina 2027" is on with 
 | 6 | Travel only on foot (≤2.5 km) or by car – bike removed (owner, 9 Dec); walkable places listed first. "Ruta u Google Mapama" on every place page (under the title) and "Ruta" on each row of "Šta je u blizini": Google Maps directions from the visitor's own location to the place's pin (never from a house). | **Done 9 Dec** |
 | 7 | Real travel times (OpenRouteService, free): measured after every save of a house, place or destination in admin, plus button "Izračunaj vremena puta" in admin → Mesta; stored in `travel_times` (`0035`); the site prefers them over the straight-line estimate (a place is "pešice" if the real path is ≤3.5 km). Credit line under the lists. | **Done 9 Dec** – `0035` run, key in `.env.local`, 2,283 trips measured. Owner: add `ORS_API_KEY` in Vercel too (needed for new measurements on the live site) |
 
+**Team app "Vikendly Tim"** (plan in `PLAN_ADMIN_APP.md`, agreed 11 Dec 2026: colleague on iPhone, owner on Android, Telegram stays as backup, no "I'm here" map pin, phase 4 = full statistics):
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | Admin installable as a phone app, bottom menu on phones, push notifications, **Sanduče** (one card per person, who handles it, notes, "pozovi ponovo" reminders, no second notification when the same phone/e-mail writes again within 7 days), Podešavanja (notifications, my name) | **Done 11 Dec** – `0041` run, checked in the preview (desktop + phone). Owner: add 3 Vercel settings (below), install on both phones, send a test notification |
+| 2 | Meta lead ads → Sanduče automatically (webhook), same no-duplicates rule | Next |
+| 3 | Houses from the phone: step-by-step from an owner application, photos from the camera (resized on the phone) | Later |
+| 4 | Statistics: owner applications, requests, confirmations, per house, per source (site / Meta), per month, conversion | Later |
+
 ### Running the business (owner, outside the code)
 
 | # | Pri | What |
 |---|-----|------|
+| — | P1 | **Team app push on Vercel:** copy `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_SECRET` from `.env.local` to Vercel → Settings → Environment Variables, then redeploy. Without them no phone notifications (Telegram still works). |
 | H5 | P1 | **Supabase free plan pauses the database after a week without visits and keeps no backups.** Upgrade to Pro (~$25/month) before real clients, or set up regular backups. |
 | — | P1 | **Vercel → project → Analytics → Enable** (code is in place). |
 | — | P2 | **Meta Pixel** (code in place 26 Nov, with cookie notice "Prihvatam/Odbijam"; events PageView, Lead = booking request, SubmitApplication = owner application). Meta Events Manager → copy the Pixel ID → Vercel → Settings → Environment Variables → `NEXT_PUBLIC_META_PIXEL_ID`, then redeploy. Without the ID there is no pixel and no notice. |

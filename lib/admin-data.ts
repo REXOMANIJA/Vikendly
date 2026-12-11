@@ -136,6 +136,8 @@ export type OwnerApplication = {
   locale: string;
   status: 'new' | 'contacted' | 'visited' | 'published' | 'rejected';
   created_at: string;
+  /** The person in the inbox (migration 0041) */
+  contact_id?: string | null;
 };
 
 export type BookingRequest = {
@@ -159,6 +161,8 @@ export type BookingRequest = {
   locale: string;
   status: 'new' | 'contacted' | 'confirmed' | 'declined';
   created_at: string;
+  /** The person in the inbox (migration 0041) */
+  contact_id?: string | null;
   /** Review link for this booking, if one was made (migration 0013) */
   review?: BookingReview | null;
   /** People at a party in total (migration 0010); null = no party */

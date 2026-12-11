@@ -3,6 +3,7 @@ import { ExternalLink, LogOut } from 'lucide-react';
 import { createAdminClient, getAdminUser } from '@/lib/supabase/server';
 import { countNewBookingRequests, countNewOwnerApplications, countNewReviews } from '@/lib/admin-data';
 import AdminNav from '@/components/admin/AdminNav';
+import { TeamWorker } from '@/components/admin/PushSetup';
 import { signOut } from '../actions';
 
 // Admin pages always show live data and are never cached
@@ -75,26 +76,17 @@ export default async function AdminPanelLayout({ children }: { children: React.R
         </div>
       </aside>
 
-      {/* Phone and tablet: top bar with a menu that scrolls sideways */}
-      <header className="sticky top-0 z-40 bg-primary px-4 pt-3 lg:hidden">
-        <div className="mb-3 flex items-center gap-3">
-          <Link href="/admin" className="flex items-center gap-2">
-            <Logo className="size-8" />
-            <span className="font-serif text-lg font-bold text-white">Vikendly <span className="font-sans text-xs font-medium text-white/60">admin</span></span>
-          </Link>
-          <a href="/" target="_blank" className="ml-auto rounded-lg p-2 text-white/80 hover:bg-white/10" aria-label="Otvorite sajt">
-            <ExternalLink className="size-5" />
-          </a>
-          <form action={signOut}>
-            <button className="rounded-lg p-2 text-white/80 hover:bg-white/10" aria-label="Odjava">
-              <LogOut className="size-5" />
-            </button>
-          </form>
-        </div>
-        <AdminNav counts={counts} variant="top" />
+      {/* Phone and tablet (the team app): slim top bar, menu at the bottom of the screen */}
+      <header className="sticky top-0 z-40 bg-primary px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] lg:hidden">
+        <Link href="/admin/sanduce" className="flex items-center gap-2">
+          <Logo className="size-8" />
+          <span className="font-serif text-lg font-bold text-white">Vikendly <span className="font-sans text-xs font-medium text-white/60">tim</span></span>
+        </Link>
       </header>
+      <AdminNav counts={counts} variant="bottom" />
+      <TeamWorker />
 
-      <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pt-10 lg:pb-10">{children}</main>
     </div>
   );
 }

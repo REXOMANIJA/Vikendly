@@ -130,6 +130,24 @@ export async function computeTravelTimes(): Promise<TravelUpdate> {
   return result;
 }
 
+/**
+ * Inbox (migration 0041): whoever moves a request/application on from "new" takes the person,
+ * if nobody handles them yet. Does nothing before the migration.
+ */
+async function claimContact(
+  supabase: Awaited<ReturnType<typeof createAdminClient>>,
+  table: 'booking_requests' | 'owner_applications',
+  id: string
+) {
+  const [{ data: row }, { data: auth }] = await Promise.all([
+    supabase.from(table).select('contact_id').eq('id', id).maybeSingle(),
+    supabase.auth.getUser(),
+  ]);
+  const contactId = (row as { contact_id?: string | null } | null)?.contact_id;
+  if (!contactId || !auth.user) return;
+  await supabase.from('contacts').update({ assigned_to: auth.user.id }).eq('id', contactId).is('assigned_to', null);
+}
+
 async function requireAdmin() {
   const user = await getAdminUser();
   if (!user) throw new Error('Niste prijavljeni kao administrator.');
@@ -522,7 +540,8 @@ export async function setApplicationStatus(
   const supabase = await createAdminClient();
   const { error } = await supabase.from('owner_applications').update({ status }).eq('id', id);
   if (error) return fail(error.message);
-  revalidatePath('/admin/prijave');
+  if (status !== 'new') await claimContact(supabase, 'owner_applications', id);
+  revalidatePath('/admin', 'layout');
   return { ok: true };
 }
 
@@ -531,7 +550,7 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
   const supabase = await createAdminClient();
   const { error } = await supabase.from('owner_applications').delete().eq('id', id);
   if (error) return fail(error.message);
-  revalidatePath('/admin/prijave');
+  revalidatePath('/admin', 'layout');
   return { ok: true };
 }
 
@@ -829,6 +848,7 @@ export async function setBookingStatus(id: string, status: BookingStatus): Promi
   const supabase = await createAdminClient();
   const { error } = await supabase.from('booking_requests').update({ status }).eq('id', id);
   if (error) return fail(error.message);
+  if (status !== 'new') await claimContact(supabase, 'booking_requests', id);
   revalidatePath('/admin', 'layout'); // also updates the "new requests" count in the menu
   return { ok: true };
 }
