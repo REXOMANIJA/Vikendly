@@ -33,6 +33,20 @@ Each location was checked on the photo's Unsplash page. Replace any of them in t
 | Durmitor | Durmitor National Park, Žabljak, Montenegro | https://unsplash.com/photos/24gpYnCoUpk |
 | Jahorina | Jahorina, Bosnia and Herzegovina | https://unsplash.com/photos/LGMkiyzJon0 |
 
+## Destinations, Wikimedia Commons (migration 0048, 11 Dec 2026)
+
+Files in `public/images/destinations/`, resized to 1600 px. Attribution is shown under the photo on the guide page
+(`lib/photo-credits.ts`). These replaced photos uploaded in the admin on 11 Dec that were paid stock photos
+(Valjevo: Alamy/Adobe Stock; Vrnjačka Banja: Shutterstock/Adobe Stock) or of unknown origin (Novi Sad), and a house
+photo used for Golija. Fruška Gora (lavender, Unsplash) was checked again with TinEye: only Unsplash, free licence.
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| novi-sad.jpg | BojanPavlukovic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gornja_i_donja_Petrovaradinska_tvr%C4%91ava_sa_podgra%C4%91em_-_Petrovaradin_Fortress_01.jpg |
+| valjevo.jpg | Thruserbia | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stara_carsija_Tesnjar,_Valjevo_PKIC_7-1.jpg |
+| vrnjacka-banja.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki_%C5%A0umadija_I_Park_in_Vrnja%C4%8Dka_Banja_208.jpg |
+| golija.jpg | Marko Randjic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Golija_-_Medovine_-_Vuki%C4%87evi%C4%87i.jpg |
+
 Not a photo: the Vlasina destination is an illustration (`public/images/destination-vlasina.svg`),
 because no free photo of Vlasina was available.
 

@@ -1003,6 +1003,7 @@
     "toHere": "To this place: {time}",
     "alsoTitle": "Also nearby",
     "trailLength": "Trail: {km} km",
-    "routeCredit": "Trail lines: © OpenStreetMap contributors (ODbL), or recorded by the Vikendly team."
+    "routeCredit": "Trail lines: © OpenStreetMap contributors (ODbL), or recorded by the Vikendly team.",
+    "photoCredit": "Photo: {credit}"
   }
 }

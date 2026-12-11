@@ -1003,6 +1003,7 @@
     "toHere": "Do ovog mesta: {time}",
     "alsoTitle": "Još u blizini",
     "trailLength": "Staza: {km} km",
-    "routeCredit": "Trase staza: © OpenStreetMap saradnici (ODbL), ili snimio tim Vikendly."
+    "routeCredit": "Trase staza: © OpenStreetMap saradnici (ODbL), ili snimio tim Vikendly.",
+    "photoCredit": "Foto: {credit}"
   }
 }

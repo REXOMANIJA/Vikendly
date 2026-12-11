@@ -9,6 +9,7 @@ import { type Locale } from '@/i18n/routing';
 import { getDestinationBySlug, getHouses, getPlaceRoutes, getPlaces, getTravelTimes } from '@/lib/data';
 import { localizedAlternates } from '@/lib/seo';
 import { isVector } from '@/lib/images';
+import { destinationPhotoCredit } from '@/lib/photo-credits';
 import { recommendHouses } from '@/lib/ranking';
 import { getLowestNightlyPrice } from '@/lib/pricing';
 import { destinationCentre, localized, nearbyPlaces, placesForDestination } from '@/lib/places';
@@ -64,6 +65,7 @@ export default async function DestinationGuidePage({ params }: { params: Params 
   const story = destination.story ? localized(destination.story, locale) : '';
   const tagline = destination.tagline ? localized(destination.tagline, locale) : '';
   const image = destination.imageUrl ?? `/images/destination-${destination.slug}.svg`;
+  const photoCredit = destinationPhotoCredit(destination.imageUrl);
   const placeHref = (s: string) => getPathname({ locale: locale as Locale, href: { pathname: '/places/[slug]', params: { slug: s } } });
   const houseHref = (s: string) => getPathname({ locale: locale as Locale, href: { pathname: '/houses/[slug]', params: { slug: s } } });
   const fromCentre = (p: (typeof places)[number]) =>
@@ -157,6 +159,7 @@ export default async function DestinationGuidePage({ params }: { params: Params 
           {tagline && <p className="mt-2 max-w-2xl text-white/90 md:text-lg">{tagline}</p>}
         </div>
       </div>
+      {photoCredit && <p className="mt-1.5 text-right text-xs text-text/50">{t('photoCredit', { credit: photoCredit })}</p>}
 
       {/* Quick links */}
       <nav aria-label={t('sections')} className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
