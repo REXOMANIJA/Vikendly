@@ -46,6 +46,7 @@ photo used for Golija. Fruška Gora (lavender, Unsplash) was checked again with 
 | golija.jpg | Marko Randjic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Golija_-_Medovine_-_Vuki%C4%87evi%C4%87i.jpg |
 | cacak.jpg (Čačak i Guča, 0050) | Svjetlopis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D0%B0%D0%BD%D0%B4%D0%B0%D1%80_%D0%97%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D0%B5_%D0%9C%D0%BE%D1%80%D0%B0%D0%B2%D0%B5.jpg |
 | vlasina.jpg (0050) | Jenny Poole | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lake_Vlasina,_Serbia,.jpg |
+| homolje.jpg (Homolje, 0052) | Тајга | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:%D0%A5%D0%BE%D0%BC%D0%BE%D1%99%D1%81%D0%BA%D0%B5%D0%9F%D0%BB%D0%B0%D0%BD%D0%B8%D0%BD%D0%B5%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%92%D1%83%D0%BA%D0%B0%D0%BD.jpg |
 
 Okolina Beograda (id `beograd`) keeps its photo of the Church of Saint Sava: Unsplash https://unsplash.com/photos/X4ld3qM0PcM (checked with TinEye, 11 Dec).
 The old Čačak photo (aerial view of the town, unknown source) was replaced by cacak.jpg above.
@@ -75,6 +76,10 @@ owner's own from the house's website tophillvista.rs – confirm the owner agree
 Vila Ruža vetrova, Berkasovo (migration `0051_ruza_vetrova.sql`, party venue, owner contacted us 10 Dec 2026;
 11 photos are the owner's own from Instagram @vilaruzavetrova, no guests in them – the owner sees the listing
 before it is published).
+
+Planinska rezidencija Trest, Vitovnica (migration `0052_planinska_rezidencija_trest.sql`, owner sent them to
+us on WhatsApp on 10 Dec 2026 for the listing): 25 photos, the owner's own, in
+`public/images/houses/planinska-rezidencija-trest/`.
 
 ## Guide places ("Mesta", files in `public/images/places/<slug>.jpg`, migration `0033_guide_content.sql`)
 
