@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, CalendarCheck, Home, Inbox, Star, Sparkles, MapPin, Binoculars, MessagesSquare, Settings, Menu, X,
-  ExternalLink, LogOut,
+  ExternalLink, LogOut, BarChart3,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { signOut } from '@/app/admin/actions';
@@ -19,6 +19,7 @@ function menu(counts: Counts) {
     { href: '/admin/sanduce', label: 'Sanduče', icon: MessagesSquare, badge: inbox, badgeTitle: 'Novi upiti i prijave' },
     { href: '/admin', label: 'Pregled', icon: LayoutDashboard },
     { href: '/admin/kuce', label: 'Kuće', icon: Home },
+    { href: '/admin/statistika', label: 'Statistika', icon: BarChart3 },
     { href: '/admin/upiti', label: 'Upiti', icon: CalendarCheck, badge: counts.requests, badgeTitle: 'Novi upiti' },
     { href: '/admin/prijave', label: 'Prijave vlasnika', icon: Inbox, badge: counts.applications, badgeTitle: 'Nove prijave' },
     { href: '/admin/ocene', label: 'Ocene', icon: Star, badge: counts.reviews, badgeTitle: 'Čekaju odobrenje' },

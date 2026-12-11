@@ -15,5 +15,11 @@ export const site = {
   legalUpdated: '2026-11-26',
 };
 
+/**
+ * Vikendly's commission on a booking it brings (owner's decision, 11 Dec 2026). Admin only (Statistika);
+ * the public site only says the commission is agreed with the owner in person.
+ */
+export const COMMISSION_RATE = 0.15;
+
 /** "+381 64 123 4567" → "+381641234567" for tel:, WhatsApp and Viber links */
 export const phoneDigits = (phone: string) => phone.replace(/[^\d+]/g, '');
