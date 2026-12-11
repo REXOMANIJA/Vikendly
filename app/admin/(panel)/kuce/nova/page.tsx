@@ -39,11 +39,11 @@ export default async function NewHousePage({ searchParams }: { searchParams: Pro
           </p>
           <p className="text-text/80">
             Popunjeni su telefon vlasnika, adresa{prefill?.destination_id ? ' i destinacija' : ''} – proverite ih.
-            Naziv, cene, opis i fotografije unesite posle obilaska.
+            Kuću možete sačuvati kao skrivenu čim upišete naziv i destinaciju, pa dopunjavati na obilasku (cene, opis, slike).
           </p>
           <p className="whitespace-pre-line rounded-lg bg-white p-3 text-text/85">{application.description}</p>
           <p className="text-text/60">
-            Kada objavite kuću, promenite status prijave u „Objavljena“ na strani{' '}
+            Kad sačuvate kuću, prijava prelazi u „Obiđena kuća“. Kada objavite kuću, promenite status prijave u „Objavljena“ na strani{' '}
             <Link href="/admin/prijave" className="underline">Prijave vlasnika</Link>.
           </p>
         </div>
@@ -54,7 +54,7 @@ export default async function NewHousePage({ searchParams }: { searchParams: Pro
         </p>
       )}
 
-      <HouseForm options={options} prefill={prefill} />
+      <HouseForm options={options} prefill={prefill} applicationId={application?.id} />
     </>
   );
 }

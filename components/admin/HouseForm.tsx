@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Trash2, X, Check, Plus, MapPin, BadgeCheck } from 'lucide-react';
+import { Loader2, Trash2, X, Check, Plus, MapPin, BadgeCheck, ChevronLeft, ChevronRight, ListChecks, RotateCcw } from 'lucide-react';
 import sr from '@/locales/sr/common.json';
 import { slugify } from '@/lib/slug';
 import { amenityGroupsFor } from '@/lib/amenities';
@@ -11,6 +11,8 @@ import { deleteHouse, resolveMapsLink, saveHouse, type HouseInput } from '@/app/
 import { mapEmbedUrl } from '@/lib/maps';
 import { toDateParam } from '@/lib/dates';
 import { shrinkPhoto } from '@/lib/shrink-photo';
+import { publishMissing } from '@/lib/house-publish';
+import { houseHealth } from '@/lib/admin-health';
 import type { AdminHouse } from '@/lib/admin-data';
 import UnitsEditor, { type UnitFormRow } from '@/components/admin/UnitsEditor';
 import PhotoManager from '@/components/admin/PhotoManager';
@@ -192,10 +194,13 @@ export default function HouseForm({
   house,
   options,
   prefill,
+  applicationId,
 }: {
   house?: AdminHouse;
   options: Options;
   prefill?: HousePrefill;
+  /** New house made from this owner application */
+  applicationId?: string;
 }) {
   const router = useRouter();
   const isNew = !house;
@@ -208,6 +213,46 @@ export default function HouseForm({
   const [mapLink, setMapLink] = useState('');
   const [mapError, setMapError] = useState('');
   const [findingOnMap, setFindingOnMap] = useState(false);
+
+  // ───── Step by step (phones): one part of the form at a time ─────
+  const [wizard, setWizard] = useState(false);
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    // New houses on a phone start step by step; everything else shows the whole form
+    if (isNew && window.matchMedia('(max-width: 767px)').matches) setWizard(true);
+  }, [isNew]);
+  const goTo = (i: number) => {
+    setStep(Math.max(0, Math.min(SECTIONS.length - 1, i)));
+    window.scrollTo({ top: 0 });
+  };
+  const sec = (id: string) => `${box} ${wizard && SECTIONS[step][0] !== id ? 'hidden' : ''}`;
+
+  // ───── Unsaved typing is kept on this device (bad signal on a visit, phone locked, tab closed) ─────
+  const draftKey = `vikendly-kuca:${house?.id ?? `nova${applicationId ? `-${applicationId}` : ''}`}`;
+  const savedForm = useRef(JSON.stringify(form));
+  const [restorable, setRestorable] = useState<{ at: string; form: FormState } | null>(null);
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(draftKey);
+      if (!stored) return;
+      const parsed = JSON.parse(stored) as { at: string; form: FormState };
+      if (JSON.stringify(parsed.form) !== savedForm.current) setRestorable(parsed);
+      else localStorage.removeItem(draftKey);
+    } catch {
+      localStorage.removeItem(draftKey);
+    }
+  }, [draftKey]);
+  useEffect(() => {
+    if (restorable) return; // don't overwrite the copy before the team decides about it
+    const timer = setTimeout(() => {
+      try {
+        const now = JSON.stringify(form);
+        if (now === savedForm.current) localStorage.removeItem(draftKey);
+        else localStorage.setItem(draftKey, JSON.stringify({ at: new Date().toISOString(), form }));
+      } catch { /* storage full or blocked: nothing to do */ }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [form, draftKey, restorable]);
 
   const findOnMap = async () => {
     setFindingOnMap(true);
@@ -247,8 +292,8 @@ export default function HouseForm({
     for (const original of files) {
       try {
         if (original.size > 40 * 1024 * 1024) throw new Error(`${original.name} je veći od 40 MB.`);
-        // Phone photos are shrunk to web size first (max 2000px), so pages load fast
-        const file = await shrinkPhoto(original);
+        // Phone photos are shrunk to web size first (max 1600px), so pages load fast and uploads are quick
+        const file = await shrinkPhoto(original, 1600);
         if (file.size > 8 * 1024 * 1024) throw new Error(`${original.name} je i posle smanjivanja veći od 8 MB.`);
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const path = `${folder}/${crypto.randomUUID()}.${ext}`;
@@ -275,6 +320,7 @@ export default function HouseForm({
     const payload: HouseInput = {
       ...form,
       id: house?.id,
+      application_id: isNew ? applicationId : undefined,
       capacity: num(form.capacity),
       day_capacity: optionalNum(form.day_capacity),
       lat: optionalNum(form.lat),
@@ -322,9 +368,14 @@ export default function HouseForm({
       const result = await saveHouse(payload);
       if (!result.ok) {
         setError({ message: result.error, field: result.field });
-        document.getElementById(`field-${result.field}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const target = document.getElementById(`field-${result.field}`);
+        const part = SECTIONS.findIndex(([id]) => id === target?.closest('section')?.id);
+        if (wizard && part >= 0) setStep(part);
+        setTimeout(() => target?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
         return;
       }
+      savedForm.current = JSON.stringify(form);
+      try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
       setSaved(true);
       if (isNew && result.data) router.replace(`/admin/kuce/${result.data.id}?sacuvano=1`);
       else router.refresh();
@@ -348,21 +399,76 @@ export default function HouseForm({
   const hasUnits = form.units.length > 0;
   const unitBeds = form.units.reduce((sum, u) => sum + (Number(u.capacity) || 0), 0);
   const h2 = 'font-serif text-xl font-bold text-primary';
+  const toPublish = publishMissing({
+    capacity: Number(form.capacity) || 0,
+    weekday_price: Number(form.weekday_price.replace(',', '.')) || 0,
+    weekend_price: Number(form.weekend_price.replace(',', '.')) || 0,
+    units: form.units.length,
+    description_sr: form.description_sr,
+    description_en: form.description_en,
+    address: form.address,
+    owner_phone: form.owner_phone,
+    photos: form.photos.length,
+  });
+  const toImprove = houseHealth({ ...form, photos: form.photos.length, lat: form.lat === '' ? null : 1 }).missing
+    .filter((t) => !toPublish.some((m) => m.text.startsWith(t)));
+  const jumpTo = (field: string) => {
+    const target = document.getElementById(`field-${field}`);
+    const part = SECTIONS.findIndex(([id]) => id === target?.closest('section')?.id);
+    if (wizard && part >= 0) setStep(part);
+    setTimeout(() => target?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 pb-28">
-      {/* Jump to a part of the form */}
+    // noValidate: a hidden house (draft) may be saved half-filled; the server says what is missing
+    <form onSubmit={onSubmit} noValidate className="space-y-6 pb-24 lg:pb-28">
+      {restorable && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-amber-50 p-4 text-sm ring-1 ring-amber-200">
+          <RotateCcw className="size-5 shrink-0 text-amber-700" aria-hidden />
+          <p className="min-w-0 flex-1">
+            Na ovom uređaju su ostale <strong>nesačuvane izmene</strong> od{' '}
+            {new Date(restorable.at).toLocaleString('sr-RS', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}.
+          </p>
+          <button type="button" onClick={() => { setForm(restorable.form); setSaved(false); setRestorable(null); }}
+            className="rounded-lg bg-primary px-3 py-2 font-medium text-white">Vratite ih</button>
+          <button type="button" onClick={() => { try { localStorage.removeItem(draftKey); } catch { /* ignore */ } setRestorable(null); }}
+            className="rounded-lg px-3 py-2 font-medium text-text/70 hover:bg-black/5">Odbacite</button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="Način unosa" className="inline-flex rounded-full bg-white p-1 text-sm ring-1 ring-primary/10">
+          {([[true, 'Korak po korak'], [false, 'Sve odjednom']] as const).map(([value, text]) => (
+            <button key={text} type="button" aria-pressed={wizard === value} onClick={() => setWizard(value)}
+              className={`rounded-full px-3 py-1.5 font-medium ${wizard === value ? 'bg-primary text-white' : 'text-text/70'}`}>
+              {text}
+            </button>
+          ))}
+        </div>
+        {wizard && <span className="text-sm text-text/60">Korak {step + 1} od {SECTIONS.length}</span>}
+      </div>
+
+      {/* Parts of the form: links to jump to, or the steps */}
       <nav aria-label="Delovi forme"
         className="-mx-4 flex gap-1.5 overflow-x-auto bg-background/95 px-4 py-2 backdrop-blur [scrollbar-width:none] md:-mx-8 md:px-8 lg:sticky lg:top-0 lg:z-30">
-        {SECTIONS.map(([id, text]) => (
-          <a key={id} href={`#${id}`}
-            className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-text/75 ring-1 ring-primary/10 hover:bg-primary hover:text-white">
-            {text}
-          </a>
-        ))}
+        {SECTIONS.map(([id, text], i) =>
+          wizard ? (
+            <button key={id} type="button" onClick={() => goTo(i)} aria-current={i === step ? 'step' : undefined}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-primary/10 ${
+                i === step ? 'bg-primary text-white' : 'bg-white text-text/75'
+              }`}>
+              {i + 1}. {text}
+            </button>
+          ) : (
+            <a key={id} href={`#${id}`}
+              className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-text/75 ring-1 ring-primary/10 hover:bg-primary hover:text-white">
+              {text}
+            </a>
+          )
+        )}
       </nav>
       {/* ── Osnovno ── */}
-      <section className={box} id="osnovno">
+      <section className={sec('osnovno')} id="osnovno">
         <h2 className={h2}>Osnovno</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div id="field-name">
@@ -395,7 +501,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Kapacitet ── */}
-      <section className={box} id="kapacitet">
+      <section className={sec('kapacitet')} id="kapacitet">
         <h2 className={h2}>Kapacitet</h2>
         {hasUnits && (
           <p className="rounded-lg bg-background px-4 py-3 text-sm text-text/80">
@@ -428,7 +534,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Cene ── */}
-      <section className={box} id="cene">
+      <section className={sec('cene')} id="cene">
         <h2 className={h2}>Cene</h2>
         {/* How the price is counted: by who sleeps (usual) or by everyone there that day */}
         {!hasUnits && (
@@ -538,7 +644,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Delovi objekta ── */}
-      <section className={box} id="field-units">
+      <section className={sec('field-units')} id="field-units">
         <div>
           <h2 className={h2}>
             Delovi objekta <span className="font-sans text-base font-normal text-text/60">(opciono)</span>
@@ -554,7 +660,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Posebne cene (praznici) ── */}
-      <section className={box} id="field-special_prices">
+      <section className={sec('field-special_prices')} id="field-special_prices">
         <div>
           <h2 className={h2}>
             Posebne cene za praznike <span className="font-sans text-base font-normal text-text/60">(opciono)</span>
@@ -574,7 +680,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Opis ── */}
-      <section className={box} id="opis">
+      <section className={sec('opis')} id="opis">
         <h2 className={h2}>Opis</h2>
         <div id="field-description_sr">
           <label htmlFor="description_sr" className={label}>Na srpskom</label>
@@ -591,7 +697,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Pravila kuće (tekst) ── */}
-      <section className={box} id="pravila">
+      <section className={sec('pravila')} id="pravila">
         <div>
           <h2 className={h2}>
             Pravila kuće <span className="font-sans text-base font-normal text-text/60">(opciono)</span>
@@ -621,7 +727,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Fotografije ── */}
-      <section className={box} id="field-photos">
+      <section className={sec('field-photos')} id="field-photos">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className={h2}>Fotografije</h2>
           <p className="text-sm text-text/60">Prevucite fotografije ovde ili ih dodajte dugmetom. Redosled menjate prevlačenjem; prva je naslovna. Velike fotografije se same smanje.</p>
@@ -632,7 +738,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Vrsta kuće i sadržaji ── */}
-      <section className={box} id="vrsta">
+      <section className={sec('vrsta')} id="vrsta">
         <h2 className={h2}>Vrsta kuće</h2>
         <div className="flex flex-wrap gap-2">
           {options.categoryIds.map((id) => (
@@ -660,7 +766,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Pravila ── */}
-      <section className={box} id="ulazak">
+      <section className={sec('ulazak')} id="ulazak">
         <h2 className={h2}>Dozvoljeno i vreme dolaska</h2>
         {hasUnits && (
           <p className="rounded-lg bg-background px-4 py-3 text-sm text-text/80">
@@ -699,7 +805,7 @@ export default function HouseForm({
       </section>
 
       {/* ── Lokacija i kontakt ── */}
-      <section className={box} id="lokacija">
+      <section className={sec('lokacija')} id="lokacija">
         <h2 className={h2}>Lokacija i kontakt vlasnika</h2>
         <div id="field-address">
           <label htmlFor="address" className={label}>Adresa</label>
@@ -802,8 +908,32 @@ export default function HouseForm({
       </section>
 
       {/* ── Objava ── */}
-      <section className={box} id="objava">
+      <section className={sec('objava')} id="objava">
         <h2 className={h2}>Objava</h2>
+        {/* What is still missing: to publish at all, and to rank better */}
+        <div className="space-y-3 rounded-xl bg-background p-4 text-sm">
+          <h3 className="flex items-center gap-2 font-semibold text-primary">
+            <ListChecks className="size-4" aria-hidden /> Šta još fali
+          </h3>
+          {toPublish.length ? (
+            <div>
+              <p className="mb-1.5 text-text/75">Za objavu (skrivenu kuću možete sačuvati i bez ovoga):</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {toPublish.map((m) => (
+                  <li key={m.field}>
+                    <button type="button" onClick={() => jumpTo(m.field)}
+                      className="rounded-full bg-accent/10 px-3 py-1 font-medium text-accent-dark hover:bg-accent/20">{m.text}</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="inline-flex items-center gap-1.5 font-medium text-primary"><Check className="size-4" aria-hidden /> Sve što treba za objavu je tu.</p>
+          )}
+          {toImprove.length > 0 && (
+            <p className="text-text/70">Za bolje mesto na sajtu: {toImprove.join(', ')}.</p>
+          )}
+        </div>
         <label className="flex items-center gap-3">
           <input type="checkbox" className="size-5 accent-primary" checked={form.is_published}
             onChange={(e) => set('is_published', e.target.checked)} />
@@ -846,12 +976,25 @@ export default function HouseForm({
       </section>
 
       {/* ── Sticky save bar ── */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/10 bg-white/95 backdrop-blur lg:left-64">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+      {/* On phones it sits just above the app's bottom menu */}
+      <div className="fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-40 border-t border-primary/10 bg-white/95 backdrop-blur lg:bottom-0 lg:left-64">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 sm:gap-3 lg:py-3">
+          {wizard && (
+            <>
+              <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Nazad"
+                className="inline-flex items-center justify-center gap-1 rounded-lg border border-primary/30 px-3 py-2.5 font-medium text-primary disabled:opacity-40">
+                <ChevronLeft className="size-4" aria-hidden /> <span className="hidden sm:inline">Nazad</span>
+              </button>
+              <button type="button" onClick={() => goTo(step + 1)} disabled={step === SECTIONS.length - 1}
+                className="inline-flex items-center justify-center gap-1 rounded-lg border border-primary/30 px-3 py-2.5 font-medium text-primary disabled:opacity-40">
+                Dalje <ChevronRight className="size-4" aria-hidden />
+              </button>
+            </>
+          )}
           <button type="submit" disabled={pending || uploading > 0}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-medium text-white hover:bg-accent-dark disabled:opacity-60">
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-medium text-white hover:bg-accent-dark disabled:opacity-60 sm:flex-none sm:px-6">
             {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            {isNew ? 'Sačuvajte kuću' : 'Sačuvajte izmene'}
+            {isNew ? (form.is_published ? 'Sačuvajte kuću' : 'Sačuvajte (skrivena)') : 'Sačuvajte izmene'}
           </button>
           {saved && !pending && (
             <span className="inline-flex items-center gap-1 text-sm font-medium text-primary" role="status">

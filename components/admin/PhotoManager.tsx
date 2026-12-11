@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, GripVertical, ImagePlus, Loader2, UploadCloud, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, GripVertical, ImagePlus, Loader2, UploadCloud, X } from 'lucide-react';
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
@@ -24,6 +24,7 @@ export default function PhotoManager({
   onChange: (photos: string[]) => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
   const [fileOver, setFileOver] = useState(false);
   const dragDepth = useRef(0);
   // Index of the photo being dragged (reorder), and where the drag started
@@ -173,6 +174,20 @@ export default function PhotoManager({
           <input ref={fileInput} type="file" accept={ACCEPT.join(',')} multiple className="hidden"
             onChange={(e) => {
               if (e.target.files?.length) onUpload(Array.from(e.target.files));
+              e.target.value = '';
+            }} />
+        </li>
+        {/* Phones: straight to the camera, one photo after another during a visit */}
+        <li className="hidden pointer-coarse:block">
+          <button type="button" onClick={() => cameraInput.current?.click()}
+            className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1.5 rounded-xl bg-primary px-2 text-center text-white">
+            <Camera className="size-6" aria-hidden />
+            <span className="text-sm font-medium">Slikajte</span>
+          </button>
+          <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith('image/'));
+              if (files.length) onUpload(files);
               e.target.value = '';
             }} />
         </li>

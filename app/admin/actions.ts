@@ -9,9 +9,12 @@ import { PLACE_KINDS } from '@/lib/places';
 import { osmRelationId, osmRelationToLines, routeLengthKm, simplifyRoute, type RouteLines } from '@/lib/routes';
 import type { SpecialPriceInput } from '@/lib/admin-data';
 import { updateTravelTimes, type TravelUpdate } from '@/lib/travel-times';
+import { publishMissing, publishMissingSentence } from '@/lib/house-publish';
 
 export type HouseInput = {
   id?: string;
+  /** New house made from an owner application: that application moves on to "Obiđena kuća" */
+  application_id?: string;
   slug: string;
   name: string;
   destination_id: string;
@@ -297,8 +300,9 @@ function validateHouse(h: HouseInput): ActionResult<never> | null {
   if (!h.destination_id) return fail('Izaberite destinaciju.', 'destination_id');
   // An event venue (only party-only units) has nobody sleeping over
   const venue = h.units.length > 0 && h.units.every((u) => u.party_only);
+  // A hidden house (draft) may still have 0 people; publishing checks it below
   const ints: [keyof HouseInput, number, string, boolean][] = [
-    ['capacity', venue ? 0 : 1, 'Broj osoba za noćenje', true],
+    ['capacity', venue || !h.is_published ? 0 : 1, 'Broj osoba za noćenje', true],
     ['day_capacity', 1, 'Broj osoba za žurku/druženje', false],
     ['bedrooms', 0, 'Broj spavaćih soba', false],
     ['bathrooms', 0, 'Broj kupatila', false],
@@ -327,18 +331,16 @@ function validateHouse(h: HouseInput): ActionResult<never> | null {
     const tiersProblem = groupPricesProblem(h.price_tiers, h, '');
     if (tiersProblem) return fail(tiersProblem.charAt(0).toUpperCase() + tiersProblem.slice(1), 'price_tiers');
   }
-  if (h.description_sr.trim().length < 20) return fail('Opis na srpskom je prekratak (bar 20 znakova).', 'description_sr');
-  if (h.description_en.trim().length < 20) return fail('Opis na engleskom je prekratak (bar 20 znakova).', 'description_en');
   if ((h.rules_sr ?? '').trim().length > 4000) return fail('Pravila na srpskom su predugačka (najviše 4000 znakova).', 'rules_sr');
   if ((h.rules_en ?? '').trim().length > 4000) return fail('Pravila na engleskom su predugačka (najviše 4000 znakova).', 'rules_en');
   if ((h.nearby_sr ?? '').trim().length > 1000) return fail('Udaljenosti na srpskom su predugačke (najviše 1000 znakova).', 'nearby_sr');
   if ((h.nearby_en ?? '').trim().length > 1000) return fail('Udaljenosti na engleskom su predugačke (najviše 1000 znakova).', 'nearby_en');
-  if (h.address.trim().length < 3) return fail('Unesite adresu.', 'address');
   for (const field of ['check_in_time', 'check_out_time'] as const) {
     if (!/^\d{2}:\d{2}$/.test(h[field])) return fail('Vreme upišite kao 15:00.', field);
   }
-  if (h.owner_phone.replace(/\D/g, '').length < 6 || h.owner_phone.trim().length > 40) {
-    return fail('Unesite telefon vlasnika.', 'owner_phone');
+  const phoneDigits = h.owner_phone.replace(/\D/g, '').length;
+  if (h.owner_phone.trim().length > 40 || (phoneDigits > 0 && phoneDigits < 6)) {
+    return fail('Telefon vlasnika nije ispravan.', 'owner_phone');
   }
   if ((h.lat === null) !== (h.lng === null)) return fail('Unesite obe koordinate ili nijednu.', 'lat');
   if (h.lat !== null && h.lng !== null) {
@@ -352,13 +354,31 @@ function validateHouse(h: HouseInput): ActionResult<never> | null {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     if (h.verified_at > tomorrow) return fail('Datum provere ne može biti u budućnosti.', 'verified_at');
   }
-  if (h.is_published && h.photos.length === 0) return fail('Dodajte bar jednu fotografiju pre objavljivanja.', 'photos');
+  if (h.is_published) {
+    const missing = publishMissing({ ...h, units: h.units.length, photos: h.photos.length });
+    if (missing.length) {
+      return fail(`${publishMissingSentence(missing)} Dopunite, ili sačuvajte kuću kao skrivenu (nacrt).`, missing[0].field as keyof HouseInput);
+    }
+  }
   return null;
+}
+
+/** A hidden house (draft) may leave numbers empty: they are saved as 0 (1 night) until filled in */
+function withDraftDefaults(h: HouseInput): HouseInput {
+  if (h.is_published) return h;
+  const or = (v: number, fallback: number) => (Number.isFinite(v) ? v : fallback);
+  return {
+    ...h,
+    capacity: or(h.capacity, 0),
+    weekday_price: or(h.weekday_price, 0),
+    weekend_price: or(h.weekend_price, 0),
+    min_nights: or(h.min_nights, 1),
+  };
 }
 
 export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: string }>> {
   await requireAdmin();
-  const input = withUnitTotals({ ...raw, units: raw.units ?? [], party_prices: raw.party_prices ?? [] });
+  const input = withUnitTotals(withDraftDefaults({ ...raw, units: raw.units ?? [], party_prices: raw.party_prices ?? [] }));
   const invalid = validateHouse(input) ?? validateSpecialPrices(input);
   if (invalid) return invalid;
 
@@ -399,11 +419,19 @@ export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: str
     return fail(`Čuvanje nije uspelo: ${error.message}`);
   }
 
+  if (!input.id && input.application_id) await markApplicationVisited(supabase, input.application_id);
   const savedSpecials = await saveSpecialPrices(supabase, data as string, input.special_prices ?? []);
   refreshPublicSite();
   await refreshTravelTimes(supabase);
   if (!savedSpecials.ok) return savedSpecials;
   return { ok: true, data: { id: data as string } };
+}
+
+/** House made from an application: the application moves on (only from "Nova"/"Kontaktiran") */
+async function markApplicationVisited(supabase: Awaited<ReturnType<typeof createAdminClient>>, id: string) {
+  const { error } = await supabase.from('owner_applications').update({ status: 'visited' }).eq('id', id).in('status', ['new', 'contacted']);
+  if (!error) await claimContact(supabase, 'owner_applications', id);
+  revalidatePath('/admin', 'layout');
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -488,11 +516,16 @@ export async function setHousePublished(id: string, published: boolean): Promise
   await requireAdmin();
   const supabase = await createAdminClient();
   if (published) {
-    const { count } = await supabase
-      .from('house_photos')
-      .select('id', { count: 'exact', head: true })
-      .eq('house_id', id);
-    if (!count) return fail('Dodajte bar jednu fotografiju pre objavljivanja.');
+    const [{ data: house }, photos, units] = await Promise.all([
+      supabase.from('houses')
+        .select('capacity, weekday_price, weekend_price, description_sr, description_en, address, owner_phone')
+        .eq('id', id).maybeSingle(),
+      supabase.from('house_photos').select('id', { count: 'exact', head: true }).eq('house_id', id),
+      supabase.from('house_units').select('id', { count: 'exact', head: true }).eq('house_id', id),
+    ]);
+    if (!house) return fail('Kuća nije pronađena.');
+    const missing = publishMissing({ ...house, photos: photos.count ?? 0, units: units.count ?? 0 });
+    if (missing.length) return fail(`${publishMissingSentence(missing)} Otvorite kuću i dopunite.`);
   }
   const { error } = await supabase.from('houses').update({ is_published: published }).eq('id', id);
   if (error) return fail(error.message);
