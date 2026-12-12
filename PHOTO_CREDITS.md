@@ -252,3 +252,47 @@ Resized to at most 1600 px. In `public/images/places/`.
 | usce-tise.jpg | Путник (sr.wikipedia) | javno dobro | https://commons.wikimedia.org/wiki/File:Stari_Slankamen1.jpg |
 | viminacijum.jpg | Saskafoto | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Viminacium_kostolac_pozarevac3.JPG |
 | vrdnik.jpg | Vladimirk | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:%D0%9A%D1%83%D0%BB%D0%B0_%D1%83_%D0%92%D1%80%D0%B4%D0%BD%D0%B8%D0%BA%D1%83_1.jpg |
+
+## Guide photos, round 5 (migration 0055)
+
+Chosen by the owner on 12 Dec 2026 from Wikimedia Commons and Flickr (only public domain, CC0, CC BY and CC BY-SA).
+Resized to at most 1600 px. In `public/images/places/`.
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| belocrkvanska-jezera.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki.Vojvodina_VI_Bela_Crkva_665.jpg |
+| besna-kobila.jpg | Bobik at Serbian Wikipedia | CC BY 3.0 rs | https://commons.wikimedia.org/wiki/File:Besna_Kobila.jpg |
+| bobotov-kuk.jpg | Mercy | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Durmitor_-_Bobotov_kuk.jpg |
+| ceremosnja-pecina.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wili.Zale%C4%91e_III_Ceremo%C5%A1nja_Cave_716.jpg |
+| crno-jezero.jpg | imke.sta | CC BY-SA 2.0 | Flickr https://www.flickr.com/photos/11264282@N02/35094179001/ |
+| deliblatske-dine.jpg | Јелена Продановић | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Deliblatska_pe%C5%A1%C4%8Dara_005.JPG |
+| galerija-save-sumanovica.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Galerija_Sava_%C5%A0umanovi%C4%87_458.jpg |
+| goc.jpg | Peter O'Connor aka anemoneprojectors | CC BY-SA 2.0 | Flickr https://www.flickr.com/photos/anemoneprojectors/24670983439/ |
+| golubacka-tvrdjava.jpg | BuhaM | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Golubac_grad_2019_13.jpg |
+| kanjon-jerme.jpg | Geograf208 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Jerma_valley_17.jpg |
+| kanjon-tare.jpg | Julian Nyča | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tara_River_Montenegro_1.JPG |
+| krupajsko-vrelo.jpg | Dejan Jovanovic | CC BY 2.0 | Flickr https://www.flickr.com/photos/127286622@N02/15294573963/ |
+| labudovo-okno.jpg | Sanja Šumanović | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bara_%22%C4%90urica%22_u_Specijalnom_rezervatu_prirode_%22Labudovo_okno%22.jpg |
+| lisine.jpg | Cedomir Zarkovic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vodopad_Veliki_Buk_Lisine2.jpg |
+| maglic.jpg | Vladsegrt | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Magli%C4%8D_fortress.JPG |
+| manastir-beocin.jpg | Mister No | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Manastir_Beo%C4%8Din_-_panoramio_(6).jpg |
+| manastir-gornjak.jpg | Suncocvet | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Manastir_Gornjak.JPG |
+| manastir-jazak.jpg | Слава Богу | CC0 | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BD%D0%B0%D1%81%D1%82%D0%B8%D1%80_%D0%88%D0%B0%D0%B7%D0%B0%D0%BA_5.jpg |
+| manastir-ljubostinja.jpg | nepoznat autor | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BD%D0%B0%D1%81%D1%82%D0%B8%D1%80_%D0%89%D1%83%D0%B1%D0%BE%D1%81%D1%82%D0%B8%D1%9A%D0%B0%2C_%D0%BE%D0%BA%D1%82%D0%BE%D0%B1%D0%B0%D1%80_2021.jpeg |
+| manastir-manasija.jpg | Petar Milošević | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Manasija_monastery_II.JPG |
+| manastir-mesic.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki.Vojvodina_VI_Mesi%C4%87_monastery_006.jpg |
+| manastir-poganovo.jpg | Vassia Atanassova - Spiritia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Poganovo-monastery-04.jpg |
+| manastir-privina-glava.jpg | Manedj | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Manastir_Privina_Glava_4.JPG |
+| manastir-tumane.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki.%C4%90erdap_II_Tuman_Monastery_321.jpg |
+| manastir-vitovnica.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wili.Zale%C4%91e_III_Vitovnica_Monastery_1066_07.jpg |
+| manastir-zica.jpg | Srdjan Stojiljkovic | CC BY-SA 2.0 | Flickr https://www.flickr.com/photos/srdjanstojiljkovic/24335168292/ |
+| most-djurdjevica-tara.jpg | Alex Alishevskikh | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:%C4%90ur%C4%91evi%C4%87a_Tara_Bridge_(25532984068).jpg |
+| novi-sad-centar.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki.Vojvodina_II_Freedom_Square_(Novi_Sad)_071.jpg |
+| resavska-pecina.jpg | Djina | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Resavska_pe%C4%87ina_06.JPG |
+| srebrno-jezero.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki.%C4%90erdap_II_Srebrno_jezero_104.jpg |
+| strand.jpg | Wolfgang Hunscher, Dortmund | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Strand_Novi_Sad.jpg |
+| vlasinsko-jezero.jpg | Jenny Poole | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lake_Vlasina%2C_Serbia%2C.jpg |
+| vrelo-mlave.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki.Zale%C4%91e_III_Vrelo_Mlave_305.jpg |
+| vrnjacka-banja-park.jpg | Katarina Z | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Vrnjacka_banja%2C_park.jpg |
+| vrsacka-kula.jpg | CrniBombarder!!! | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vr%C5%A1a%C4%8Dka_kula_posle_obnove1.jpg |
+| zagajicka-brda.jpg | Svjetlopis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D0%B3%D0%B0%D1%98%D0%B8%D1%87%D0%BA%D0%B0_%D0%B1%D1%80%D0%B4%D0%B0_2025.jpg |
