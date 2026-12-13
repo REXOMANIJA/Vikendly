@@ -2,6 +2,11 @@ import type { House, HouseRules, PartyPrice, PriceCalculation, PriceTier, Pricin
 
 // Weekend nights: Friday (5) and Saturday (6)
 const WEEKEND_DAYS = [5, 6];
+/** Weekend days of a listing: Friday and Saturday, plus Sunday when the house says so */
+export const weekendDays = (pricing?: { sundayWeekend?: boolean }) => (pricing?.sundayWeekend ? [5, 6, 0] : WEEKEND_DAYS);
+
+/** A party space for this many people takes any number (the site says "neograničen broj ljudi") */
+export const UNLIMITED_GUESTS = 1000;
 const DAY_MS = 1000 * 60 * 60 * 24;
 
 /** Id used for a listing that is rented as one (it has no units) */
@@ -61,6 +66,7 @@ export function getBookables(house: House): Bookable[] {
       specials: u.specials ?? [],
       perPerson: u.perPerson === true,
       minGuests: u.minGuests,
+      sundayWeekend: house.pricing.sundayWeekend === true,
     },
     rules: u.rules,
     // Party prices only for party-only spaces
@@ -247,7 +253,7 @@ function priceNights(pricing: PricingRule, capacity: number, checkIn: Date, chec
       specialNights++;
       // Per person: the holiday price is per person too
       specialTotal += people ? special.price * people : special.price;
-    } else if (WEEKEND_DAYS.includes(currentDate.getDay())) weekendNights++;
+    } else if (weekendDays(pricing).includes(currentDate.getDay())) weekendNights++;
     else weekdayNights++;
     currentDate.setDate(currentDate.getDate() + 1);
   }
@@ -307,8 +313,8 @@ export const partyLimit = (b: Bookable) =>
     ? b.dayCapacity ?? Math.max(0, ...b.partyPrices.map((p) => p.maxGuests))
     : Math.max(b.dayCapacity ?? b.capacity, b.capacity);
 
-/** Party price days: Friday and Saturday count as weekend */
-export const isWeekendDay = (date: Date) => WEEKEND_DAYS.includes(date.getDay());
+/** Party price days: Friday and Saturday count as weekend (and Sunday, when the listing says so) */
+export const isWeekendDay = (date: Date, pricing?: { sundayWeekend?: boolean }) => weekendDays(pricing).includes(date.getDay());
 
 /**
  * Party price for `people` in total: the smallest price level that fits, at the weekend price
@@ -391,10 +397,9 @@ export function quoteStay(house: House, checkIn: Date, checkOut: Date, guests: n
 /** Venue: the cheapest party space that takes `guests` people, priced for the party day */
 function quoteParty(house: House, day: Date, guests: number): PriceCalculation | undefined {
   const people = Math.max(guests, 1);
-  const weekend = isWeekendDay(day);
   const options = getBookables(house)
     .filter((b) => people <= partyLimit(b))
-    .map((b) => ({ b, price: getPartyPrice(b, people, weekend, day) }))
+    .map((b) => ({ b, price: getPartyPrice(b, people, isWeekendDay(day, b.pricing), day) }))
     .filter((o): o is { b: Bookable; price: number } => o.price !== null)
     .sort((a, c) => a.price - c.price);
   if (!options.length) return undefined;

@@ -31,6 +31,8 @@ type HouseRow = {
   /** Price per person; missing until migration 0046 is run */
   per_person?: boolean;
   min_guests?: number | null;
+  /** Sunday counts as weekend too; read separately (sundayWeekendIds), in the preview it comes with the row (0057) */
+  sunday_weekend?: boolean;
   bedrooms: number | null;
   bathrooms: number | null;
   weekday_price: number;
@@ -179,6 +181,7 @@ function toHouse(row: HouseRow): House & { featuredRank: number | null } {
         .sort((a, b) => a.maxGuests - b.maxGuests),
       perPerson: row.per_person === true,
       minGuests: row.min_guests ?? undefined,
+      sundayWeekend: row.sunday_weekend === true,
     },
     amenities: row.house_amenities.map((a) => a.amenity_id),
     photos: [...row.house_photos].sort((a, b) => a.sort_order - b.sort_order).map((p) => p.url),
@@ -252,7 +255,7 @@ const loadHouses = cache(async (): Promise<(House & { featuredRank: number | nul
       )
       .eq('is_published', true)
       .order('name');
-  const [first, reviews, specials] = await Promise.all([query(true), loadReviews(), loadSpecialPrices()]);
+  const [first, reviews, specials, sundayIds] = await Promise.all([query(true), loadReviews(), loadSpecialPrices(), sundayWeekendIds()]);
   let { data, error } = first;
   // Before migration 0046 there are no per_person / min_guests columns (or the public may not read them)
   if (error && /per_person|min_guests|permission denied/.test(error.message)) ({ data, error } = await query(true, true, false));
@@ -262,11 +265,20 @@ const loadHouses = cache(async (): Promise<(House & { featuredRank: number | nul
   if (error && /house_units/.test(error.message)) ({ data, error } = await query(false, false));
   if (error) throw new Error(`Could not load houses: ${error.message}`);
   return (data as unknown as HouseRow[]).map((row) => {
-    const house = withSpecialPrices(toHouse(row), specials);
+    const house = withSpecialPrices(toHouse({ ...row, sunday_weekend: sundayIds.has(row.id) }), specials);
     const rating = summarize(reviews.filter((r) => r.houseId === house.id));
     return rating ? { ...house, rating } : house;
   });
 });
+
+/**
+ * Houses whose weekend price also applies on Sunday (migration 0057). A separate small query, so the house
+ * list keeps loading before that migration is run (then no house has the option).
+ */
+async function sundayWeekendIds(): Promise<Set<string>> {
+  const { data, error } = await getSupabase().from('houses').select('id').eq('sunday_weekend', true);
+  return error ? new Set() : new Set((data as { id: string }[]).map((r) => r.id));
+}
 
 type SpecialPriceRow = {
   house_id: string;

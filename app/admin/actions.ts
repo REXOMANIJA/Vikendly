@@ -34,6 +34,8 @@ export type HouseInput = {
   per_person?: boolean;
   /** Per person: the fewest people charged (optional) */
   min_guests?: number | null;
+  /** The weekend price also applies on Sunday (nights and parties), migration 0057 */
+  sunday_weekend?: boolean;
   bedrooms: number | null;
   bathrooms: number | null;
   /** Whole-house price */

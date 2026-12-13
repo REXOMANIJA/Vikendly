@@ -23,6 +23,8 @@ interface DateRangePickerProps {
    * checkOut to the next day.
    */
   single?: boolean;
+  /** The listing's weekend price also applies on Sunday (marked in the calendar and the legend) */
+  sundayWeekend?: boolean;
   /** Which edge of the field the calendar lines up with on wider screens ('right' for boxes on the right of the page) */
   align?: 'left' | 'right';
 }
@@ -45,7 +47,7 @@ function useIsWide() {
  * Dates are shown day-month-year ("13.11. – 15.11.2026."); values stay "yyyy-MM-dd" strings.
  * Desktop: dropdown with two months. Phones: panel from the bottom with one month.
  */
-export default function DateRangePicker({ checkIn, checkOut, onChange, label, id, className = '', single = false, align = 'left' }: DateRangePickerProps) {
+export default function DateRangePicker({ checkIn, checkOut, onChange, label, id, className = '', single = false, align = 'left', sundayWeekend = false }: DateRangePickerProps) {
   const t = useTranslations('datePicker');
   const locale = useLocale();
   const wide = useIsWide();
@@ -160,7 +162,7 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, label, id
                 defaultMonth={from ?? today}
                 startMonth={today}
                 disabled={{ before: today }}
-                modifiers={{ weekendNight: { dayOfWeek: [5, 6] } }}
+                modifiers={{ weekendNight: { dayOfWeek: sundayWeekend ? [5, 6, 0] : [5, 6] } }}
                 modifiersClassNames={{ weekendNight: 'vk-weekend' }}
               />
             ) : (
@@ -176,14 +178,14 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, label, id
                 startMonth={today}
                 disabled={{ before: today }}
                 excludeDisabled
-                modifiers={{ weekendNight: { dayOfWeek: [5, 6] } }}
+                modifiers={{ weekendNight: { dayOfWeek: sundayWeekend ? [5, 6, 0] : [5, 6] } }}
                 modifiersClassNames={{ weekendNight: 'vk-weekend' }}
               />
             )}
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 pt-3">
               <span className="inline-flex items-center gap-2 text-xs text-text/60">
-                <span className="size-1.5 rounded-full bg-accent" aria-hidden /> {t('weekendLegend')}
+                <span className="size-1.5 rounded-full bg-accent" aria-hidden /> {t(sundayWeekend ? 'weekendLegendSunday' : 'weekendLegend')}
               </span>
               <div className="flex gap-2">
                 {from && (

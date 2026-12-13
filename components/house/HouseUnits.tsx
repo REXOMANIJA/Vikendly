@@ -8,14 +8,16 @@ const eur = (n: number) => `€${Math.round(n * 100) / 100}`;
  * "Delovi objekta" on the house page: one card per separately rented unit, with its beds,
  * nightly prices, party limit and price, and house rules. Booking happens in the box beside it.
  */
-export default function HouseUnits({ units }: { units: HouseUnit[] }) {
+export default function HouseUnits({ units, sundayWeekend = false }: { units: HouseUnit[]; sundayWeekend?: boolean }) {
   const t = useTranslations('house.units');
   const tc = useTranslations('house.calculator');
+  // Event venue (only party spaces): its spaces are offers to choose from, not parts rented together
+  const venue = units.every((u) => u.partyOnly);
 
   return (
     <section>
-      <h2 className="font-serif text-2xl font-bold text-primary">{t('title')}</h2>
-      <p className="mt-2 text-text/75">{t('intro')}</p>
+      <h2 className="font-serif text-2xl font-bold text-primary">{t(venue ? 'venueTitle' : 'title')}</h2>
+      {venue ? units.length > 1 && <p className="mt-2 text-text/75">{t('venueIntro')}</p> : <p className="mt-2 text-text/75">{t('intro')}</p>}
       <ul className="mt-5 grid gap-4 sm:grid-cols-2">
         {units.map((u) => {
           const partyMax = Math.max(u.dayCapacity ?? u.capacity, u.capacity);
@@ -70,7 +72,7 @@ export default function HouseUnits({ units }: { units: HouseUnit[] }) {
                     : t('perNight', { weekday: eur(u.weekdayPrice), weekend: eur(u.weekendPrice) })}
                 </span>
                 <span className="block text-xs text-text/60">
-                  {u.weekdayPrice === u.weekendPrice ? t('perNightHintSame') : t('perNightHint')}
+                  {u.weekdayPrice === u.weekendPrice ? t('perNightHintSame') : t(sundayWeekend ? 'perNightHintSunday' : 'perNightHint')}
                 </span>
               </p>
               <ul className="mt-4 space-y-2 text-sm text-text/85">

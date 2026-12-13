@@ -58,7 +58,7 @@ type TierRow = { key: string; max_guests: string; weekday_price: string; weekend
 const empty: FormState = {
   slug: '', name: '', destination_id: '',
   capacity: '', day_capacity: '', bedrooms: '', bathrooms: '', price_tiers: [],
-  weekday_price: '', weekend_price: '', min_nights: '2', per_person: false, min_guests: '',
+  weekday_price: '', weekend_price: '', min_nights: '2', per_person: false, min_guests: '', sunday_weekend: false,
   description_sr: '', description_en: '', rules_sr: '', rules_en: '', nearby_sr: '', nearby_en: '',
   parties_allowed: false, pets_allowed: false, smoking_allowed: false,
   check_in_time: '15:00', check_out_time: '11:00',
@@ -124,6 +124,7 @@ function fromHouse(house: AdminHouse): FormState {
     capacity: String(h.capacity),
     day_capacity: h.day_capacity === null ? '' : String(h.day_capacity),
     per_person: h.per_person === true,
+    sunday_weekend: h.sunday_weekend === true,
     min_guests: h.min_guests == null ? '' : String(h.min_guests),
     bedrooms: h.bedrooms === null ? '' : String(h.bedrooms),
     bathrooms: h.bathrooms === null ? '' : String(h.bathrooms),
@@ -593,7 +594,9 @@ export default function HouseForm({
         <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
           {([
             ['weekday_price', form.per_person && !hasUnits ? 'Po osobi, radnim danima (€)' : 'Radnim danima (€/noć)'],
-            ['weekend_price', form.per_person && !hasUnits ? 'Po osobi, petak i subota (€)' : 'Petak i subota (€/noć)'],
+            ['weekend_price', form.sunday_weekend
+              ? form.per_person && !hasUnits ? 'Po osobi, petak, subota i nedelja (€)' : 'Petak, subota i nedelja (€/noć)'
+              : form.per_person && !hasUnits ? 'Po osobi, petak i subota (€)' : 'Petak i subota (€/noć)'],
             ['min_nights', 'Najmanje noći'],
           ] as const).filter(([key]) => !hasUnits || key === 'min_nights').map(([key, text]) => (
             <div key={key} id={`field-${key}`}>
@@ -604,6 +607,18 @@ export default function HouseForm({
             </div>
           ))}
         </div>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-background p-4">
+          <input type="checkbox" className="mt-1 size-5 accent-primary" checked={form.sunday_weekend === true}
+            onChange={(e) => set('sunday_weekend', e.target.checked)} />
+          <span>
+            <span className="block font-medium text-primary">Vikend cena važi i nedeljom</span>
+            <span className="block text-sm text-text/70">
+              Inače je vikend petak i subota. Kad je uključeno, noć od nedelje na ponedeljak i proslava u nedelju
+              plaćaju se po vikend ceni (za kuću i sve njene delove). Radi kad se pokrene migracija 0057.
+            </span>
+          </span>
+        </label>
 
         {!hasUnits && form.per_person && (
           <MinGuestsField

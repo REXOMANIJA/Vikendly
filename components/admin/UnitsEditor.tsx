@@ -140,6 +140,7 @@ export default function UnitsEditor({ units, onChange }: { units: UnitFormRow[];
                   <label htmlFor={id('day')} className={label}>Najviše osoba na žurci</label>
                   <input id={id('day')} className={input} inputMode="numeric" value={u.day_capacity}
                     onChange={(e) => update(i, { day_capacity: e.target.value.replace(/\D/g, '') })} required />
+                  <p className="mt-1 text-xs text-text/60">1000 = bez ograničenja (na sajtu piše „neograničen broj ljudi“)</p>
                 </div>
                 <PriceKindChoice party name={id('kind')} perPerson={u.per_person === true}
                   onChange={(per_person) => update(i, { per_person })} />

@@ -132,6 +132,8 @@ export interface PricingRule {
   perPerson?: boolean;
   /** Per person: the fewest people charged (fewer guests still pay for this many) */
   minGuests?: number;
+  /** Sunday counts as weekend too: Sunday nights and Sunday parties get the weekend price (migration 0057) */
+  sundayWeekend?: boolean;
 }
 
 /** Text stored in both site languages (maps to sr/en columns in the database later) */

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Check, CircleCheck, Loader2, PawPrint, Send, Sparkles, Users } from 'lucide-react';
 import type { House } from '@/types';
-import { getBookables, getNightlyRates, guestLimit, hasUnits, isVenue, partyLimit, stayMinNights, WHOLE_HOUSE, type Bookable } from '@/lib/pricing';
+import { getBookables, getNightlyRates, guestLimit, hasUnits, isVenue, partyLimit, stayMinNights, UNLIMITED_GUESTS, WHOLE_HOUSE, type Bookable } from '@/lib/pricing';
 import { checkSelection, quoteSelection, suggestForStay, type Selection, type SelectionProblem } from '@/lib/booking';
 import { formatDateRange, parseDateParam } from '@/lib/dates';
 import { submitBookingRequest, type BookingRequestResult } from '@/lib/actions';
@@ -282,6 +282,7 @@ export default function PriceCalculator({
           checkIn={checkIn}
           checkOut={checkOut}
           onChange={onDatesChange}
+          sundayWeekend={house.pricing.sundayWeekend === true}
           className="col-span-2"
         />
         <div className="col-span-2">
@@ -593,7 +594,7 @@ function WholeHouseRates({
           <dd className="font-semibold text-primary">{t(rate, { price: eur(pricing.weekdayPrice) })}</dd>
         </div>
         <div className="rounded-xl bg-background p-3">
-          <dt className="text-xs text-text/70">{t('weekendRate')}</dt>
+          <dt className="text-xs text-text/70">{t(pricing.sundayWeekend ? 'weekendRateSunday' : 'weekendRate')}</dt>
           <dd className="font-semibold text-primary">{t(rate, { price: eur(pricing.weekendPrice) })}</dd>
         </div>
         {pricing.perPerson && (pricing.minGuests ?? 0) > 1 && (
@@ -623,7 +624,7 @@ function WholeHouseRates({
         <tr className="text-xs text-text/60">
           <th scope="col" className="px-3 pt-2 text-left font-normal"><span className="sr-only">{t('priceTableTitle')}</span></th>
           <th scope="col" className="px-3 pt-2 text-right font-normal">{t('columnWeekday')}</th>
-          <th scope="col" className="px-3 pt-2 text-right font-normal">{t('columnWeekend')}</th>
+          <th scope="col" className="px-3 pt-2 text-right font-normal">{t(pricing.sundayWeekend ? 'columnWeekendSunday' : 'columnWeekend')}</th>
         </tr>
       </thead>
       <tbody>
@@ -667,7 +668,7 @@ function PartyOnlyFields({
           inputMode="numeric"
           value={value}
           required
-          placeholder={`1–${limit}`}
+          placeholder={limit >= UNLIMITED_GUESTS ? undefined : `1–${limit}`}
           onChange={(e) => onChange(e.target.value)}
           className={fieldClass}
         />
@@ -681,7 +682,7 @@ function PartyOnlyFields({
           {(bookable.pricing.minGuests ?? 0) > 1 && (
             <p className="mt-1 text-xs text-text/60">{t('minGuestsNote', { count: bookable.pricing.minGuests! })}</p>
           )}
-          <p className="mt-1 text-xs text-text/60">{t('partyWeekendHint')}</p>
+          <p className="mt-1 text-xs text-text/60">{t(bookable.pricing.sundayWeekend ? 'partyWeekendHintSunday' : 'partyWeekendHint')}</p>
         </div>
       ) : bookable.partyPrices.length > 0 ? (
         <div className="rounded-xl bg-background p-3 text-sm">
@@ -699,7 +700,7 @@ function PartyOnlyFields({
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-xs text-text/60">{t('partyWeekendHint')}</p>
+          <p className="mt-1 text-xs text-text/60">{t(bookable.pricing.sundayWeekend ? 'partyWeekendHintSunday' : 'partyWeekendHint')}</p>
         </div>
       ) : (
         <p className="text-sm text-text/70">{t('partyOnRequest')}</p>
