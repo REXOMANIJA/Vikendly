@@ -86,6 +86,9 @@ Apartmani Spa Maca, Petrovaradin (migration `0053_apartmani_spa_maca.sql`, owner
 11 Dec 2026): 20 photos, the owner's own – 7 sent on WhatsApp, 13 from the owner's gallery on ludikamen.rs –
 in `public/images/houses/apartmani-spa-maca/`, none with guests. Confirm the owner agrees before publishing.
 
+Vila Valjevska Oaza, Degurić (migration `0058_vila_valjevska_oaza.sql`): 36 photos, the owner's own, sent to us on
+WhatsApp on 12 Dec 2026 for the listing, in `public/images/houses/vila-valjevska-oaza/`, none with guests.
+
 Luna kuća, Devojački Bunar (migration `0054_luna_kuca.sql`, owner contacted us on WhatsApp on 11 Dec 2026 and
 pointed us to her Instagram): 22 photos, the owner's own, from her Booking.com page "luna-kuca-devojacki-bunar",
 in `public/images/houses/luna-kuca/`. Confirm the owner agrees before publishing.
