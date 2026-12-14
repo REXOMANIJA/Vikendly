@@ -1140,3 +1140,105 @@ export async function deleteHoliday(id: string): Promise<ActionResult> {
   revalidatePath('/admin/praznici');
   return { ok: true };
 }
+
+// ───────────── "Pomoć za Barič" (migration 0065) ─────────────
+
+export type AidPlaceInput = {
+  /** Empty for a new place */
+  id?: string;
+  title: string;
+  town: string;
+  capacity: number;
+  description_sr: string;
+  description_en: string;
+  image_url: string;
+  host_name: string;
+  host_phone: string;
+  is_active: boolean;
+  sort_order: number;
+  /** Made from an offer in Sanduče: that application moves on to "U dogovoru" */
+  application_id?: string;
+};
+
+const aidMissing = (message: string) => (/aid_/.test(message) ? 'Prvo pokrenite migraciju 0065 u Supabase-u.' : message);
+
+export async function saveAidPlace(input: AidPlaceInput): Promise<ActionResult<{ id: string }>> {
+  await requireAdmin();
+  const err = (error: string): ActionResult<never> => ({ ok: false, error });
+  const title = input.title.trim();
+  if (title.length < 2 || title.length > 100) return err('Unesite naziv (npr. „Sprat kuće u Umci“).');
+  if (input.town.trim().length > 100) return err('Mesto je predugačko.');
+  const capacity = Math.floor(Number(input.capacity));
+  if (!(capacity >= 1 && capacity <= 100)) return err('Broj osoba mora biti od 1 do 100.');
+  if (input.description_sr.trim().length > 2000 || input.description_en.trim().length > 2000) return err('Opis je predugačak (najviše 2000 znakova).');
+  if (input.host_name.trim().length > 120 || input.host_phone.trim().length > 40) return err('Ime ili telefon domaćina je predugačak.');
+
+  const fields = {
+    title,
+    town: input.town.trim(),
+    capacity,
+    description_sr: input.description_sr.trim(),
+    description_en: input.description_en.trim(),
+    image_url: input.image_url.trim() || null,
+    host_name: input.host_name.trim(),
+    host_phone: input.host_phone.trim(),
+    is_active: input.is_active,
+    sort_order: Math.floor(Number(input.sort_order)) || 0,
+  };
+  const supabase = await createAdminClient();
+  let id = input.id;
+  if (id) {
+    const { error } = await supabase.from('aid_places').update(fields).eq('id', id);
+    if (error) return err(`Čuvanje nije uspelo: ${aidMissing(error.message)}`);
+  } else {
+    const { data, error } = await supabase.from('aid_places').insert(fields).select('id').single();
+    if (error) return err(`Čuvanje nije uspelo: ${aidMissing(error.message)}`);
+    id = (data as { id: string }).id;
+    if (input.application_id) {
+      await supabase.from('owner_applications').update({ status: 'visited' }).eq('id', input.application_id).eq('status', 'new');
+    }
+  }
+  refreshPublicSite();
+  revalidatePath('/admin', 'layout');
+  return { ok: true, data: { id: id! } };
+}
+
+export async function deleteAidPlace(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createAdminClient();
+  const { error } = await supabase.from('aid_places').delete().eq('id', id);
+  if (error) return { ok: false, error: aidMissing(error.message) };
+  refreshPublicSite();
+  revalidatePath('/admin/pomoc');
+  return { ok: true };
+}
+
+export async function updateAidRequest(
+  id: string,
+  change: { status?: 'new' | 'contacted' | 'placed' | 'closed'; note?: string }
+): Promise<ActionResult> {
+  await requireAdmin();
+  const fields: Record<string, string> = {};
+  if (change.status) {
+    if (!['new', 'contacted', 'placed', 'closed'].includes(change.status)) return { ok: false, error: 'Nepoznat status.' };
+    fields.status = change.status;
+  }
+  if (typeof change.note === 'string') {
+    if (change.note.length > 2000) return { ok: false, error: 'Beleška je predugačka.' };
+    fields.note = change.note.trim();
+  }
+  const supabase = await createAdminClient();
+  const { error } = await supabase.from('aid_requests').update(fields).eq('id', id);
+  if (error) return { ok: false, error: aidMissing(error.message) };
+  revalidatePath('/admin', 'layout');
+  return { ok: true };
+}
+
+export async function deleteAidRequest(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createAdminClient();
+  const { error } = await supabase.from('aid_requests').delete().eq('id', id);
+  if (error) return { ok: false, error: aidMissing(error.message) };
+  revalidatePath('/admin', 'layout');
+  return { ok: true };
+}

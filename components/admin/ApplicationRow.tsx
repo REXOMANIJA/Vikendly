@@ -61,6 +61,8 @@ export default function ApplicationRow({ application }: { application: OwnerAppl
               <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-900" title={application.campaign ?? ''}>
                 Meta reklama{application.campaign ? ` · ${application.campaign}` : ''}
               </span>
+            ) : application.source === 'pomoc' ? (
+              <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-semibold text-accent-dark">🤝 Pomoć Barič – nudi smeštaj</span>
             ) : (
               <span className="rounded-full bg-sand px-2 py-0.5 text-xs font-semibold text-primary">Sajt</span>
             )}

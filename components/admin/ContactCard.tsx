@@ -145,7 +145,7 @@ export default function ContactCard({
   const summary = latest
     ? latest.kind === 'b'
       ? `${latest.b.house_name} · ${short(latest.b.check_in)}–${short(latest.b.check_out)} · ${latest.b.guests} os. · €${Math.round(latest.b.quoted_total)}`
-      : `Prijava vlasnika${latest.a.source === 'meta' ? ' (Meta)' : ''} · ${latest.a.location}`
+      : latest.a.source === 'pomoc' ? `🤝 Nudi smeštaj (Barič) · ${latest.a.location}` : `Prijava vlasnika${latest.a.source === 'meta' ? ' (Meta)' : ''} · ${latest.a.location}`
     : 'Samo beleške';
 
   const chip = 'rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-colors disabled:opacity-60';

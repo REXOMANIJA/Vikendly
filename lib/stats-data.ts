@@ -20,7 +20,8 @@ export async function getStats(period: Period) {
     stats: computeStats(
       {
         bookings,
-        applications,
+        // Offers of free places for Barič (0065) are not owner applications for the business numbers
+        applications: applications.filter((a) => a.source !== 'pomoc') as (typeof applications[number] & { source?: 'site' | 'meta' })[],
         houses: houses.data ?? [],
         destinations: destinations.data ?? [],
         // Before migrations 0013/0041 these tables don't exist: counted as empty

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ExternalLink, LogOut } from 'lucide-react';
 import { createAdminClient, getAdminUser } from '@/lib/supabase/server';
-import { countNewBookingRequests, countNewOwnerApplications, countNewReviews } from '@/lib/admin-data';
+import { countNewAidRequests, countNewBookingRequests, countNewOwnerApplications, countNewReviews } from '@/lib/admin-data';
 import AdminNav from '@/components/admin/AdminNav';
 import { TeamWorker } from '@/components/admin/PushSetup';
 import { signOut } from '../actions';
@@ -44,12 +44,13 @@ export default async function AdminPanelLayout({ children }: { children: React.R
     );
   }
 
-  const [requests, applications, reviews] = await Promise.all([
+  const [requests, applications, reviews, aid] = await Promise.all([
     countNewBookingRequests(),
     countNewOwnerApplications(),
     countNewReviews(),
+    countNewAidRequests(),
   ]);
-  const counts = { requests, applications, reviews };
+  const counts = { requests, applications, reviews, aid };
   const footerLink = 'flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white';
 
   return (

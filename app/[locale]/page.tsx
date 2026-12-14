@@ -12,6 +12,7 @@ import WhyVikendly from '@/components/sections/WhyVikendly';
 import HowItWorks from '@/components/sections/HowItWorks';
 import OwnerCTA from '@/components/sections/OwnerCTA';
 import HolidayOffer from '@/components/sections/HolidayOffer';
+import { AidHomeSection } from '@/components/aid/AidBanners';
 import {
   getActiveHolidays,
   getHolidayHouses,
@@ -58,6 +59,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
       <Hero destinations={listed} />
+      {/* "Pomoć za Barič" (lib/aid.ts AID.active) */}
+      <AidHomeSection />
       <Categories categories={categories} />
       {/* Holiday offer, right under "Kakav vikend želite?" */}
       {holiday && holidayHouses.length > 0 && <HolidayOffer holiday={holiday} houses={holidayHouses} />}

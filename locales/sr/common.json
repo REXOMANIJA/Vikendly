@@ -1012,5 +1012,70 @@
     "trailLength": "Staza: {km} km",
     "routeCredit": "Trase staza: © OpenStreetMap saradnici (ODbL), ili snimio tim Vikendly.",
     "photoCredit": "Foto: {credit}"
+  },
+  "aid": {
+    "strip": "Pomoć za porodice iz Bariča: besplatan smeštaj",
+    "stripLink": "Više",
+    "metaTitle": "Besplatan smeštaj za porodice iz Bariča | Vikendly",
+    "metaDescription": "Ljudi iz cele Srbije besplatno ustupaju kuće, vikendice i stanove porodicama iz Bariča koje su ostale bez doma. Pošaljite upit ili ponudite smeštaj.",
+    "eyebrow": "Pomoć za Barič",
+    "title": "Besplatan smeštaj za porodice iz Bariča",
+    "intro": "Ljudi iz cele Srbije nude svoje kuće, vikendice, stanove i spratove kuća porodicama koje su posle nesreće u Bariču ostale bez doma. Smeštaj je potpuno besplatan, a Vikendly za to ne uzima ništa. Mi samo povezujemo ljude: javite nam se i naći ćemo vam krov nad glavom dok se ne snađete.",
+    "free": "Besplatno",
+    "needButton": "Treba mi smeštaj",
+    "offerButton": "Nudim smeštaj",
+    "call": "Hitno? Pozovite nas: {phone}",
+    "stepsTitle": "Kako ide",
+    "steps": {
+      "one": {
+        "title": "Pošaljete upit",
+        "text": "Samo ime, telefon i koliko vas je. Bez datuma i bez plaćanja."
+      },
+      "two": {
+        "title": "Mi vas zovemo",
+        "text": "Proveravamo sa domaćinom šta je slobodno i javljamo vam se što pre."
+      },
+      "three": {
+        "title": "Useljenje",
+        "text": "Dogovaramo dolazak, za period koji vam je potreban dok se ne snađete."
+      }
+    },
+    "placesTitle": "Ponuđeni smeštaji",
+    "placesCount": "{count, plural, one {# smeštaj} few {# smeštaja} other {# smeštaja}}",
+    "placesEmpty": "Ponude upravo stižu i objavljujemo ih čim ih proverimo. Pošaljite upit i bez izabranog smeštaja – javićemo vam se.",
+    "capacity": "{count, plural, one {do # osobe} few {do # osobe} other {do # osoba}}",
+    "askThis": "Pošaljite upit za ovaj smeštaj",
+    "needTitle": "Treba vam smeštaj?",
+    "needText": "Ne trebaju datumi ni plaćanje. Pozvaćemo vas što pre i dogovoriti useljenje sa domaćinom.",
+    "offerTitle": "Želite da ustupite smeštaj?",
+    "offerText": "Imate kuću, vikendicu, stan ili sprat koji možete da ustupite porodici iz Bariča? Javite nam se: pozvaćemo vas, proveriti detalje i objaviti ga ovde.",
+    "homeTitle": "Pomoć za porodice iz Bariča",
+    "homeText": "Mnoge porodice iz Bariča ostale su bez doma. Ljudi nude svoj smeštaj besplatno, a mi ih povezujemo. Treba vam krov nad glavom ili možete da pomognete?",
+    "homeButton": "Besplatan smeštaj",
+    "homeOffer": "Ponudite smeštaj",
+    "privacy": "Vaše podatke koristimo samo da bismo vas povezali sa domaćinom ili porodicom.",
+    "form": {
+      "name": "Ime i prezime",
+      "phone": "Telefon",
+      "people": "Koliko vas je",
+      "place": "Smeštaj",
+      "anyPlace": "Bilo koji smeštaj",
+      "message": "Poruka (nije obavezno)",
+      "messagePlaceholder": "Ima li dece, starijih, ljubimaca, koliko vam otprilike treba smeštaj…",
+      "submit": "Pošaljite upit",
+      "sending": "Šaljem…",
+      "success": "Primili smo vaš upit. Zovemo vas što pre.",
+      "location": "Gde je smeštaj (mesto)",
+      "locationPlaceholder": "npr. Obrenovac, Umka, Beograd",
+      "capacity": "Za koliko osoba",
+      "description": "Kratak opis (nije obavezno)",
+      "descriptionPlaceholder": "Kuća, stan ili sprat, broj soba, od kada je slobodno i na koliko otprilike…",
+      "offerSubmit": "Ponudite smeštaj",
+      "offerSuccess": "Hvala vam od srca! Javljamo vam se uskoro.",
+      "errorInvalid": "Proverite polja: ime, telefon i broj osoba su obavezni.",
+      "errorTooMany": "Poslali ste više poruka za kratko vreme. Pozovite nas telefonom.",
+      "errorServer": "Poruka nije poslata zbog greške kod nas. Pokušajte ponovo ili nas pozovite.",
+      "errorReload": "Poruka nije poslata. Osvežite stranicu i pošaljite ponovo, ili nas pozovite."
+    }
   }
 }

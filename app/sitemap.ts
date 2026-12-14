@@ -99,12 +99,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     // Owners, FAQ, contact and legal pages
-    ...(['/owners', '/faq', '/contact', '/terms', '/privacy'] as const).flatMap((href) =>
+    ...(['/help', '/owners', '/faq', '/contact', '/terms', '/privacy'] as const).flatMap((href) =>
       locales.map((locale) => ({
         url: baseUrl + getPathname({ locale, href }),
         lastModified: now,
-        changeFrequency: 'monthly' as const,
-        priority: href === '/owners' ? 0.8 : href === '/faq' ? 0.5 : 0.3,
+        changeFrequency: href === '/help' ? ('daily' as const) : ('monthly' as const),
+        priority: href === '/owners' || href === '/help' ? 0.8 : href === '/faq' ? 0.5 : 0.3,
       }))
     ),
     ...guidePages,

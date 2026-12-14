@@ -41,6 +41,11 @@ export const routing = defineRouting({
       sr: '/praznici/[slug]',
       en: '/holidays/[slug]',
     },
+    // Free places to stay for families from Barič (lib/aid.ts, migration 0065)
+    '/help': {
+      sr: '/pomoc-baric',
+      en: '/help-baric',
+    },
     '/owners': {
       sr: '/za-vlasnike',
       en: '/for-owners',

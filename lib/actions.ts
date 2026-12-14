@@ -247,7 +247,139 @@ export async function submitBookingRequest(input: BookingRequestInput): Promise<
   return { ok: true };
 }
 
-export type ReviewResult = { ok: true } | { ok: false; error: 'invalid' | 'used' | 'tooMany' | 'server' };
+// ───────────── "Pomoć za Barič" (migration 0065) ─────────────
+
+export type AidResult = { ok: true } | { ok: false; error: 'invalid' | 'tooMany' | 'server' };
+
+/**
+ * Someone who lost their home asks for a free place: no dates, no price. Saved to aid_requests,
+ * sent to Telegram and the team's phones. `placeId` empty = any place.
+ */
+export async function submitAidRequest(input: {
+  placeId: string;
+  name: string;
+  phone: string;
+  people: number;
+  message: string;
+  locale: 'sr' | 'en';
+  website: string;
+}): Promise<AidResult> {
+  if (String(input.website ?? '').trim() !== '') return { ok: true }; // bot
+  const name = String(input.name ?? '').trim();
+  const phone = String(input.phone ?? '').trim();
+  const message = String(input.message ?? '').trim();
+  const people = Math.floor(Number(input.people));
+  if (name.length < 2 || name.length > 120) return { ok: false, error: 'invalid' };
+  if (phone.replace(/\D/g, '').length < 6 || phone.length > 40) return { ok: false, error: 'invalid' };
+  if (!(people >= 1 && people <= 50) || message.length > 2000) return { ok: false, error: 'invalid' };
+
+  // The chosen place must be one shown on the site
+  const placeId = /^[0-9a-f-]{36}$/i.test(String(input.placeId ?? '')) ? String(input.placeId) : '';
+  let placeTitle = '';
+  if (placeId) {
+    const { data } = await getSupabase().from('aid_places').select('title, town').eq('id', placeId).eq('is_active', true).maybeSingle();
+    if (!data) return { ok: false, error: 'invalid' };
+    const p = data as { title: string; town: string };
+    placeTitle = p.town ? `${p.title} (${p.town})` : p.title;
+  }
+
+  if (!(await withinRateLimit('aid', 5, 3600))) return { ok: false, error: 'tooMany' };
+
+  const { error } = await getSupabase().from('aid_requests').insert({
+    place_id: placeId || null,
+    place_title: placeTitle.slice(0, 100),
+    name,
+    phone,
+    people,
+    message: message || null,
+    locale: input.locale === 'en' ? 'en' : 'sr',
+  });
+  if (error) {
+    if (isFloodGuard(error)) return { ok: false, error: 'tooMany' };
+    console.error('Aid request insert failed:', error.message);
+    return { ok: false, error: 'server' };
+  }
+
+  after(async () => {
+    await pushNewLead(
+      { title: '🤝 Barič: traže smeštaj', body: `${name} · ${osobe(people)}${placeTitle ? ` · ${placeTitle}` : ''}`, url: '/admin/pomoc' },
+      { phone }
+    );
+    await notifyTeam(
+      [
+        '🤝 <b>Pomoć Barič: traže smeštaj</b>',
+        `👥 ${osobe(people)}`,
+        `🏠 ${placeTitle ? esc(placeTitle) : 'Bilo koji smeštaj'}`,
+        `👤 ${esc(name)}`,
+        `📞 ${esc(phone)}`,
+        ...(message ? [`💬 ${esc(message.slice(0, 600))}`] : []),
+        '',
+        `<a href="${site.url}/admin/pomoc">Otvorite Pomoć u adminu</a>`,
+      ].join('\n')
+    );
+  });
+  return { ok: true };
+}
+
+/**
+ * Someone offers a free place for the families: saved as an owner application with source
+ * 'pomoc' (shows in Sanduče and Prijave). Before migration 0065 it is saved as a normal one.
+ */
+export async function submitAidOffer(input: {
+  name: string;
+  phone: string;
+  location: string;
+  capacity: number;
+  description: string;
+  locale: 'sr' | 'en';
+  website: string;
+}): Promise<AidResult> {
+  if (String(input.website ?? '').trim() !== '') return { ok: true }; // bot
+  const name = String(input.name ?? '').trim();
+  const phone = String(input.phone ?? '').trim();
+  const location = String(input.location ?? '').trim();
+  const about = String(input.description ?? '').trim();
+  const capacity = Math.floor(Number(input.capacity));
+  if (name.length < 2 || name.length > 120) return { ok: false, error: 'invalid' };
+  if (phone.replace(/\D/g, '').length < 6 || phone.length > 40) return { ok: false, error: 'invalid' };
+  if (location.length < 2 || location.length > 200) return { ok: false, error: 'invalid' };
+  if (!(capacity >= 1 && capacity <= 100) || about.length > 1800) return { ok: false, error: 'invalid' };
+
+  if (!(await withinRateLimit('aid-offer', 5, 3600))) return { ok: false, error: 'tooMany' };
+
+  const description = [`🤝 POMOĆ BARIČ – besplatan smeštaj za ${osobe(capacity)}`, about].filter(Boolean).join('\n');
+  const row = { name, phone, location, description, locale: input.locale === 'en' ? 'en' : 'sr' };
+  let { error } = await getSupabase().from('owner_applications').insert({ ...row, source: 'pomoc', campaign: 'Pomoć Barič' });
+  // Before migration 0065 'pomoc' is refused: save it as a normal application (the text says what it is)
+  if (error && !isFloodGuard(error)) ({ error } = await getSupabase().from('owner_applications').insert(row));
+  if (error) {
+    if (isFloodGuard(error)) return { ok: false, error: 'tooMany' };
+    console.error('Aid offer insert failed:', error.message);
+    return { ok: false, error: 'server' };
+  }
+
+  after(async () => {
+    await pushNewLead(
+      { title: '🤝 Barič: nude smeštaj', body: `${name} · ${location} · ${osobe(capacity)}` },
+      { phone }
+    );
+    await notifyTeam(
+      [
+        '🤝 <b>Pomoć Barič: nude besplatan smeštaj</b>',
+        `👥 Za ${osobe(capacity)}`,
+        `📍 ${esc(location)}`,
+        `👤 ${esc(name)}`,
+        `📞 ${esc(phone)}`,
+        ...(about ? [`💬 ${esc(about.slice(0, 600))}`] : []),
+        '',
+        `<a href="${site.url}/admin/pomoc">Dodajte ga u adminu → Pomoć Barič</a>`,
+      ].join('\n')
+    );
+  });
+  return { ok: true };
+}
+
+export type ReviewResult ={ ok: true } | { ok: false; error: 'invalid' | 'used' | 'tooMany' | 'server' };
 
 /**
  * Saves a guest's review from their private link (/ocena/[token]). The review is only shown

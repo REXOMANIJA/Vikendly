@@ -5,18 +5,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, CalendarCheck, Home, Inbox, Star, Sparkles, MapPin, Binoculars, MessagesSquare, Settings, Menu, X,
-  ExternalLink, LogOut, BarChart3,
+  ExternalLink, LogOut, BarChart3, HandHeart,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { signOut } from '@/app/admin/actions';
 
 type Item = { href: string; label: string; icon: LucideIcon; badge?: number; badgeTitle?: string };
-type Counts = { requests: number; applications: number; reviews: number };
+type Counts = { requests: number; applications: number; reviews: number; aid: number };
 
 function menu(counts: Counts) {
   const inbox = counts.requests + counts.applications;
   const items: Item[] = [
     { href: '/admin/sanduce', label: 'Sanduče', icon: MessagesSquare, badge: inbox, badgeTitle: 'Novi upiti i prijave' },
+    { href: '/admin/pomoc', label: 'Pomoć Barič', icon: HandHeart, badge: counts.aid, badgeTitle: 'Traže smeštaj' },
     { href: '/admin', label: 'Pregled', icon: LayoutDashboard },
     { href: '/admin/kuce', label: 'Kuće', icon: Home },
     { href: '/admin/statistika', label: 'Statistika', icon: BarChart3 },
@@ -62,7 +63,7 @@ export default function AdminNav({ counts, variant }: { counts: Counts; variant:
   if (variant === 'bottom') {
     const main = items.filter((i) => BOTTOM.includes(i.href));
     const rest = items.filter((i) => !BOTTOM.includes(i.href));
-    const restBadge = counts.reviews;
+    const restBadge = counts.reviews + counts.aid;
     const restActive = rest.some((i) => active(i.href));
     const tab = 'relative flex flex-1 flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] font-medium';
     return (

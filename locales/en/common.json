@@ -1012,5 +1012,70 @@
     "trailLength": "Trail: {km} km",
     "routeCredit": "Trail lines: © OpenStreetMap contributors (ODbL), or recorded by the Vikendly team.",
     "photoCredit": "Photo: {credit}"
+  },
+  "aid": {
+    "strip": "Help for families from Barič: free places to stay",
+    "stripLink": "More",
+    "metaTitle": "Free places to stay for families from Barič | Vikendly",
+    "metaDescription": "People across Serbia are offering houses, cottages and flats free of charge to families from Barič who lost their homes. Ask for a place or offer one.",
+    "eyebrow": "Help for Barič",
+    "title": "Free places to stay for families from Barič",
+    "intro": "People from all over Serbia are offering their houses, cottages, flats and house floors to families from Barič who were left without a home after the disaster. It is completely free, and Vikendly takes nothing for it. We simply connect people: get in touch and we will find you a roof over your head until you get back on your feet.",
+    "free": "Free",
+    "needButton": "I need a place",
+    "offerButton": "I can offer a place",
+    "call": "Urgent? Call us: {phone}",
+    "stepsTitle": "How it works",
+    "steps": {
+      "one": {
+        "title": "Send a request",
+        "text": "Just your name, phone and how many of you there are. No dates, no payment."
+      },
+      "two": {
+        "title": "We call you",
+        "text": "We check with the host what is free and call you back as soon as we can."
+      },
+      "three": {
+        "title": "Moving in",
+        "text": "We arrange your arrival, for as long as you need until you get back on your feet."
+      }
+    },
+    "placesTitle": "Places on offer",
+    "placesCount": "{count, plural, one {# place} other {# places}}",
+    "placesEmpty": "Offers are coming in and we publish them as soon as we check them. Send a request anyway – we will call you.",
+    "capacity": "{count, plural, one {up to # person} other {up to # people}}",
+    "askThis": "Ask for this place",
+    "needTitle": "Need a place to stay?",
+    "needText": "No dates and no payment needed. We will call you as soon as we can and arrange moving in with the host.",
+    "offerTitle": "Want to offer a place?",
+    "offerText": "Do you have a house, cottage, flat or floor you can give to a family from Barič? Get in touch: we will call you, check the details and publish it here.",
+    "homeTitle": "Help for families from Barič",
+    "homeText": "Many families from Barič have lost their homes. People are offering places to stay free of charge, and we connect them. Need a roof over your head, or can you help?",
+    "homeButton": "Free places to stay",
+    "homeOffer": "Offer a place",
+    "privacy": "We only use your details to connect you with the host or the family.",
+    "form": {
+      "name": "Full name",
+      "phone": "Phone",
+      "people": "How many of you",
+      "place": "Place",
+      "anyPlace": "Any place",
+      "message": "Message (optional)",
+      "messagePlaceholder": "Children, elderly people, pets, roughly how long you need a place…",
+      "submit": "Send request",
+      "sending": "Sending…",
+      "success": "We got your request. We will call you as soon as we can.",
+      "location": "Where is the place (town)",
+      "locationPlaceholder": "e.g. Obrenovac, Umka, Belgrade",
+      "capacity": "For how many people",
+      "description": "Short description (optional)",
+      "descriptionPlaceholder": "House, flat or floor, number of rooms, free from when and for roughly how long…",
+      "offerSubmit": "Offer a place",
+      "offerSuccess": "Thank you from the bottom of our hearts! We will be in touch soon.",
+      "errorInvalid": "Please check the fields: name, phone and number of people are required.",
+      "errorTooMany": "You sent several messages in a short time. Please call us.",
+      "errorServer": "Not sent because of an error on our side. Please try again or call us.",
+      "errorReload": "Not sent. Refresh the page and send it again, or call us."
+    }
   }
 }

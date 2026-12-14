@@ -148,7 +148,7 @@ export type OwnerApplication = {
   /** The person in the inbox (migration 0041) */
   contact_id?: string | null;
   /** 'site' = form on vikendly.com, 'meta' = Meta lead ad (migration 0042) */
-  source?: 'site' | 'meta';
+  source?: 'site' | 'meta' | 'pomoc';
   /** Meta campaign / ad name */
   campaign?: string | null;
   email?: string | null;
@@ -603,4 +603,54 @@ export async function getTravelTimesStatus(): Promise<TravelTimesStatus> {
   if (error) return { hasKey, stored: null, lastComputed: null };
   const { data } = await supabase.from('travel_times').select('computed_at').order('computed_at', { ascending: false }).limit(1);
   return { hasKey, stored: count ?? 0, lastComputed: (data?.[0] as { computed_at: string } | undefined)?.computed_at ?? null };
+}
+
+// ───────────── "Pomoć za Barič" (migration 0065) ─────────────
+
+export type AdminAidPlace = {
+  id: string;
+  title: string;
+  town: string;
+  capacity: number;
+  description_sr: string;
+  description_en: string;
+  image_url: string | null;
+  host_name: string;
+  host_phone: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+};
+
+export type AidRequestStatus = 'new' | 'contacted' | 'placed' | 'closed';
+
+export type AidRequest = {
+  id: string;
+  place_id: string | null;
+  place_title: string;
+  name: string;
+  phone: string;
+  people: number;
+  message: string | null;
+  locale: 'sr' | 'en';
+  status: AidRequestStatus;
+  note: string;
+  created_at: string;
+};
+
+/** Null before migration 0065 is run */
+export async function listAidForAdmin(): Promise<{ places: AdminAidPlace[]; requests: AidRequest[] } | null> {
+  const supabase = await createAdminClient();
+  const [places, requests] = await Promise.all([
+    supabase.from('aid_places').select('*').order('is_active', { ascending: false }).order('sort_order').order('created_at', { ascending: false }),
+    supabase.from('aid_requests').select('*').order('created_at', { ascending: false }).limit(500),
+  ]);
+  if (places.error || requests.error) return null;
+  return { places: places.data as AdminAidPlace[], requests: requests.data as AidRequest[] };
+}
+
+export async function countNewAidRequests(): Promise<number> {
+  const supabase = await createAdminClient();
+  const { count, error } = await supabase.from('aid_requests').select('id', { count: 'exact', head: true }).eq('status', 'new');
+  return error ? 0 : (count ?? 0);
 }

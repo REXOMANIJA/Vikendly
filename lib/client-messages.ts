@@ -26,6 +26,8 @@ export const CLIENT_MESSAGE_PATHS = [
   'review', // ReviewForm
   'errorPage', // error.tsx
   'cookies', // CookieConsent
+  'aid.form', // AidForms (Pomoć za Barič)
+  'aid.privacy', // AidForms
 ] as const;
 
 type Messages = Record<string, unknown>;
