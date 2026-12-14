@@ -85,6 +85,7 @@ us on WhatsApp on 10 Dec 2026 for the listing): 25 photos, the owner's own, in
 Apartmani Spa Maca, Petrovaradin (migration `0053_apartmani_spa_maca.sql`, owner contacted us on WhatsApp on
 11 Dec 2026): 20 photos, the owner's own – 7 sent on WhatsApp, 13 from the owner's gallery on ludikamen.rs –
 in `public/images/houses/apartmani-spa-maca/`, none with guests. Confirm the owner agrees before publishing.
+21.jpg (party table by the pool): sent by the owner on WhatsApp on 14 Dec 2026 for the listing (migration 0067).
 
 Vinska soba, near Sremski Karlovci (migration `0062_vinska_soba.sql`): 11 photos, the owner's own, sent to us on
 WhatsApp on 12 Dec 2026 for the listing, in `public/images/houses/vinska-soba/`, none with guests.
