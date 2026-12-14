@@ -14,15 +14,17 @@ jest.mock('@/lib/supabase/public', () => ({
   }),
 }));
 
-// Telegram alert and per-visitor limit: recorded instead of calling Telegram / Supabase
-const alerts: string[] = [];
+// Phone notification and per-visitor limit: recorded instead of sending / calling Supabase
+const alerts: { title: string; body: string; image?: string }[] = [];
 let limitReached = false;
 jest.mock('@/lib/notify', () => ({
-  esc: (text: string) => text,
-  notifyTeam: async (html: string) => {
-    alerts.push(html);
-  },
   withinRateLimit: async () => !limitReached,
+}));
+jest.mock('@/lib/push', () => ({
+  pushNewLead: async (message: { title: string; body: string; image?: string }) => {
+    alerts.push(message);
+    return { repeat: false };
+  },
 }));
 // `after()` only works inside a Next.js request; here it just runs the callback
 jest.mock('next/server', () => ({ after: (callback: () => unknown) => callback() }));
@@ -105,14 +107,19 @@ describe('submitBookingRequest', () => {
     expect(alerts).toHaveLength(0);
   });
 
-  it('sends the team a Telegram alert with the stay, total and guest contact', async () => {
-    await submitBookingRequest({ ...valid, email: 'marko@example.com' });
+  it('sends the team a phone notification with the stay, total and guest contact', async () => {
+    await submitBookingRequest({ ...valid, email: 'marko@example.com', message: 'Dolazimo sa psom' });
     expect(alerts).toHaveLength(1);
-    expect(alerts[0]).toContain('Vila Ribnica');
-    expect(alerts[0]).toContain('13.11. – 15.11.2026.');
-    expect(alerts[0]).toContain('€240');
-    expect(alerts[0]).toContain('+381 64 123 4567');
-    expect(alerts[0]).toContain('marko@example.com');
+    expect(alerts[0].title).toBe('🏡 Novi upit · Vila Ribnica');
+    expect(alerts[0].body).toBe(
+      [
+        '📅 13.11. – 15.11.2026. · 2 noći',
+        '👥 4 osobe za noćenje',
+        '💶 €240',
+        '👤 Marko Marković · +381 64 123 4567',
+        '💬 Dolazimo sa psom',
+      ].join('\n')
+    );
   });
 
   it('rejects a party where parties are not allowed, and unknown units', async () => {

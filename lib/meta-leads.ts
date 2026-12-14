@@ -2,8 +2,7 @@ import 'server-only';
 import { createHmac } from 'node:crypto';
 import { getSupabase } from '@/lib/supabase/public';
 import { pushNewLead } from '@/lib/push';
-import { esc, notifyTeam } from '@/lib/telegram';
-import { site } from '@/lib/site';
+import { pushLines } from '@/lib/push-text';
 import { mapMetaLead, type MetaLead } from '@/lib/meta-lead-map';
 
 /**
@@ -88,22 +87,17 @@ async function saveLead(lead: MetaLead, formName: string | undefined): Promise<b
   if (!result?.inserted) return false;
 
   if (Date.now() - new Date(row.created_at).getTime() < NOTIFY_WITHIN_MS) {
-    const where = row.location ? ` · ${row.location}` : '';
-    const { repeat } = await pushNewLead(
-      { title: '📣 Nova prijava vlasnika (Meta)', body: `${row.name || 'Bez imena'}${where}` },
+    await pushNewLead(
+      {
+        title: '📣 Nova prijava vlasnika · reklama',
+        body: pushLines(
+          `👤 ${row.name || 'Bez imena'}`,
+          row.location && `📍 ${row.location}`,
+          row.phone && `📞 ${row.phone}`,
+          row.campaign && `🎯 ${row.campaign}`
+        ),
+      },
       { phone: row.phone, email: row.email }
-    );
-    await notifyTeam(
-      [
-        ...(repeat ? ['🔁 <i>Ista osoba se već javila ovih dana – vidi karticu u Sandučetu</i>'] : []),
-        '📣 <b>Nova prijava vlasnika (Meta reklama)</b>',
-        `👤 ${esc(row.name || '—')}`,
-        `📞 ${esc(row.phone || '—')}`,
-        ...(row.location ? [`📍 ${esc(row.location)}`] : []),
-        ...(row.campaign ? [`🎯 ${esc(row.campaign)}`] : []),
-        '',
-        `<a href="${site.url}/admin/sanduce">Otvorite Sanduče</a>`,
-      ].join('\n')
     );
   }
   return true;

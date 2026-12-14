@@ -12,7 +12,9 @@ visits, then publishes the house in the admin panel. Business model: free listin
 booking** brought by Vikendly.
 
 Live: Vercel (auto-deploys `main` from GitHub `REXOMANIJA/Vikendly`). Database + storage + auth:
-Supabase. Alerts: Telegram bot @VikendlyBot.
+Supabase. Alerts: new requests/applications/reviews = push to the team's phones (`lib/push.ts`,
+text helpers `lib/push-text.ts`); Telegram bot @VikendlyBot = **only site errors** (`lib/error-alert.ts`,
+owner's decision 14 Dec 2026).
 
 ## Working with the owner (the user)
 
@@ -63,7 +65,7 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
   homepage pick, new house, group fit and a daily shuffle. Homepage "Izdvojeno" keeps the admin's order.
 - `lib/pricing.ts` + `lib/booking.ts` – **all price and request rules, shared by browser and server**
   (the server recalculates every price). `lib/actions.ts` – public form actions (booking request,
-  owner application) with rate limits (`lib/notify.ts`) and Telegram alerts.
+  owner application) with rate limits (`lib/notify.ts`) and phone notifications (`pushNewLead`).
 - `components/house/PriceCalculator.tsx` – booking box. `components/search/SearchFilters.tsx` – filter
   bar. `components/admin/HouseForm.tsx` + `UnitsEditor.tsx`, `PartyPricesEditor.tsx`, `GroupPricesEditor.tsx`.
 - Amenities ("Šta kuća ima"): catalogue, groups and order in `lib/amenities.ts`, icons in

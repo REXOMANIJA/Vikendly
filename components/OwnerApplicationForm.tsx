@@ -13,7 +13,7 @@ const labelClass = 'block text-sm font-medium text-text mb-1.5';
 
 /**
  * "Prijavite svoju kuću" form, used on the homepage and on /za-vlasnike.
- * Saved to Supabase (table owner_applications) and sent to the team's Telegram (lib/actions.ts).
+ * Saved to Supabase (table owner_applications) and sent to the team's phones (lib/actions.ts → lib/push.ts).
  */
 export default function OwnerApplicationForm({
   idPrefix = 'owner',

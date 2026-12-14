@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { headers } from 'next/headers';
 import { getSupabase } from '@/lib/supabase/public';
 
-// Telegram messages live in lib/telegram.ts (also used for error alerts)
-export { notifyTeam, esc } from '@/lib/telegram';
+// Telegram (lib/telegram.ts) is only used for site errors (lib/error-alert.ts); new requests and
+// applications go to the team's phones (lib/push.ts).
 
 /**
  * Per-visitor limit: false once this visitor has sent `max` forms of this kind within

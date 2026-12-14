@@ -16,6 +16,11 @@ self.addEventListener('push', (event) => {
       body: data.body || '',
       icon: '/tim/icon-192.png',
       badge: '/tim/badge-96.png',
+      // Android: big picture under the text (e.g. the house of a new request)
+      image: data.image || undefined,
+      lang: 'sr',
+      timestamp: Date.now(),
+      vibrate: [120, 60, 120],
       tag: data.tag || undefined,
       renotify: !!data.tag,
       data: { url: data.url || '/admin/sanduce' },

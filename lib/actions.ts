@@ -6,12 +6,13 @@ import { checkSelection, quoteSelection, type Selection } from '@/lib/booking';
 import { stayMinNights } from '@/lib/pricing';
 import { after } from 'next/server';
 import { formatDate, formatStay, parseDateParam } from '@/lib/dates';
-import { esc, notifyTeam, withinRateLimit } from '@/lib/notify';
+import { withinRateLimit } from '@/lib/notify';
 import { site } from '@/lib/site';
 import { pushNewLead } from '@/lib/push';
+import { clip, noci, osobe, pushLines } from '@/lib/push-text';
 
-/** Telegram line for someone who already wrote in the last 7 days (no second phone notification) */
-const REPEAT = '🔁 <i>Ista osoba se već javila ovih dana – vidi karticu u Sandučetu</i>';
+// New requests and applications reach the team as phone notifications (Vikendly Tim, lib/push.ts).
+// Telegram is only used for site errors (lib/error-alert.ts).
 
 export type OwnerApplicationResult = { ok: true } | { ok: false; error: 'invalid' | 'tooMany' | 'server' };
 
@@ -62,21 +63,17 @@ export async function submitOwnerApplication(formData: FormData): Promise<OwnerA
 
   // Sent after the visitor already got the "thank you" answer, so it never slows the form down
   after(async () => {
-    const { repeat } = await pushNewLead(
-      { title: '🏠 Nova prijava vlasnika', body: `${values.name} · ${values.location}` },
+    await pushNewLead(
+      {
+        title: '🏠 Nova prijava vlasnika',
+        body: pushLines(
+          `👤 ${values.name}`,
+          `📍 ${values.location}`,
+          `📞 ${values.phone}`,
+          values.description && `💬 ${clip(values.description, 140)}`
+        ),
+      },
       { phone: values.phone }
-    );
-    await notifyTeam(
-      [
-        ...(repeat ? [REPEAT] : []),
-        '🏠 <b>Nova prijava vlasnika</b>',
-        `👤 ${esc(values.name)}`,
-        `📞 ${esc(values.phone)}`,
-        `📍 ${esc(values.location)}`,
-        `💬 ${esc(values.description.slice(0, 600)) || '(bez opisa – kratka prijava)'}`,
-        '',
-        `<a href="${site.url}/admin/sanduce">Otvorite Sanduče</a>`,
-      ].join('\n')
     );
   });
   return { ok: true };
@@ -106,15 +103,6 @@ export type BookingRequestResult =
     };
 
 const MAX_NIGHTS = 60;
-
-/** Serbian plural for Telegram messages: 1 osoba, 2 osobe, 5 osoba, 21 osoba, 22 osobe */
-const osobe = (n: number) => {
-  const last = n % 10;
-  const lastTwo = n % 100;
-  if (last === 1 && lastTwo !== 11) return `${n} osoba`;
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} osobe`;
-  return `${n} osoba`;
-};
 
 /** Today's date in Serbia ("yyyy-MM-dd"), whatever timezone the server runs in */
 const todayInSerbia = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Belgrade' });
@@ -210,38 +198,29 @@ export async function submitBookingRequest(input: BookingRequestInput): Promise<
   }
 
   after(async () => {
-    const when = quote.partyOnly ? `žurka ${formatDate(checkIn, 'sr')}` : formatStay(checkIn, checkOut, 'sr');
-    const { repeat } = await pushNewLead(
-      { title: `🏡 Novi upit: ${house.name}`, body: `${name} · ${when} · €${Math.round(quote.total)}` },
+    // Which parts were asked for, only when the listing has units ("Brvnara + Letnjikovac")
+    const parts = quote.lines.map((l) => l.bookable.name).filter(Boolean);
+    const people = [
+      quote.guests ? `${osobe(quote.guests)}${quote.partyOnly ? '' : ' za noćenje'}` : '',
+      quote.partyGuests ? `žurka ${osobe(quote.partyGuests)}` : '',
+    ].filter(Boolean);
+    const cover = house.photos[0];
+    await pushNewLead(
+      {
+        title: `🏡 Novi upit · ${house.name}`,
+        body: pushLines(
+          quote.partyOnly
+            ? `🎉 Žurka ${formatDate(checkIn, 'sr')}`
+            : `📅 ${formatStay(checkIn, checkOut, 'sr')} · ${noci(quote.nights)}`,
+          `👥 ${people.join(' + ')}${parts.length ? ` · ${parts.join(' + ')}` : ''}`,
+          `💶 €${Math.round(quote.total)}${quote.partyOnRequest ? ' + žurka po dogovoru' : ''}`,
+          `👤 ${name} · ${phone}`,
+          message && `💬 ${clip(message, 120)}`
+        ),
+        // Big picture of the house on Android (iPhone shows text only)
+        image: cover ? new URL(cover, site.url).href : undefined,
+      },
       { phone, email }
-    );
-    await notifyTeam(
-      [
-        ...(repeat ? [REPEAT] : []),
-        `🏡 <b>Novi upit: ${esc(house.name)}</b>`,
-        quote.partyOnly
-          ? `📅 Žurka: ${formatDate(checkIn, 'sr')}`
-          : `📅 ${formatStay(checkIn, checkOut, 'sr')} (${quote.nights} ${quote.nights === 1 ? 'noć' : 'noći'})`,
-        ...quote.lines.map((l) => {
-          if (l.bookable.partyOnly) {
-            const price = l.party === null ? 'cena po dogovoru' : `€${Math.round(l.party)}`;
-            return `🎉 ${esc(l.bookable.name)}: žurka, ${osobe(l.partyGuests)} · ${price}`;
-          }
-          const what = l.bookable.name ? `🏠 ${esc(l.bookable.name)}: ` : '👥 ';
-          // Priced by day: the number is everyone there that day (up to the beds sleep over)
-          const people = l.bookable.dayPricing
-            ? `${osobe(l.guests)} tog dana (spava do ${l.bookable.capacity})`
-            : `${osobe(l.guests)} za noćenje`;
-          return `${what}${people} · €${Math.round(l.total)}`;
-        }),
-        `💶 Ukupno: €${Math.round(quote.total)}${quote.partyOnRequest ? ' + žurka po dogovoru' : ''}`,
-        `👤 ${esc(name)}`,
-        `📞 ${esc(phone)}`,
-        ...(email ? [`✉️ ${esc(email)}`] : []),
-        ...(message ? [`💬 ${esc(message.slice(0, 600))}`] : []),
-        '',
-        `<a href="${site.url}/admin/sanduce">Otvorite Sanduče</a>`,
-      ].join('\n')
     );
   });
   return { ok: true };
@@ -302,20 +281,17 @@ export async function submitAidRequest(input: {
 
   after(async () => {
     await pushNewLead(
-      { title: '🤝 Barič: traže smeštaj', body: `${name} · ${osobe(people)}${placeTitle ? ` · ${placeTitle}` : ''}`, url: '/admin/pomoc' },
+      {
+        title: '🤝 Barič · traže smeštaj',
+        body: pushLines(
+          `👥 ${osobe(people)}`,
+          `🏠 ${placeTitle || 'Bilo koji smeštaj'}`,
+          `👤 ${name} · ${phone}`,
+          message && `💬 ${clip(message, 120)}`
+        ),
+        url: '/admin/pomoc',
+      },
       { phone }
-    );
-    await notifyTeam(
-      [
-        '🤝 <b>Pomoć Barič: traže smeštaj</b>',
-        `👥 ${osobe(people)}`,
-        `🏠 ${placeTitle ? esc(placeTitle) : 'Bilo koji smeštaj'}`,
-        `👤 ${esc(name)}`,
-        `📞 ${esc(phone)}`,
-        ...(message ? [`💬 ${esc(message.slice(0, 600))}`] : []),
-        '',
-        `<a href="${site.url}/admin/pomoc">Otvorite Pomoć u adminu</a>`,
-      ].join('\n')
     );
   });
   return { ok: true };
@@ -360,20 +336,16 @@ export async function submitAidOffer(input: {
 
   after(async () => {
     await pushNewLead(
-      { title: '🤝 Barič: nude smeštaj', body: `${name} · ${location} · ${osobe(capacity)}` },
+      {
+        title: '🤝 Barič · nude besplatan smeštaj',
+        body: pushLines(
+          `👥 Za ${osobe(capacity)}`,
+          `📍 ${location}`,
+          `👤 ${name} · ${phone}`,
+          about && `💬 ${clip(about, 120)}`
+        ),
+      },
       { phone }
-    );
-    await notifyTeam(
-      [
-        '🤝 <b>Pomoć Barič: nude besplatan smeštaj</b>',
-        `👥 Za ${osobe(capacity)}`,
-        `📍 ${esc(location)}`,
-        `👤 ${esc(name)}`,
-        `📞 ${esc(phone)}`,
-        ...(about ? [`💬 ${esc(about.slice(0, 600))}`] : []),
-        '',
-        `<a href="${site.url}/admin/pomoc">Dodajte ga u adminu → Pomoć Barič</a>`,
-      ].join('\n')
     );
   });
   return { ok: true };
@@ -413,16 +385,15 @@ export async function submitReview(input: {
   if (data !== true) return { ok: false, error: 'used' };
 
   after(async () => {
-    await pushNewLead({ title: `⭐ Nova ocena: ${'★'.repeat(rating)}`, body: comment.slice(0, 120) || name || 'Gost je ostavio ocenu', url: '/admin/ocene' });
-    await notifyTeam(
-      [
-        `⭐ <b>Nova ocena gosta: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</b>`,
-        ...(name ? [`👤 ${esc(name)}`] : []),
-        ...(comment ? [`💬 ${esc(comment.slice(0, 600))}`] : []),
-        '',
-        `<a href="${site.url}/admin/ocene">Odobrite je u adminu</a>`,
-      ].join('\n')
-    );
+    await pushNewLead({
+      title: `⭐ Nova ocena · ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`,
+      body: pushLines(
+        name && `👤 ${name}`,
+        comment ? `💬 ${clip(comment, 160)}` : 'Gost je ostavio ocenu bez komentara',
+        '👉 Odobrite je u adminu → Ocene'
+      ),
+      url: '/admin/ocene',
+    });
   });
   return { ok: true };
 }

@@ -18,6 +18,8 @@ export type PushMessage = {
   url: string;
   /** Same tag = replaces the older notification instead of stacking */
   tag?: string;
+  /** Full address of a picture shown big under the text (Android only) */
+  image?: string;
 };
 
 function configured(): boolean {
