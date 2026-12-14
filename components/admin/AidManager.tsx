@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, EyeOff, ExternalLink, Globe, ImagePlus, Loader2, MapPin, Pencil, PhoneCall, Plus, Trash2, Users } from 'lucide-react';
+import { Camera, Check, Download, EyeOff, ExternalLink, Globe, Share2, X, ImagePlus, Loader2, MapPin, Pencil, PhoneCall, Plus, Trash2, Users } from 'lucide-react';
 import {
   addAidRequest, deleteAidPlace, deleteAidRequest, saveAidPlace, setAidRequestPublic, updateAidRequest,
   type AidPlaceInput, type AidRequestInput,
@@ -457,6 +457,7 @@ function AidRequestRow({
             <Globe className="size-3.5" aria-hidden /> {r.is_public ? 'Izmenite na sajtu' : 'Prikažite na sajtu'}
           </button>
         )}
+        {migrated && <StoryButton id={r.id} name={r.public_name || firstName} />}
         <button type="button" disabled={pending}
           onClick={() => confirm(`Obrisati upit (${r.name})?`) && run(() => deleteAidRequest(r.id))}
           className="rounded-full px-3 py-1.5 text-xs font-semibold text-accent-dark ring-1 ring-accent/30 hover:bg-accent/10 disabled:opacity-60">
@@ -534,5 +535,83 @@ function PublicFields({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * "Story za Instagram": the picture is made on the server (app/admin/pomoc-story/[id]), then
+ * "Podelite" opens the phone's share menu (Instagram, WhatsApp…) or it is saved on a computer.
+ * Two taps on purpose: phones only allow sharing right after a tap, not after waiting for a download.
+ */
+function StoryButton({ id, name }: { id: string; name: string }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [file, setFile] = useState<File | null>(null);
+  const [url, setUrl] = useState('');
+  const fileName = `story-${(name || 'upit').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}.png`;
+
+  const make = async () => {
+    setState('loading');
+    try {
+      const res = await fetch(`/admin/pomoc-story/${id}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      setFile(new File([blob], fileName, { type: 'image/png' }));
+      setUrl(URL.createObjectURL(blob));
+      setState('ready');
+    } catch {
+      setState('error');
+    }
+  };
+
+  const close = () => {
+    if (url) URL.revokeObjectURL(url);
+    setUrl('');
+    setFile(null);
+    setState('idle');
+  };
+
+  const canShare = typeof navigator !== 'undefined' && !!file && !!navigator.canShare?.({ files: [file] });
+  const share = async () => {
+    if (!file) return;
+    try {
+      await navigator.share({ files: [file] });
+    } catch {
+      /* closed the share menu */
+    }
+  };
+
+  return (
+    <>
+      <button type="button" onClick={make} disabled={state === 'loading'}
+        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-accent-dark ring-1 ring-accent/40 hover:bg-accent/10 disabled:opacity-60">
+        {state === 'loading' ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Camera className="size-3.5" aria-hidden />}
+        {state === 'error' ? 'Story nije uspeo – probajte ponovo' : 'Story za Instagram'}
+      </button>
+      {state === 'ready' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Story za Instagram">
+          <div className="flex max-h-full w-full max-w-sm flex-col gap-3 rounded-2xl bg-white p-4">
+            <div className="flex items-center justify-between">
+              <p className="font-semibold text-primary">Story je spreman</p>
+              <button type="button" onClick={close} aria-label="Zatvorite" className="rounded-lg p-1.5 text-text/60 hover:bg-gray-100">
+                <X className="size-5" aria-hidden />
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt="Story" className="mx-auto max-h-[55vh] w-auto rounded-xl ring-1 ring-gray-200" />
+            {canShare && (
+              <button type="button" onClick={share} className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-dark px-4 py-3 font-semibold text-white hover:bg-primary">
+                <Share2 className="size-5" aria-hidden /> Podelite (Instagram, WhatsApp…)
+              </button>
+            )}
+            <a href={url} download={fileName} className="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-medium text-primary ring-1 ring-primary/20 hover:bg-sand">
+              <Download className="size-4" aria-hidden /> Sačuvajte sliku
+            </a>
+            <p className="text-xs text-text/60">
+              Na Instagramu preko isprekidanog okvira stavite nalepnicu „Link“ sa vikendly.com/pomoc-baric. Na slici su samo ime, broj osoba, mesto i opis za sajt.
+            </p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

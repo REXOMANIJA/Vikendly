@@ -24,6 +24,8 @@ const securityHeaders = [
 const nextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
   poweredByHeader: false,
+  // Fonts read from disk for the Instagram story images in admin (lib/aid-story.tsx)
+  outputFileTracingIncludes: { '/admin/pomoc-story/[id]': ['./assets/fonts/**'] },
   async redirects() {
     return [
       // Serbian pages have no /sr prefix any more (vikendly.com/kuce/…); old /sr/… links are

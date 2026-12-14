@@ -10,7 +10,7 @@ P2 = can come after launch
 
 ## Open – to do next
 
-**Pomoć za Barič (14 Dec 2026):** page /pomoc-baric built (free places, requests without dates, offer form, admin → Pomoć Barič). Owner must run migration 0065, then add places in admin. When it's over: set `AID.active = false` in lib/aid.ts (hides the strip and homepage section; the page stays). **Requests on the site (0068, written 14 Dec – not yet run):** "Traže smeštaj" cards on the page (first name, people, area, team-written text; never phone), "Mogu da pomognem" fills the offer form; admin can add a request taken by phone and switch each request on/off the site. The first phone request is in 0068b_dijana_lokalno.sql (local only, never commit).
+**Pomoć za Barič (14 Dec 2026):** page /pomoc-baric built (free places, requests without dates, offer form, admin → Pomoć Barič). Owner must run migration 0065, then add places in admin. When it's over: set `AID.active = false` in lib/aid.ts (hides the strip and homepage section; the page stays). **Requests on the site (0068, written 14 Dec – not yet run):** "Traže smeštaj" cards on the page (first name, people, area, team-written text; never phone), "Mogu da pomognem" fills the offer form; admin can add a request taken by phone and switch each request on/off the site. The first phone request is in 0068b_dijana_lokalno.sql (local only, never commit). **Story za Instagram (14 Dec):** button on each request in admin → Pomoć Barič makes a 1080×1920 PNG (app/admin/pomoc-story/[id], lib/aid-story.tsx, fonts in assets/fonts) and opens the phone share menu; only public fields are used.
 
 ### Needs content or a decision from the owner (ask before building)
 
