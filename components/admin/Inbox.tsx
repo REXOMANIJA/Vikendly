@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import ContactCard, { isOpen, hasNew } from '@/components/admin/ContactCard';
+import ContactCard, { isOpen } from '@/components/admin/ContactCard';
 import type { Inbox as InboxData } from '@/lib/inbox-data';
 import { slugify } from '@/lib/slug';
 import { dayKey } from '@/lib/admin-format';
@@ -12,8 +12,8 @@ type Filter = 'open' | 'mine' | 'nobody' | 'due' | 'all';
 const normalize = (text: string) => slugify(text).replace(/-/g, ' ');
 
 /**
- * The team inbox: one card per person who wrote (guests and owners). Overdue "call again"
- * first, then people with something new, then the latest activity.
+ * The team inbox: one card per person who wrote (guests and owners), always the latest
+ * first – a card never moves down just because someone called them.
  */
 export default function Inbox({ data, nowIso, focus }: { data: InboxData; nowIso: string; focus?: string }) {
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -36,11 +36,10 @@ export default function Inbox({ data, nowIso, focus }: { data: InboxData; nowIso
     { value: 'all', label: 'Sve' },
   ];
 
-  const sorted = useMemo(() => {
-    const rank = (c: InboxData['contacts'][number]) =>
-      c.next_call_at && new Date(c.next_call_at) <= now ? 0 : hasNew(c) ? 1 : 2;
-    return [...data.contacts].sort((a, b) => rank(a) - rank(b) || b.last_seen_at.localeCompare(a.last_seen_at));
-  }, [data.contacts, now]);
+  const sorted = useMemo(
+    () => [...data.contacts].sort((a, b) => b.last_seen_at.localeCompare(a.last_seen_at)),
+    [data.contacts]
+  );
 
   const visible = useMemo(() => {
     const words = normalize(query).split(' ').filter(Boolean);

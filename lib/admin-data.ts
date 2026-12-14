@@ -152,6 +152,11 @@ export type OwnerApplication = {
   /** Meta campaign / ad name */
   campaign?: string | null;
   email?: string | null;
+  /** Hidden from Sanduče (migration 0066: everything before the clean start) */
+  archived_at?: string | null;
+  /** Same person applied again within 7 days: no new row, just this time and a count (0066) */
+  repeated_at?: string | null;
+  repeat_count?: number;
 };
 
 export type BookingRequest = {
@@ -281,10 +286,16 @@ export async function countNewBookingRequests(): Promise<number> {
 /** Number of owner applications nobody has handled yet (shown in the admin menu) */
 export async function countNewOwnerApplications(): Promise<number> {
   const supabase = await createAdminClient();
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from('owner_applications')
     .select('id', { count: 'exact', head: true })
-    .eq('status', 'new');
+    .eq('status', 'new')
+    .is('archived_at', null);
+  if (error) {
+    // Before migration 0066 (no archived_at yet)
+    const old = await supabase.from('owner_applications').select('id', { count: 'exact', head: true }).eq('status', 'new');
+    return old.count ?? 0;
+  }
   return count ?? 0;
 }
 

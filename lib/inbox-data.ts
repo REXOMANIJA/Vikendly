@@ -71,16 +71,17 @@ export async function getInbox(): Promise<Inbox | null> {
     return virtual;
   };
   for (const b of bookings) cardFor(b).bookings.push(b);
-  for (const a of applications) cardFor(a).applications.push(a);
+  // Archived applications (migration 0066: the clean start) stay only in Prijave vlasnika
+  for (const a of applications) if (!a.archived_at) cardFor(a).applications.push(a);
 
-  // "Last seen" = when they last wrote, not when a lead was imported from Meta
+  // "Last seen" = when they last wrote (or applied again), not when a lead was imported from Meta
   for (const c of byId.values()) {
-    const times = [...c.bookings, ...c.applications].map((i) => i.created_at);
+    const times = [...c.bookings.map((b) => b.created_at), ...c.applications.map((a) => a.repeated_at ?? a.created_at)];
     if (times.length) c.last_seen_at = times.reduce((a, b) => (a > b ? a : b));
   }
 
   return {
-    contacts: [...byId.values()].filter((c) => c.bookings.length + c.applications.length > 0 || c.notes.length > 0),
+    contacts: [...byId.values()].filter((c) => c.bookings.length + c.applications.length > 0),
     team: (teamRes.data as TeamMember[] | null) ?? [],
     me: userRes.data.user?.id ?? '',
   };

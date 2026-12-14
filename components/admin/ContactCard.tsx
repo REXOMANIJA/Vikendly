@@ -96,6 +96,10 @@ export default function ContactCard({
   ].sort((x, y) => y.at.localeCompare(x.at));
   const latest = items[0];
   const older = items.slice(1);
+  // Applied again within 7 days (0066): counted on the application, not a second row
+  const times = items.length + contact.applications.reduce((n, a) => n + (a.repeat_count ?? 0), 0);
+  // Owner cards show the number right away, without opening the card
+  const phoneOnTop = contact.applications.length > 0 && !!contact.phone;
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, undo: () => void) =>
     startTransition(async () => {
@@ -174,8 +178,8 @@ export default function ContactCard({
             {contact.applications.some((a) => a.source === 'meta') && (
               <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-900">Meta</span>
             )}
-            {items.length > 1 && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">javio se {items.length}×</span>
+            {times > 1 && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">javio se {times}×</span>
             )}
           </span>
           <span className="mt-0.5 block truncate text-sm text-text/75">{summary}</span>
@@ -197,9 +201,11 @@ export default function ContactCard({
         <ChevronDown className={`mt-2 size-5 shrink-0 text-text/40 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
 
+      {phoneOnTop && <PhoneLinks phone={contact.phone!} className="-mt-1 px-4 pb-4 pl-[4.25rem]" />}
+
       {open && (
         <div className="space-y-4 border-t border-primary/10 bg-background/40 p-4">
-          {contact.phone && <PhoneLinks phone={contact.phone} />}
+          {contact.phone && !phoneOnTop && <PhoneLinks phone={contact.phone} />}
 
           {contact.virtual ? (
             <p className="text-sm text-text/70">Broj telefona nije prepoznat, pa ova osoba nema karticu za dodelu i beleške.</p>
