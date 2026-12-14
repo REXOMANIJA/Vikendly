@@ -3,9 +3,9 @@ import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HandHeart, House as HouseIcon, MapPin, Phone, Users } from 'lucide-react';
 import { localizedAlternates } from '@/lib/seo';
-import { getAidPlaces } from '@/lib/aid';
+import { AID, getAidPlaces } from '@/lib/aid';
 import { isVector } from '@/lib/images';
-import { phoneDigits, site } from '@/lib/site';
+import { phoneDigits } from '@/lib/site';
 import type { Locale } from '@/i18n/routing';
 import { AidOfferForm, AidRequestForm } from '@/components/aid/AidForms';
 import { ASK_HASH } from '@/lib/aid-shared';
@@ -49,8 +49,8 @@ export default async function HelpPage({ params }: { params: Promise<{ locale: s
           <a href="#nudim" className="rounded-xl border-2 border-white/70 px-6 py-3 text-center font-semibold text-white hover:bg-white/10">
             {t('offerButton')}
           </a>
-          <a href={`tel:${phoneDigits(site.phone)}`} className="inline-flex items-center justify-center gap-2 px-2 py-3 font-medium text-white/90 hover:text-white">
-            <Phone className="size-4" aria-hidden /> {t('call', { phone: site.phone })}
+          <a href={`tel:${phoneDigits(AID.phone)}`} className="inline-flex items-center justify-center gap-2 px-2 py-3 font-medium text-white/90 hover:text-white">
+            <Phone className="size-4" aria-hidden /> {t('call', { phone: AID.phone })}
           </a>
         </div>
       </section>

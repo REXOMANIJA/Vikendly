@@ -8,6 +8,8 @@ import { getSupabase } from '@/lib/supabase/public';
 export const AID = {
   /** Shows the strip on top of every page and the section on the homepage. false = hidden. */
   active: true,
+  /** Who to call when it is urgent (owner's own number, 14 Dec 2026), shown on /pomoc-baric */
+  phone: '+381 64 477 3663',
 };
 
 export type AidPlace = {
