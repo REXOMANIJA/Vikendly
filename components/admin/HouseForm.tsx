@@ -96,7 +96,8 @@ function specialRows(h: AdminHouse): SpecialRow[] {
   for (const s of h.special_prices) {
     const id = [s.label, s.first_night, s.last_night, s.min_nights ?? ''].join('|');
     const row = rows.get(id) ?? {
-      key: crypto.randomUUID(),
+      // Saved rows get a fixed key, so the server and the browser draw the same form
+      key: `saved-${rows.size}`,
       label: s.label,
       first_night: s.first_night,
       last_night: s.last_night,
@@ -159,8 +160,9 @@ function fromHouse(house: AdminHouse): FormState {
 }
 
 /** Party level or group price from the database → editable row */
-const priceRow = (p: { max_guests: number; weekday_price: number; weekend_price: number }): PartyPriceRow => ({
-  key: crypto.randomUUID(),
+const priceRow = (p: { max_guests: number; weekday_price: number; weekend_price: number }, i: number): PartyPriceRow => ({
+  // Fixed key (not random), so the server and the browser draw the same form
+  key: `saved-${i}`,
   max_guests: String(p.max_guests),
   weekday_price: String(p.weekday_price),
   weekend_price: String(p.weekend_price),
