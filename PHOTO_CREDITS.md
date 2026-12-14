@@ -303,3 +303,14 @@ Resized to at most 1600 px. In `public/images/places/`.
 | vrnjacka-banja-park.jpg | Katarina Z | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Vrnjacka_banja%2C_park.jpg |
 | vrsacka-kula.jpg | CrniBombarder!!! | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vr%C5%A1a%C4%8Dka_kula_posle_obnove1.jpg |
 | zagajicka-brda.jpg | Svjetlopis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D0%B3%D0%B0%D1%98%D0%B8%D1%87%D0%BA%D0%B0_%D0%B1%D1%80%D0%B4%D0%B0_2025.jpg |
+
+## Places close to houses (migration 0064)
+
+Chosen by the owner on 14 Dec 2026 from Wikimedia Commons. Web-sized (1920 px wide, Lipovička šuma 960 px),
+in `public/images/places/`. Devojački Bunar: the photo is a lake in the Deliblato Sands near Alibunar, not the resort itself.
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| devojacki-bunar.jpg | Petkovic Boris | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Jezero,_Deliblatska_pe%C5%A1%C4%8Dara,_Alibunar.jpg |
+| lipovicka-suma.jpg | Mickey Mystique | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Lipovi%C4%8Dka_%C5%A1uma,_%C5%A0uma,_15.JPG |
+| sotsko-jezero.jpg | Jovancavic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sotsko_jezero,Sid.jpg |
