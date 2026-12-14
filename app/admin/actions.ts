@@ -1213,6 +1213,68 @@ export async function deleteAidPlace(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
+const aidPublicMissing = (message: string) =>
+  /area|public|column/i.test(message) ? 'Prvo pokrenite migraciju 0068 u Supabase-u.' : aidMissing(message);
+
+export type AidRequestInput = {
+  name: string;
+  phone: string;
+  people: number;
+  area: string;
+  message: string;
+  is_public: boolean;
+  public_name: string;
+  public_text: string;
+};
+
+/** A request the team took by phone (needs migration 0068) */
+export async function addAidRequest(input: AidRequestInput): Promise<ActionResult> {
+  await requireAdmin();
+  const name = input.name.trim();
+  const phone = input.phone.trim();
+  const people = Math.floor(Number(input.people));
+  if (name.length < 2 || name.length > 120) return { ok: false, error: 'Unesite ime.' };
+  if (phone.replace(/\D/g, '').length < 6 || phone.length > 40) return { ok: false, error: 'Unesite telefon.' };
+  if (!(people >= 1 && people <= 50)) return { ok: false, error: 'Broj osoba mora biti od 1 do 50.' };
+  if (input.area.trim().length > 200 || input.message.trim().length > 2000) return { ok: false, error: 'Tekst je predugačak.' };
+  if (input.public_name.trim().length > 60 || input.public_text.trim().length > 600) return { ok: false, error: 'Tekst za sajt je predugačak (ime do 60, opis do 600 znakova).' };
+  const supabase = await createAdminClient();
+  const { error } = await supabase.from('aid_requests').insert({
+    name, phone, people,
+    area: input.area.trim(),
+    message: input.message.trim() || null,
+    status: 'contacted',
+    note: 'Upit primljen telefonom.',
+    is_public: input.is_public,
+    wants_public: input.is_public,
+    public_name: input.public_name.trim(),
+    public_text: input.public_text.trim(),
+  });
+  if (error) return { ok: false, error: `Čuvanje nije uspelo: ${aidPublicMissing(error.message)}` };
+  if (input.is_public) refreshPublicSite();
+  revalidatePath('/admin', 'layout');
+  return { ok: true };
+}
+
+/** Show a request on /pomoc-baric (first name, area, short text – never phone or surname) */
+export async function setAidRequestPublic(
+  id: string,
+  change: { is_public: boolean; public_name: string; public_text: string; area: string }
+): Promise<ActionResult> {
+  await requireAdmin();
+  if (change.public_name.trim().length > 60 || change.public_text.trim().length > 600 || change.area.trim().length > 200)
+    return { ok: false, error: 'Tekst za sajt je predugačak (ime do 60, mesto do 200, opis do 600 znakova).' };
+  const supabase = await createAdminClient();
+  const { error } = await supabase
+    .from('aid_requests')
+    .update({ is_public: change.is_public, public_name: change.public_name.trim(), public_text: change.public_text.trim(), area: change.area.trim() })
+    .eq('id', id);
+  if (error) return { ok: false, error: aidPublicMissing(error.message) };
+  refreshPublicSite();
+  revalidatePath('/admin', 'layout');
+  return { ok: true };
+}
+
 export async function updateAidRequest(
   id: string,
   change: { status?: 'new' | 'contacted' | 'placed' | 'closed'; note?: string }
@@ -1230,6 +1292,8 @@ export async function updateAidRequest(
   const supabase = await createAdminClient();
   const { error } = await supabase.from('aid_requests').update(fields).eq('id', id);
   if (error) return { ok: false, error: aidMissing(error.message) };
+  // A public request that got a place leaves the site
+  if (fields.status) refreshPublicSite();
   revalidatePath('/admin', 'layout');
   return { ok: true };
 }
@@ -1239,6 +1303,7 @@ export async function deleteAidRequest(id: string): Promise<ActionResult> {
   const supabase = await createAdminClient();
   const { error } = await supabase.from('aid_requests').delete().eq('id', id);
   if (error) return { ok: false, error: aidMissing(error.message) };
+  refreshPublicSite();
   revalidatePath('/admin', 'layout');
   return { ok: true };
 }

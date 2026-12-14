@@ -1075,7 +1075,18 @@
       "errorInvalid": "Please check the fields: name, phone and number of people are required.",
       "errorTooMany": "You sent several messages in a short time. Please call us.",
       "errorServer": "Not sent because of an error on our side. Please try again or call us.",
-      "errorReload": "Not sent. Refresh the page and send it again, or call us."
-    }
+      "errorReload": "Not sent. Refresh the page and send it again, or call us.",
+      "area": "Where you need a place (optional)",
+      "areaPlaceholder": "e.g. near Obrenovac, New Belgrade, anywhere",
+      "wantsPublic": "You may show my request on this page (first name, number of people and area only – no surname or phone), so hosts can find me more easily.",
+      "forRequest": "You are offering a place for: {who}",
+      "forRequestClear": "Not for this request"
+    },
+    "requestsTitle": "Looking for a place",
+    "requestsText": "These families still need a roof over their heads. Can you help one of them? Get in touch – we connect you.",
+    "requestsCount": "{count, plural, one {# request} other {# requests}}",
+    "requestPeople": "{count, plural, one {# person} other {# people}}",
+    "requestAnonymous": "A family from Barič",
+    "canHelp": "I can help"
   }
 }

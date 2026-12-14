@@ -58,5 +58,39 @@ export async function getAidPlaces(): Promise<AidPlace[]> {
   return (data as AidPlaceRow[]).map(toAidPlace);
 }
 
+/** A request the team chose to show on the site (migration 0068): never name or phone */
+export type AidPublicRequest = {
+  id: string;
+  name: string;
+  people: number;
+  area: string;
+  text: string;
+  createdAt: string;
+};
+
+/** "Traže smeštaj" on /pomoc-baric; empty before migration 0068 is run */
+export async function getPublicAidRequests(): Promise<AidPublicRequest[]> {
+  if (process.env.NODE_ENV === 'test') return [];
+  const { data, error } = await getSupabase()
+    .from('aid_requests')
+    .select('id, people, area, public_name, public_text, created_at')
+    .eq('is_public', true)
+    .in('status', ['new', 'contacted'])
+    .order('created_at', { ascending: false })
+    .limit(60);
+  if (error) {
+    if (!/aid_requests|column|permission/.test(error.message)) console.error('Aid requests failed:', error.message);
+    return [];
+  }
+  return (data as { id: string; people: number; area: string; public_name: string; public_text: string; created_at: string }[]).map((r) => ({
+    id: r.id,
+    name: r.public_name,
+    people: r.people,
+    area: r.area,
+    text: r.public_text,
+    createdAt: r.created_at,
+  }));
+}
+
 /** Limits shared by the form and the server */
 export const AID_LIMITS = { maxPeople: 50, message: 2000 } as const;

@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, X } from 'lucide-react';
 import { submitAidOffer, submitAidRequest } from '@/lib/actions';
-import { ASK_HASH } from '@/lib/aid-shared';
+import { ASK_HASH, OFFER_HASH } from '@/lib/aid-shared';
 
 const inputClass =
   'w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-text placeholder:text-text/40 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent';
@@ -75,6 +75,8 @@ export function AidRequestForm({ places }: { places: { id: string; label: string
         phone: String(f.get('phone') ?? ''),
         people: Number(f.get('people')),
         message: String(f.get('message') ?? ''),
+        area: String(f.get('area') ?? ''),
+        wantsPublic: f.get('public') === 'on',
         locale,
         website: String(f.get('website') ?? ''),
       });
@@ -115,9 +117,17 @@ export function AidRequestForm({ places }: { places: { id: string; label: string
         </div>
       </div>
       <div>
+        <label htmlFor="aid-need-area" className={labelClass}>{t('area')}</label>
+        <input id="aid-need-area" name="area" maxLength={200} placeholder={t('areaPlaceholder')} className={inputClass} />
+      </div>
+      <div>
         <label htmlFor="aid-need-message" className={labelClass}>{t('message')}</label>
         <textarea id="aid-need-message" name="message" rows={3} maxLength={2000} placeholder={t('messagePlaceholder')} className={`${inputClass} resize-none`} />
       </div>
+      <label className="flex items-start gap-3 rounded-lg bg-background p-3 text-sm text-text/80">
+        <input type="checkbox" name="public" className="mt-0.5 size-4 shrink-0 accent-accent-dark" />
+        <span>{t('wantsPublic')}</span>
+      </label>
       <Problem status={status} />
       <button
         type="submit"
@@ -132,11 +142,27 @@ export function AidRequestForm({ places }: { places: { id: string; label: string
 }
 
 /** "Nudim smeštaj": becomes an owner application marked "Pomoć Barič" in Sanduče */
-export function AidOfferForm() {
+export function AidOfferForm({ requests = [] }: { requests?: { id: string; label: string }[] }) {
   const t = useTranslations('aid.form');
   const tAid = useTranslations('aid');
   const locale = useLocale() === 'en' ? 'en' : 'sr';
   const [status, setStatus] = useState<Status>('idle');
+  const [forId, setForId] = useState('');
+  const forRequest = requests.find((r) => r.id === forId);
+
+  // "Mogu da pomognem" on a request card → this offer is for that family
+  useEffect(() => {
+    const pick = () => {
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      if (!hash.startsWith(`${OFFER_HASH}-`)) return;
+      const id = hash.slice(OFFER_HASH.length + 1);
+      if (requests.some((r) => r.id === id)) setForId(id);
+      document.getElementById(OFFER_HASH)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    pick();
+    window.addEventListener('hashchange', pick);
+    return () => window.removeEventListener('hashchange', pick);
+  }, [requests]);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -149,6 +175,7 @@ export function AidOfferForm() {
         location: String(f.get('location') ?? ''),
         capacity: Number(f.get('capacity')),
         description: String(f.get('description') ?? ''),
+        forRequestId: forId,
         locale,
         website: String(f.get('website') ?? ''),
       });
@@ -163,6 +190,14 @@ export function AidOfferForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <Trap id="aid-offer-website" />
+      {forRequest && (
+        <p className="flex items-start justify-between gap-3 rounded-lg bg-white px-4 py-3 text-sm font-medium text-primary ring-1 ring-accent/40">
+          <span>{t('forRequest', { who: forRequest.label })}</span>
+          <button type="button" onClick={() => setForId('')} aria-label={t('forRequestClear')} className="shrink-0 text-text/50 hover:text-accent-dark">
+            <X className="size-4" aria-hidden />
+          </button>
+        </p>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="aid-offer-name" className={labelClass}>{t('name')}</label>

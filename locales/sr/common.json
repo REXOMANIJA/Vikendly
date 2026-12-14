@@ -1075,7 +1075,18 @@
       "errorInvalid": "Proverite polja: ime, telefon i broj osoba su obavezni.",
       "errorTooMany": "Poslali ste više poruka za kratko vreme. Pozovite nas telefonom.",
       "errorServer": "Poruka nije poslata zbog greške kod nas. Pokušajte ponovo ili nas pozovite.",
-      "errorReload": "Poruka nije poslata. Osvežite stranicu i pošaljite ponovo, ili nas pozovite."
-    }
+      "errorReload": "Poruka nije poslata. Osvežite stranicu i pošaljite ponovo, ili nas pozovite.",
+      "area": "Gde vam treba smeštaj (nije obavezno)",
+      "areaPlaceholder": "npr. blizu Obrenovca, Novi Beograd, bilo gde",
+      "wantsPublic": "Možete da objavite moj upit na ovoj stranici (samo ime, broj osoba i mesto – bez prezimena i telefona), da bi me domaćini lakše našli.",
+      "forRequest": "Nudite smeštaj za: {who}",
+      "forRequestClear": "Ne za ovaj upit"
+    },
+    "requestsTitle": "Traže smeštaj",
+    "requestsText": "Ove porodice još traže krov nad glavom. Možete li da pomognete nekome od njih? Javite nam se – mi vas povezujemo.",
+    "requestsCount": "{count, plural, one {# upit} few {# upita} other {# upita}}",
+    "requestPeople": "{count, plural, one {# osoba} few {# osobe} other {# osoba}}",
+    "requestAnonymous": "Porodica iz Bariča",
+    "canHelp": "Mogu da pomognem"
   }
 }

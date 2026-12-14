@@ -647,6 +647,12 @@ export type AidRequest = {
   status: AidRequestStatus;
   note: string;
   created_at: string;
+  /** Migration 0068 (undefined before it runs) */
+  area?: string;
+  wants_public?: boolean;
+  is_public?: boolean;
+  public_name?: string;
+  public_text?: string;
 };
 
 /** Null before migration 0065 is run */

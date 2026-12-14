@@ -2,9 +2,10 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, EyeOff, ExternalLink, ImagePlus, Loader2, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Check, EyeOff, ExternalLink, Globe, ImagePlus, Loader2, MapPin, Pencil, PhoneCall, Plus, Trash2, Users } from 'lucide-react';
 import {
-  deleteAidPlace, deleteAidRequest, saveAidPlace, updateAidRequest, type AidPlaceInput,
+  addAidRequest, deleteAidPlace, deleteAidRequest, saveAidPlace, setAidRequestPublic, updateAidRequest,
+  type AidPlaceInput, type AidRequestInput,
 } from '@/app/admin/actions';
 import type { AdminAidPlace, AidRequest, AidRequestStatus, OwnerApplication } from '@/lib/admin-data';
 import { createBrowserAdminClient } from '@/lib/supabase/browser';
@@ -47,6 +48,20 @@ export default function AidManager({
   const [uploading, setUploading] = useState(false);
   const [pending, startTransition] = useTransition();
   const [showClosed, setShowClosed] = useState(false);
+  const [adding, setAdding] = useState<AidRequestInput | null>(null);
+  const [addError, setAddError] = useState('');
+
+  const saveRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adding) return;
+    startTransition(async () => {
+      const firstName = adding.name.trim().split(/\s+/)[0] ?? '';
+      const result = await addAidRequest({ ...adding, public_name: adding.public_name.trim() || firstName });
+      if (!result.ok) return setAddError(result.error);
+      setAdding(null);
+      router.refresh();
+    });
+  };
   const fileInput = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -121,10 +136,70 @@ export default function AidManager({
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-2xl font-bold text-primary">Traže smeštaj</h2>
-          <label className="flex items-center gap-2 text-sm text-text/70">
-            <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Prikaži i smeštene / zatvorene
-          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-text/70">
+              <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Prikaži i smeštene / zatvorene
+            </label>
+            {!adding && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAddError('');
+                  setAdding({ name: '', phone: '', people: 1, area: '', message: '', is_public: true, public_name: '', public_text: '' });
+                }}
+                className="inline-flex items-center gap-2 rounded-lg bg-accent-dark px-4 py-2 font-medium text-white hover:bg-primary"
+              >
+                <PhoneCall className="size-4" aria-hidden /> Dodajte upit (telefonom)
+              </button>
+            )}
+          </div>
         </div>
+        {adding && (
+          <form onSubmit={saveRequest} className="mb-4 space-y-4 rounded-2xl bg-white p-5 shadow-sm md:p-6">
+            <h3 className="font-serif text-xl font-bold text-primary">Novi upit – neko je zvao</h3>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label className={label} htmlFor="aidr-name">Ime i prezime</label>
+                <input id="aidr-name" className={input} value={adding.name} maxLength={120}
+                  onChange={(e) => setAdding({ ...adding, name: e.target.value })} />
+              </div>
+              <div>
+                <label className={label} htmlFor="aidr-phone">Telefon</label>
+                <input id="aidr-phone" type="tel" className={input} value={adding.phone} maxLength={40}
+                  onChange={(e) => setAdding({ ...adding, phone: e.target.value })} />
+              </div>
+              <div>
+                <label className={label} htmlFor="aidr-people">Koliko ih je</label>
+                <input id="aidr-people" type="number" min={1} max={50} className={input} value={adding.people}
+                  onChange={(e) => setAdding({ ...adding, people: Number(e.target.value) })} />
+              </div>
+              <div>
+                <label className={label} htmlFor="aidr-area">Gde im treba (mesto, kraj)</label>
+                <input id="aidr-area" className={input} value={adding.area} maxLength={200} placeholder="npr. Novi Beograd, Surčin"
+                  onChange={(e) => setAdding({ ...adding, area: e.target.value })} />
+              </div>
+            </div>
+            <div>
+              <label className={label} htmlFor="aidr-message">Šta su rekli (samo za tim)</label>
+              <textarea id="aidr-message" rows={2} className={input} value={adding.message} maxLength={2000}
+                onChange={(e) => setAdding({ ...adding, message: e.target.value })} />
+            </div>
+            <PublicFields
+              value={adding}
+              fallbackName={adding.name.trim().split(/\s+/)[0] ?? ''}
+              onChange={(v) => setAdding({ ...adding, ...v })}
+            />
+            {addError && <p role="alert" className="rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent-dark">{addError}</p>}
+            <div className="flex gap-3">
+              <button type="submit" disabled={pending} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-white hover:bg-accent-dark disabled:opacity-60">
+                {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />} Sačuvajte
+              </button>
+              <button type="button" onClick={() => setAdding(null)} className="rounded-lg px-4 py-2.5 font-medium text-text/70 hover:bg-gray-100">
+                Odustanite
+              </button>
+            </div>
+          </form>
+        )}
         {visible.length === 0 ? (
           <p className="rounded-2xl bg-white p-5 text-text/60 shadow-sm">Nema otvorenih upita.</p>
         ) : (
@@ -334,7 +409,10 @@ function AidRequestRow({
   run: (action: () => Promise<{ ok: boolean; error?: string }>) => void;
 }) {
   const [note, setNote] = useState(r.note);
+  const [pub, setPub] = useState<{ is_public: boolean; public_name: string; public_text: string; area: string } | null>(null);
   const current = STATUS[r.status];
+  const migrated = r.is_public !== undefined;
+  const firstName = r.name.trim().split(/\s+/)[0] ?? '';
   return (
     <li className="space-y-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -345,9 +423,19 @@ function AidRequestRow({
           <p className="text-sm text-text/60">
             {when(r.created_at)} · {r.place_title || 'Bilo koji smeštaj'}{r.locale === 'en' ? ' · engleski' : ''}
           </p>
+          {r.area && (
+            <p className="inline-flex items-center gap-1 text-sm text-text/80"><MapPin className="size-4 text-accent-dark" aria-hidden /> {r.area}</p>
+          )}
           <PhoneLinks phone={r.phone} className="mt-1" />
         </div>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${current.className}`}>{current.label}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {r.is_public ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-white"><Globe className="size-3.5" aria-hidden /> Na sajtu</span>
+          ) : r.wants_public ? (
+            <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-900">📢 Želi na sajt</span>
+          ) : null}
+          <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${current.className}`}>{current.label}</span>
+        </div>
       </div>
       {r.message && <p className="whitespace-pre-line rounded-lg bg-background p-3 text-sm text-text/85">{r.message}</p>}
       <div className="flex flex-wrap gap-2">
@@ -357,12 +445,48 @@ function AidRequestRow({
             {STATUS[s].label}
           </button>
         ))}
+        {migrated && !pub && (
+          <button type="button" disabled={pending}
+            onClick={() => setPub({
+              is_public: true,
+              public_name: r.public_name || firstName,
+              public_text: r.public_text || r.message || '',
+              area: r.area ?? '',
+            })}
+            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-primary ring-1 ring-primary/30 hover:bg-sand disabled:opacity-60">
+            <Globe className="size-3.5" aria-hidden /> {r.is_public ? 'Izmenite na sajtu' : 'Prikažite na sajtu'}
+          </button>
+        )}
         <button type="button" disabled={pending}
           onClick={() => confirm(`Obrisati upit (${r.name})?`) && run(() => deleteAidRequest(r.id))}
           className="rounded-full px-3 py-1.5 text-xs font-semibold text-accent-dark ring-1 ring-accent/30 hover:bg-accent/10 disabled:opacity-60">
           Obrišite
         </button>
       </div>
+      {pub && (
+        <div className="space-y-3 rounded-xl bg-sand/60 p-4">
+          <div>
+            <label className={label} htmlFor={`aidp-area-${r.id}`}>Gde im treba (mesto, kraj)</label>
+            <input id={`aidp-area-${r.id}`} className={input} value={pub.area} maxLength={200}
+              onChange={(e) => setPub({ ...pub, area: e.target.value })} />
+          </div>
+          <PublicFields value={pub} fallbackName={firstName} onChange={(v) => setPub({ ...pub, ...v })} />
+          <div className="flex gap-2">
+            <button type="button" disabled={pending}
+              onClick={() => run(async () => {
+                const result = await setAidRequestPublic(r.id, { ...pub, public_name: pub.public_name.trim() || firstName });
+                if (result.ok) setPub(null);
+                return result;
+              })}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark disabled:opacity-60">
+              <Check className="size-4" aria-hidden /> Sačuvajte
+            </button>
+            <button type="button" onClick={() => setPub(null)} className="rounded-lg px-3 py-2 text-sm font-medium text-text/70 hover:bg-white">
+              Odustanite
+            </button>
+          </div>
+        </div>
+      )}
       <div className="flex gap-2">
         <input className={`${input} text-sm`} value={note} maxLength={2000} placeholder="Beleška (gde su smešteni, kad zvati ponovo…)"
           onChange={(e) => setNote(e.target.value)} />
@@ -374,5 +498,41 @@ function AidRequestRow({
         )}
       </div>
     </li>
+  );
+}
+
+/** What a request shows on /pomoc-baric: on/off, first name, short text. Never phone or surname. */
+function PublicFields({
+  value, fallbackName, onChange,
+}: {
+  value: { is_public: boolean; public_name: string; public_text: string };
+  fallbackName: string;
+  onChange: (v: { is_public?: boolean; public_name?: string; public_text?: string }) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <label className="flex items-center gap-2 font-medium text-text">
+        <input type="checkbox" checked={value.is_public} onChange={(e) => onChange({ is_public: e.target.checked })} />
+        Prikažite na sajtu („Traže smeštaj“ na stranici Pomoć Barič)
+      </label>
+      {value.is_public && (
+        <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+          <div>
+            <label className={label}>Ime na sajtu</label>
+            <input className={input} value={value.public_name} maxLength={60} placeholder={fallbackName || 'samo ime'}
+              onChange={(e) => onChange({ public_name: e.target.value })} />
+          </div>
+          <div>
+            <label className={label}>Kratak opis na sajtu (do 600 znakova)</label>
+            <textarea rows={2} className={input} value={value.public_text} maxLength={600}
+              placeholder="npr. Majka sa dvoje dece, treba im smeštaj blizu Obrenovca, makar mesec dana."
+              onChange={(e) => onChange({ public_text: e.target.value })} />
+          </div>
+          <p className="text-xs text-text/60 sm:col-span-2">
+            Na sajtu se vide samo ime, broj osoba, mesto i ovaj opis. Telefon, prezime i beleške nikad. Kad označite „Smešten“ ili „Zatvoreno“, upit nestaje sa sajta.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }

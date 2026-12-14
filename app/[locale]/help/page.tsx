@@ -3,12 +3,12 @@ import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HandHeart, House as HouseIcon, MapPin, Phone, Users } from 'lucide-react';
 import { localizedAlternates } from '@/lib/seo';
-import { AID, getAidPlaces } from '@/lib/aid';
+import { AID, getAidPlaces, getPublicAidRequests } from '@/lib/aid';
 import { isVector } from '@/lib/images';
 import { phoneDigits } from '@/lib/site';
 import type { Locale } from '@/i18n/routing';
 import { AidOfferForm, AidRequestForm } from '@/components/aid/AidForms';
-import { ASK_HASH } from '@/lib/aid-shared';
+import { ASK_HASH, OFFER_HASH } from '@/lib/aid-shared';
 
 // New places show within a few minutes (and right away when the admin saves one)
 export const revalidate = 300;
@@ -29,7 +29,9 @@ export default async function HelpPage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('aid');
-  const places = await getAidPlaces();
+  const [places, requests] = await Promise.all([getAidPlaces(), getPublicAidRequests()]);
+  const requestLabel = (r: (typeof requests)[number]) =>
+    [r.name || t('requestAnonymous'), t('requestPeople', { count: r.people }), r.area].filter(Boolean).join(' · ');
   const description = (p: (typeof places)[number]) => p.description[locale as Locale] || p.description.sr;
   const steps = ['one', 'two', 'three'] as const;
 
@@ -46,7 +48,7 @@ export default async function HelpPage({ params }: { params: Promise<{ locale: s
           <a href={`#${ASK_HASH}`} className="rounded-xl bg-accent px-6 py-3 text-center font-semibold text-white hover:bg-accent-dark">
             {t('needButton')}
           </a>
-          <a href="#nudim" className="rounded-xl border-2 border-white/70 px-6 py-3 text-center font-semibold text-white hover:bg-white/10">
+          <a href={`#${OFFER_HASH}`} className="rounded-xl border-2 border-white/70 px-6 py-3 text-center font-semibold text-white hover:bg-white/10">
             {t('offerButton')}
           </a>
           <a href={`tel:${phoneDigits(AID.phone)}`} className="inline-flex items-center justify-center gap-2 px-2 py-3 font-medium text-white/90 hover:text-white">
@@ -68,6 +70,34 @@ export default async function HelpPage({ params }: { params: Promise<{ locale: s
           ))}
         </ol>
       </section>
+
+      {/* People looking for a place (shown only when the team approves) */}
+      {requests.length > 0 && (
+        <section className="mt-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-serif text-2xl font-bold text-primary md:text-3xl">{t('requestsTitle')}</h2>
+            <p className="text-sm text-text/70">{t('requestsCount', { count: requests.length })}</p>
+          </div>
+          <p className="mt-1 max-w-3xl text-text/75">{t('requestsText')}</p>
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-col rounded-2xl border-l-4 border-accent bg-white p-5 shadow-sm ring-1 ring-primary/10">
+                <h3 className="font-serif text-xl font-bold text-primary">{r.name || t('requestAnonymous')}</h3>
+                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text/75">
+                  <span className="inline-flex items-center gap-1"><Users className="size-4 text-accent-dark" aria-hidden /> {t('requestPeople', { count: r.people })}</span>
+                  {r.area && (
+                    <span className="inline-flex items-center gap-1"><MapPin className="size-4 text-accent-dark" aria-hidden /> {r.area}</span>
+                  )}
+                </p>
+                {r.text && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text/80">{r.text}</p>}
+                <a href={`#${OFFER_HASH}-${r.id}`} className="mt-auto inline-flex items-center gap-2 pt-4 font-semibold text-accent-dark hover:underline">
+                  <HandHeart className="size-4" aria-hidden /> {t('canHelp')} →
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Places */}
       <section className="mt-12">
@@ -119,10 +149,10 @@ export default async function HelpPage({ params }: { params: Promise<{ locale: s
           <p className="mb-5 mt-1 text-text/75">{t('needText')}</p>
           <AidRequestForm places={places.map((p) => ({ id: p.id, label: p.town ? `${p.title} · ${p.town}` : p.title }))} />
         </section>
-        <section id="nudim" className="scroll-mt-24 rounded-3xl bg-sand p-6 shadow-sm ring-1 ring-primary/10 md:p-8">
+        <section id={OFFER_HASH} className="scroll-mt-24 rounded-3xl bg-sand p-6 shadow-sm ring-1 ring-primary/10 md:p-8">
           <h2 className="font-serif text-2xl font-bold text-primary">{t('offerTitle')}</h2>
           <p className="mb-5 mt-1 text-text/75">{t('offerText')}</p>
-          <AidOfferForm />
+          <AidOfferForm requests={requests.map((r) => ({ id: r.id, label: requestLabel(r) }))} />
         </section>
       </div>
     </div>

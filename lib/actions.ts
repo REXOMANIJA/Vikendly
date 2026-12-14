@@ -240,6 +240,10 @@ export async function submitAidRequest(input: {
   phone: string;
   people: number;
   message: string;
+  /** Where they need it (town, part of the city) */
+  area?: string;
+  /** "May be shown on the site" – the team still decides */
+  wantsPublic?: boolean;
   locale: 'sr' | 'en';
   website: string;
 }): Promise<AidResult> {
@@ -247,6 +251,9 @@ export async function submitAidRequest(input: {
   const name = String(input.name ?? '').trim();
   const phone = String(input.phone ?? '').trim();
   const message = String(input.message ?? '').trim();
+  const area = String(input.area ?? '').trim();
+  const wantsPublic = input.wantsPublic === true;
+  if (area.length > 200) return { ok: false, error: 'invalid' };
   const people = Math.floor(Number(input.people));
   if (name.length < 2 || name.length > 120) return { ok: false, error: 'invalid' };
   if (phone.replace(/\D/g, '').length < 6 || phone.length > 40) return { ok: false, error: 'invalid' };
@@ -264,7 +271,7 @@ export async function submitAidRequest(input: {
 
   if (!(await withinRateLimit('aid', 5, 3600))) return { ok: false, error: 'tooMany' };
 
-  const { error } = await getSupabase().from('aid_requests').insert({
+  const row = {
     place_id: placeId || null,
     place_title: placeTitle.slice(0, 100),
     name,
@@ -272,7 +279,13 @@ export async function submitAidRequest(input: {
     people,
     message: message || null,
     locale: input.locale === 'en' ? 'en' : 'sr',
-  });
+  };
+  let { error } = await getSupabase().from('aid_requests').insert({ ...row, area, wants_public: wantsPublic });
+  // Before migration 0068 the new columns don't exist: keep the place in the message
+  if (error && !isFloodGuard(error) && /area|wants_public|column/i.test(error.message)) {
+    const extra = [area && `📍 ${area}`, wantsPublic && 'Može da se objavi na sajtu'].filter(Boolean).join('\n');
+    ({ error } = await getSupabase().from('aid_requests').insert({ ...row, message: [message, extra].filter(Boolean).join('\n') || null }));
+  }
   if (error) {
     if (isFloodGuard(error)) return { ok: false, error: 'tooMany' };
     console.error('Aid request insert failed:', error.message);
@@ -286,6 +299,8 @@ export async function submitAidRequest(input: {
         body: pushLines(
           `👥 ${osobe(people)}`,
           `🏠 ${placeTitle || 'Bilo koji smeštaj'}`,
+          area && `📍 ${area}`,
+          wantsPublic && '📢 Želi da bude na sajtu',
           `👤 ${name} · ${phone}`,
           message && `💬 ${clip(message, 120)}`
         ),
@@ -307,6 +322,8 @@ export async function submitAidOffer(input: {
   location: string;
   capacity: number;
   description: string;
+  /** "Mogu da pomognem" on a request shown on the site */
+  forRequestId?: string;
   locale: 'sr' | 'en';
   website: string;
 }): Promise<AidResult> {
@@ -323,7 +340,21 @@ export async function submitAidOffer(input: {
 
   if (!(await withinRateLimit('aid-offer', 5, 3600))) return { ok: false, error: 'tooMany' };
 
-  const description = [`🤝 POMOĆ BARIČ – besplatan smeštaj za ${osobe(capacity)}`, about].filter(Boolean).join('\n');
+  // Which public request they answer (only one still shown on the site counts)
+  let forLine = '';
+  const forId = String(input.forRequestId ?? '');
+  if (/^[0-9a-f-]{36}$/i.test(forId)) {
+    const { data } = await getSupabase()
+      .from('aid_requests')
+      .select('public_name, people, area')
+      .eq('id', forId)
+      .eq('is_public', true)
+      .maybeSingle();
+    const r = data as { public_name: string; people: number; area: string } | null;
+    if (r) forLine = `🙋 Za upit sa sajta: ${[r.public_name || 'bez imena', osobe(r.people), r.area].filter(Boolean).join(' · ')}`;
+  }
+
+  const description = [`🤝 POMOĆ BARIČ – besplatan smeštaj za ${osobe(capacity)}`, forLine, about].filter(Boolean).join('\n');
   const row = { name, phone, location, description, locale: input.locale === 'en' ? 'en' : 'sr' };
   let { error } = await getSupabase().from('owner_applications').insert({ ...row, source: 'pomoc', campaign: 'Pomoć Barič' });
   // Before migration 0065 'pomoc' is refused: save it as a normal application (the text says what it is)
@@ -339,6 +370,7 @@ export async function submitAidOffer(input: {
       {
         title: '🤝 Barič · nude besplatan smeštaj',
         body: pushLines(
+          forLine,
           `👥 Za ${osobe(capacity)}`,
           `📍 ${location}`,
           `👤 ${name} · ${phone}`,
