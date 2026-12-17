@@ -14,6 +14,8 @@ P2 = can come after launch
 
 **Vila TiM u Dolini Mira (17 Dec 2026, migration 0070 – not yet run):** house in Sukovo near Pirot from the owner's e-mail, unpublished. Ask the owner: how many people sleep (text: one bedroom for 4; photos: also an upstairs room with single beds), arrival/departure times, pets, October prices, whether winter "do 2 osobe €100" means 1–2 nights. Then add the owner phone in admin and publish. **New destination "Pirot i Stara planina" has no guide places yet** – add Pirot fortress (Momčilov grad), Jerma gorge, Sukovo and Poganovo monasteries, Babin zub, Midžor, Tupavica waterfall.
 
+**Seoski turizam Tošanić (17 Dec 2026, migration 0071 – draft, not yet run):** Tripkova near Zlatibor, owner on WhatsApp (chat with the team). Waiting for: prices for the small house, each wooden house and the restaurant party (30 inside + 40 on terraces), exact location, arrival/departure, photos of the small house and of the outside without snow. Enter prices and pin in admin, then publish.
+
 ### Needs content or a decision from the owner (ask before building)
 
 | # | Pri | What | What is needed |

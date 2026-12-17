@@ -88,6 +88,9 @@ Apartmani Spa Maca, Petrovaradin (migration `0053_apartmani_spa_maca.sql`, owner
 in `public/images/houses/apartmani-spa-maca/`, none with guests. Confirm the owner agrees before publishing.
 21.jpg (party table by the pool): sent by the owner on WhatsApp on 14 Dec 2026 for the listing (migration 0067).
 
+Seoski turizam Tošanić, Tripkova (migration `0071_seoski_turizam_tosanic.sql`): 20 photos, the owner's own, sent to us
+on WhatsApp on 14 Dec 2026 for the listing, in `public/images/houses/tosanic-tripkova/`, none with guests.
+
 Vila TiM u Dolini Mira, Sukovo near Pirot (migration `0070_vila_tim_dolina_mira.sql`): 28 photos, the owner's own,
 sent to us by e-mail on 17 Dec 2026 for the listing, in `public/images/houses/vila-tim-dolina-mira/`, no guests' faces.
 
