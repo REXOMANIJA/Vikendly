@@ -12,6 +12,8 @@ P2 = can come after launch
 
 **Pomoć za Barič (14 Dec 2026):** page /pomoc-baric built (free places, requests without dates, offer form, admin → Pomoć Barič). Owner must run migration 0065, then add places in admin. When it's over: set `AID.active = false` in lib/aid.ts (hides the strip and homepage section; the page stays). **Requests on the site (0068, written 14 Dec – not yet run):** "Traže smeštaj" cards on the page (first name, people, area, team-written text; never phone), "Mogu da pomognem" fills the offer form; admin can add a request taken by phone and switch each request on/off the site. The first phone request is in 0068b_dijana_lokalno.sql (local only, never commit). **Story za Instagram (14 Dec):** button on each request in admin → Pomoć Barič makes a 1080×1920 PNG (app/admin/pomoc-story/[id], lib/aid-story.tsx, fonts in assets/fonts) and opens the phone share menu; only public fields are used.
 
+**Vila TiM u Dolini Mira (17 Dec 2026, migration 0070 – not yet run):** house in Sukovo near Pirot from the owner's e-mail, unpublished. Ask the owner: how many people sleep (text: one bedroom for 4; photos: also an upstairs room with single beds), arrival/departure times, pets, October prices, whether winter "do 2 osobe €100" means 1–2 nights. Then add the owner phone in admin and publish. **New destination "Pirot i Stara planina" has no guide places yet** – add Pirot fortress (Momčilov grad), Jerma gorge, Sukovo and Poganovo monasteries, Babin zub, Midžor, Tupavica waterfall.
+
 ### Needs content or a decision from the owner (ask before building)
 
 | # | Pri | What | What is needed |

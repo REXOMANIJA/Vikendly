@@ -47,6 +47,7 @@ photo used for Golija. Fruška Gora (lavender, Unsplash) was checked again with 
 | cacak.jpg (Čačak i Guča, 0050) | Svjetlopis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D0%B0%D0%BD%D0%B4%D0%B0%D1%80_%D0%97%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D0%B5_%D0%9C%D0%BE%D1%80%D0%B0%D0%B2%D0%B5.jpg |
 | vlasina.jpg (0050) | Jenny Poole | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lake_Vlasina,_Serbia,.jpg |
 | deliblatska-pescara.jpg (Deliblatska peščara, 0054) | Milena Arsenic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Deliblatska_pe%C5%A1%C4%8Dara_u_zoru.jpg |
+| pirot.jpg (Pirot i Stara planina, 0070) – Jerma gorge | Marko.vl | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kanjon_Jerme_04.jpg |
 | homolje.jpg (Homolje, 0052) | Тајга | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:%D0%A5%D0%BE%D0%BC%D0%BE%D1%99%D1%81%D0%BA%D0%B5%D0%9F%D0%BB%D0%B0%D0%BD%D0%B8%D0%BD%D0%B5%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%92%D1%83%D0%BA%D0%B0%D0%BD.jpg |
 
 Okolina Beograda (id `beograd`) keeps its photo of the Church of Saint Sava: Unsplash https://unsplash.com/photos/X4ld3qM0PcM (checked with TinEye, 11 Dec).
@@ -86,6 +87,9 @@ Apartmani Spa Maca, Petrovaradin (migration `0053_apartmani_spa_maca.sql`, owner
 11 Dec 2026): 20 photos, the owner's own – 7 sent on WhatsApp, 13 from the owner's gallery on ludikamen.rs –
 in `public/images/houses/apartmani-spa-maca/`, none with guests. Confirm the owner agrees before publishing.
 21.jpg (party table by the pool): sent by the owner on WhatsApp on 14 Dec 2026 for the listing (migration 0067).
+
+Vila TiM u Dolini Mira, Sukovo near Pirot (migration `0070_vila_tim_dolina_mira.sql`): 28 photos, the owner's own,
+sent to us by e-mail on 17 Dec 2026 for the listing, in `public/images/houses/vila-tim-dolina-mira/`, no guests' faces.
 
 Vinska soba, near Sremski Karlovci (migration `0062_vinska_soba.sql`): 11 photos, the owner's own, sent to us on
 WhatsApp on 12 Dec 2026 for the listing, in `public/images/houses/vinska-soba/`, none with guests.
