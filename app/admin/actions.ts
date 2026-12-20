@@ -9,7 +9,7 @@ import { PLACE_KINDS } from '@/lib/places';
 import { osmRelationId, osmRelationToLines, routeLengthKm, simplifyRoute, type RouteLines } from '@/lib/routes';
 import type { SpecialPriceInput } from '@/lib/admin-data';
 import { updateTravelTimes, type TravelUpdate } from '@/lib/travel-times';
-import { publishMissing, publishMissingSentence } from '@/lib/house-publish';
+import { publishMissing, publishMissingSentence, type PublishCheckInput } from '@/lib/house-publish';
 
 export type HouseInput = {
   id?: string;
@@ -601,15 +601,21 @@ export async function setHousePublished(id: string, published: boolean): Promise
   await requireAdmin();
   const supabase = await createAdminClient();
   if (published) {
-    const [{ data: house }, photos, units] = await Promise.all([
+    // The owner's phone is private: it lives in house_owner_contacts, not on houses
+    const [{ data: house, error: houseError }, photos, units] = await Promise.all([
       supabase.from('houses')
-        .select('capacity, weekday_price, weekend_price, description_sr, description_en, address, owner_phone')
+        .select('capacity, weekday_price, weekend_price, description_sr, description_en, address, house_owner_contacts(phone)')
         .eq('id', id).maybeSingle(),
       supabase.from('house_photos').select('id', { count: 'exact', head: true }).eq('house_id', id),
       supabase.from('house_units').select('id', { count: 'exact', head: true }).eq('house_id', id),
     ]);
-    if (!house) return fail('Kuća nije pronađena.');
-    const missing = publishMissing({ ...house, photos: photos.count ?? 0, units: units.count ?? 0 });
+    if (!house) return fail(houseError ? `Kuća nije pronađena: ${houseError.message}` : 'Kuća nije pronađena.');
+    type Contact = { phone: string | null };
+    const { house_owner_contacts: contact, ...fields } = house as unknown as Omit<PublishCheckInput, 'owner_phone' | 'photos' | 'units'> & {
+      house_owner_contacts: Contact | Contact[] | null;
+    };
+    const owner_phone = (Array.isArray(contact) ? contact[0]?.phone : contact?.phone) ?? '';
+    const missing = publishMissing({ ...fields, owner_phone, photos: photos.count ?? 0, units: units.count ?? 0 });
     if (missing.length) return fail(`${publishMissingSentence(missing)} Otvorite kuću i dopunite.`);
   }
   const { error } = await supabase.from('houses').update({ is_published: published }).eq('id', id);
