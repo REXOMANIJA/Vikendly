@@ -321,3 +321,19 @@ in `public/images/places/`. Devojački Bunar: the photo is a lake in the Delibla
 | devojacki-bunar.jpg | Petkovic Boris | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Jezero,_Deliblatska_pe%C5%A1%C4%8Dara,_Alibunar.jpg |
 | lipovicka-suma.jpg | Mickey Mystique | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Lipovi%C4%8Dka_%C5%A1uma,_%C5%A0uma,_15.JPG |
 | sotsko-jezero.jpg | Jovancavic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sotsko_jezero,Sid.jpg |
+
+## Places for "Pirot i Stara planina" (migration 0073)
+
+Chosen by the owner on 20 Dec 2026 from Wikimedia Commons. Web-sized (1920 px wide; Piljski vodopad and Rosomač 1280 px),
+in `public/images/places/`. Midžor: view of the Stara planina ridge from afar (converted from PNG). Zavojsko jezero: view from the Smilovica viewpoint. Rosomač: the Rosomača canyon.
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| manastir-sukovo.jpg | Misa.stefanovic.07 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:12_-_Manastir_Sukovo.jpg |
+| pirotski-grad.jpg | BuhaM | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:01-06-2025_-_Pirot_Fortress_01.jpg |
+| manastir-temska.jpg | Marko Osmanović | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:SK_212_Marko_Osmanovi%C4%87_-_Manastir_Sv._%C4%90or%C4%91a_-_Manastir_Temska.jpg |
+| zavojsko-jezero.jpg | Geograf208 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Smilovica_viewpoint_03.jpg |
+| midzor.jpg | Borislav Mitov | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%92%D1%80._%D0%9C%D0%B8%D0%B4%D0%B6%D1%83%D1%80,_%D0%97%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D0%B0_%D0%A1%D1%82%D0%B0%D1%80%D0%B0_%D0%9F%D0%BB%D0%B0%D0%BD%D0%B8%D0%BD%D0%B0.png |
+| babin-zub.jpg | DjordjeMarkovic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Babin_zub_u_daljini1.jpg |
+| piljski-vodopad.jpg | Bancika | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Piljski_Vodopad,_Topli_Do,_Stara_Planina.jpg |
+| rosomac.jpg | Nikola Veljković | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kanjon_Rosoma%C4%8De.jpg |
