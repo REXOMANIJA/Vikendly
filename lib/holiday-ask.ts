@@ -42,10 +42,13 @@ export function nightCount(checkIn: string, checkOut: string): number {
  */
 export function ownerAskMessage(o: { houseName: string; holidayName: string; checkIn: string; checkOut: string }): string {
   const dates = `${shortDate(o.checkIn)}–${shortDate(o.checkOut)}`;
+  // For the (Gregorian) New Year we also ask about the Serbian New Year (night 13 → 14 January)
+  const alsoSerbian = /nova godina/i.test(o.holidayName) && !/srpsk/i.test(o.holidayName);
   return (
     `Dobar dan, javlja se Vikendly tim 🎄\n` +
     `Pravimo novogodišnju ponudu na sajtu (${o.holidayName}, ${dates}). ` +
     `Da li je ${o.houseName} slobodna za te dane?\n` +
+    (alsoSerbian ? `A da li je slobodna i za Srpsku novu godinu (13–14.1.)?\n` : '') +
     `Ako jeste, pošaljite nam cenu za noć tokom praznika i najmanji broj noći – ` +
     `odmah je stavljamo u ponudu na početnoj strani. Hvala!`
   );

@@ -12,6 +12,9 @@ describe('holiday ask helpers', () => {
     const text = ownerAskMessage({ houseName: 'Luna kuća', holidayName: 'Nova godina 2027', checkIn: '2026-12-30', checkOut: '2027-01-02' });
     expect(text).toContain('Luna kuća');
     expect(text).toContain('30.12.–2.1.');
+    expect(text).toContain('Srpsku novu godinu');
+    const serbian = ownerAskMessage({ houseName: 'Luna kuća', holidayName: 'Srpska Nova godina', checkIn: '2027-01-13', checkOut: '2027-01-14' });
+    expect(serbian).not.toContain('Srpsku novu godinu');
     expect(whatsappWithText('https://wa.me/381641234567', 'a b')).toBe('https://wa.me/381641234567?text=a%20b');
     expect(smsWithText('+381641234567', 'ć')).toBe('sms:+381641234567?body=%C4%87');
   });
