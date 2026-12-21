@@ -53,6 +53,8 @@ export default function PriceCalculator({
   const locale = useLocale();
   const { pricing } = house;
   const multi = hasUnits(house);
+  // The parts are offers of the same whole house: the guest picks one (0078)
+  const oneOffer = house.oneOffer === true;
   const bookables = useMemo(() => getBookables(house), [house]);
 
   // Event venue (only party spaces): one day, and the group size is the number of people at the party
@@ -94,9 +96,11 @@ export default function PriceCalculator({
   const [lines, setLines] = useState<Record<string, LineState>>(() => {
     if (!multi) return linesFrom(initialGuests ? [{ id: WHOLE_HOUSE, guests: initialGuests, partyGuests: 0 }] : []);
     // Coming from search with dates and a group size: preselect the cheapest units that fit
-    const suggestion = initialGuests
+    const suggested = initialGuests
       ? suggestForStay(house, parseDateParam(initialCheckIn), parseDateParam(initialCheckOut), initialGuests)
       : [];
+    // One offer per booking: a suggestion that needs several parts can't be booked
+    const suggestion = oneOffer && suggested.length > 1 ? [] : suggested;
     // A venue with a single party space: that space is always the one being booked
     if (!suggestion.length && venue && bookables.length === 1) return linesFrom([{ id: bookables[0].id, guests: 0, partyGuests: 0 }]);
     return linesFrom(suggestion);
@@ -109,7 +113,12 @@ export default function PriceCalculator({
 
   /** The guest changed a unit themselves: from now on their choice is kept */
   const update = (id: string, changes: Partial<LineState>) => {
-    setLines((all) => ({ ...all, [id]: { ...all[id], ...changes } }));
+    setLines((all) => {
+      const next = { ...all, [id]: { ...all[id], ...changes } };
+      // One offer per booking: choosing one clears the others
+      if (oneOffer && changes.selected) for (const key of Object.keys(next)) if (key !== id) next[key] = { ...next[key], selected: false };
+      return next;
+    });
     setSuggestedFor(null);
     setResult(null);
   };
@@ -118,7 +127,8 @@ export default function PriceCalculator({
   const suggest = (nextIn: string, nextOut: string, nextGroup: string) => {
     const people = parseInt(nextGroup, 10) || 0;
     if (!multi || people < 1) return;
-    const suggestion = suggestForStay(house, parseDateParam(nextIn), parseDateParam(nextOut), people);
+    const found = suggestForStay(house, parseDateParam(nextIn), parseDateParam(nextOut), people);
+    const suggestion = oneOffer && found.length > 1 ? [] : found;
     if (!suggestion.length) {
       // Venue whose price for this size is agreed in person: still fill in the people
       if (venue) {
@@ -316,14 +326,14 @@ export default function PriceCalculator({
       {/* 2. What: units (suggested automatically) or the house's prices */}
       {multi ? (
         <fieldset className="mt-5">
-          <legend className="font-semibold text-primary">{t('unitsTitle')}</legend>
+          <legend className="font-semibold text-primary">{oneOffer ? t('offersTitle') : bookables.every((b) => b.partyOnly) ? t('offersTitle') : t('unitsTitle')}</legend>
           {suggestedFor ? (
             <p className="mt-1 flex items-start gap-1.5 text-sm text-primary">
               <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
               {t('suggested', { count: suggestedFor })}
             </p>
           ) : (
-            <p className="text-sm text-text/60">{t('unitsHint')}</p>
+            <p className="text-sm text-text/60">{oneOffer ? t('offersHint') : bookables.some((b) => b.partyOnly) ? t('mixedHint') : t('unitsHint')}</p>
           )}
           <div className="mt-3 space-y-3">
             {bookables.map((b) => {
@@ -335,7 +345,8 @@ export default function PriceCalculator({
                 >
                   <label className="flex cursor-pointer items-start gap-3">
                     <input
-                      type="checkbox"
+                      type={oneOffer ? 'radio' : 'checkbox'}
+                      name={oneOffer ? 'offer' : undefined}
                       className="mt-1 size-5 accent-primary"
                       checked={line.selected}
                       onChange={(e) => update(b.id, { selected: e.target.checked })}

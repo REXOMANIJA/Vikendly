@@ -45,6 +45,8 @@ export type AdminHouse = {
   min_guests?: number | null;
   /** Weekend price also on Sunday (migration 0057; missing before it) */
   sunday_weekend?: boolean;
+  /** One offer per booking (migration 0078; missing before it) */
+  one_offer?: boolean;
   bedrooms: number | null;
   bathrooms: number | null;
   weekday_price: number;

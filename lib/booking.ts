@@ -36,11 +36,14 @@ export type SelectionProblem =
   | { code: 'guests'; unit: string; max: number }
   | { code: 'partyNotAllowed'; unit: string }
   | { code: 'partyTooMany'; unit: string; max: number }
-  | { code: 'partyTooFew'; unit: string; min: number };
+  | { code: 'partyTooFew'; unit: string; min: number }
+  | { code: 'oneOffer' };
 
 /** First thing wrong with a selection, or null when it can be priced and sent */
 export function checkSelection(house: House, selections: Selection[]): SelectionProblem | null {
   if (selections.length === 0) return { code: 'none' };
+  // The parts are offers of the same whole house: only one per request
+  if (house.oneOffer && selections.length > 1) return { code: 'oneOffer' };
   const bookables = getBookables(house);
   const seen = new Set<string>();
   for (const s of selections) {

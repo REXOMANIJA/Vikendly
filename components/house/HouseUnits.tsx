@@ -8,16 +8,31 @@ const eur = (n: number) => `€${Math.round(n * 100) / 100}`;
  * "Delovi objekta" on the house page: one card per separately rented unit, with its beds,
  * nightly prices, party limit and price, and house rules. Booking happens in the box beside it.
  */
-export default function HouseUnits({ units, sundayWeekend = false }: { units: HouseUnit[]; sundayWeekend?: boolean }) {
+export default function HouseUnits({
+  units,
+  sundayWeekend = false,
+  oneOffer = false,
+}: {
+  units: HouseUnit[];
+  sundayWeekend?: boolean;
+  /** The units are offers of the same whole house, one per booking (0078) */
+  oneOffer?: boolean;
+}) {
   const t = useTranslations('house.units');
   const tc = useTranslations('house.calculator');
   // Event venue (only party spaces): its spaces are offers to choose from, not parts rented together
-  const venue = units.every((u) => u.partyOnly);
+  const venue = units.every((u) => u.partyOnly) || oneOffer;
+  // Places to sleep plus spaces for celebrations: not "parts" of one property
+  const mixed = !venue && units.some((u) => u.partyOnly);
 
   return (
     <section>
-      <h2 className="font-serif text-2xl font-bold text-primary">{t(venue ? 'venueTitle' : 'title')}</h2>
-      {venue ? units.length > 1 && <p className="mt-2 text-text/75">{t('venueIntro')}</p> : <p className="mt-2 text-text/75">{t('intro')}</p>}
+      <h2 className="font-serif text-2xl font-bold text-primary">{t(venue ? 'venueTitle' : mixed ? 'mixedTitle' : 'title')}</h2>
+      {venue ? (
+        units.length > 1 && <p className="mt-2 text-text/75">{t('venueIntro')}</p>
+      ) : (
+        <p className="mt-2 text-text/75">{t(mixed ? 'mixedIntro' : 'intro')}</p>
+      )}
       <ul className="mt-5 grid gap-4 sm:grid-cols-2">
         {units.map((u) => {
           const partyMax = Math.max(u.dayCapacity ?? u.capacity, u.capacity);

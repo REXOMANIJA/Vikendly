@@ -313,7 +313,7 @@ export default async function HouseDetails({
 
             {withUnits && (
               <div id="delovi" className="scroll-mt-40">
-                <HouseUnits units={house.units!} sundayWeekend={house.pricing.sundayWeekend === true} />
+                <HouseUnits units={house.units!} sundayWeekend={house.pricing.sundayWeekend === true} oneOffer={house.oneOffer === true} />
               </div>
             )}
 

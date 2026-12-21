@@ -58,7 +58,7 @@ type TierRow = { key: string; max_guests: string; weekday_price: string; weekend
 const empty: FormState = {
   slug: '', name: '', destination_id: '',
   capacity: '', day_capacity: '', bedrooms: '', bathrooms: '', price_tiers: [],
-  weekday_price: '', weekend_price: '', min_nights: '2', per_person: false, min_guests: '', sunday_weekend: false,
+  weekday_price: '', weekend_price: '', min_nights: '2', per_person: false, min_guests: '', sunday_weekend: false, one_offer: false,
   description_sr: '', description_en: '', rules_sr: '', rules_en: '', nearby_sr: '', nearby_en: '',
   parties_allowed: false, pets_allowed: false, smoking_allowed: false,
   check_in_time: '15:00', check_out_time: '11:00',
@@ -126,6 +126,7 @@ function fromHouse(house: AdminHouse): FormState {
     day_capacity: h.day_capacity === null ? '' : String(h.day_capacity),
     per_person: h.per_person === true,
     sunday_weekend: h.sunday_weekend === true,
+    one_offer: h.one_offer === true,
     min_guests: h.min_guests == null ? '' : String(h.min_guests),
     bedrooms: h.bedrooms === null ? '' : String(h.bedrooms),
     bathrooms: h.bathrooms === null ? '' : String(h.bathrooms),
@@ -711,6 +712,20 @@ export default function HouseForm({
         </div>
         <UnitsEditor units={form.units} onChange={(units) => set('units', units)} />
         {fieldError('units')}
+        {form.units.length > 1 && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-background p-4">
+            <input type="checkbox" className="mt-1 size-5 accent-primary" checked={form.one_offer === true}
+              onChange={(e) => set('one_offer', e.target.checked)} />
+            <span>
+              <span className="block font-medium text-primary">Kuća se izdaje samo cela – gost bira jednu ponudu</span>
+              <span className="block text-sm text-text/70">
+                Za kuće čiji „delovi“ nisu delovi, nego ponude iste kuće (noćenje, dnevni najam, rođendan…). Gost tada
+                može da izabere samo jednu, a na stranici piše „Ponuda“ umesto „Delovi objekta“. Radi kad se pokrene
+                migracija 0078.
+              </span>
+            </span>
+          </label>
+        )}
       </section>
 
       {/* ── Posebne cene (praznici) ── */}

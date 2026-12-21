@@ -181,6 +181,8 @@ export interface House {
   partyPrices?: PartyPrice[];
   /** Separately rented units; empty or missing = the listing is rented as one */
   units?: HouseUnit[];
+  /** The units are offers of the same whole house: a guest books only one of them (migration 0078) */
+  oneOffer?: boolean;
   /** Average of approved guest reviews; missing = no reviews yet */
   rating?: RatingSummary;
   /** When the house was added in admin (ISO date); new houses get a short boost in the order */

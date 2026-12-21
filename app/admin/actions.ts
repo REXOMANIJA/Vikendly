@@ -37,6 +37,8 @@ export type HouseInput = {
   min_guests?: number | null;
   /** The weekend price also applies on Sunday (nights and parties), migration 0057 */
   sunday_weekend?: boolean;
+  /** The units are offers of the same whole house: a guest books only one (migration 0078) */
+  one_offer?: boolean;
   bedrooms: number | null;
   bathrooms: number | null;
   /** Whole-house price */
@@ -503,6 +505,13 @@ export async function saveHouse(raw: HouseInput): Promise<ActionResult<{ id: str
     if (error.code === '23505') return fail('Već postoji kuća sa ovom adresom (slug). Promenite je.', 'slug');
     console.error('admin_save_house failed:', error);
     return fail(`Čuvanje nije uspelo: ${error.message}`);
+  }
+
+  // Saved apart from admin_save_house, so the save keeps working before migration 0078
+  const oneOffer = await supabase.from('houses').update({ one_offer: input.one_offer === true }).eq('id', data as string);
+  if (oneOffer.error && input.one_offer) {
+    console.error('one_offer save failed:', oneOffer.error);
+    return fail('Kuća je sačuvana, ali „bira se samo jedna ponuda“ još ne radi: prvo pokrenite migraciju 0078 u Supabase-u.');
   }
 
   if (!input.id && input.application_id) await markApplicationVisited(supabase, input.application_id);

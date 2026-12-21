@@ -377,12 +377,15 @@ export function quoteStay(house: House, checkIn: Date, checkOut: Date, guests: n
       });
   };
   const all = units.map((_, i) => i);
-  let best = priceSet(all);
+  // One offer per booking (0078): only single units, starting from the biggest
+  const start = house.oneOffer ? [all.reduce((a, b) => (guestLimit(units[b]) > guestLimit(units[a]) ? b : a), 0)] : all;
+  let best = priceSet(start);
   let bestTotal = best.reduce((sum, p) => sum + p.price.total, 0);
   // A listing has a handful of units, so trying every combination is instant
   if (units.length <= 12) {
     for (let mask = 1; mask < 1 << units.length; mask++) {
       const picked = all.filter((i) => mask & (1 << i));
+      if (house.oneOffer && picked.length > 1) continue;
       if (picked.reduce((sum, i) => sum + guestLimit(units[i]), 0) < guests) continue;
       const priced = priceSet(picked);
       const total = priced.reduce((sum, p) => sum + p.price.total, 0);

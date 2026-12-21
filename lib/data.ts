@@ -33,6 +33,8 @@ type HouseRow = {
   min_guests?: number | null;
   /** Sunday counts as weekend too; read separately (sundayWeekendIds), in the preview it comes with the row (0057) */
   sunday_weekend?: boolean;
+  /** One offer at a time; read separately (oneOfferIds), in the preview it comes with the row (0078) */
+  one_offer?: boolean;
   bedrooms: number | null;
   bathrooms: number | null;
   weekday_price: number;
@@ -211,6 +213,7 @@ function toHouse(row: HouseRow): House & { featuredRank: number | null } {
     verifiedAt: row.verified_at ?? undefined,
     partyPrices: toPartyPrices(row.party_prices),
     units: [...(row.house_units ?? [])].sort((a, b) => a.sort_order - b.sort_order).map(toUnit),
+    ...(row.one_offer === true ? { oneOffer: true } : {}),
     createdAt: row.created_at ?? undefined,
     featured: row.featured_rank !== null,
     featuredRank: row.featured_rank,
@@ -255,7 +258,9 @@ const loadHouses = cache(async (): Promise<(House & { featuredRank: number | nul
       )
       .eq('is_published', true)
       .order('name');
-  const [first, reviews, specials, sundayIds] = await Promise.all([query(true), loadReviews(), loadSpecialPrices(), sundayWeekendIds()]);
+  const [first, reviews, specials, sundayIds, oneOffer] = await Promise.all([
+    query(true), loadReviews(), loadSpecialPrices(), sundayWeekendIds(), oneOfferIds(),
+  ]);
   let { data, error } = first;
   // Before migration 0046 there are no per_person / min_guests columns (or the public may not read them)
   if (error && /per_person|min_guests|permission denied/.test(error.message)) ({ data, error } = await query(true, true, false));
@@ -265,7 +270,7 @@ const loadHouses = cache(async (): Promise<(House & { featuredRank: number | nul
   if (error && /house_units/.test(error.message)) ({ data, error } = await query(false, false));
   if (error) throw new Error(`Could not load houses: ${error.message}`);
   return (data as unknown as HouseRow[]).map((row) => {
-    const house = withSpecialPrices(toHouse({ ...row, sunday_weekend: sundayIds.has(row.id) }), specials);
+    const house = withSpecialPrices(toHouse({ ...row, sunday_weekend: sundayIds.has(row.id), one_offer: oneOffer.has(row.id) }), specials);
     const rating = summarize(reviews.filter((r) => r.houseId === house.id));
     return rating ? { ...house, rating } : house;
   });
@@ -277,6 +282,12 @@ const loadHouses = cache(async (): Promise<(House & { featuredRank: number | nul
  */
 async function sundayWeekendIds(): Promise<Set<string>> {
   const { data, error } = await getSupabase().from('houses').select('id').eq('sunday_weekend', true);
+  return error ? new Set() : new Set((data as { id: string }[]).map((r) => r.id));
+}
+
+/** Houses whose parts are offers of the whole house, one per booking (migration 0078); empty before it is run */
+async function oneOfferIds(): Promise<Set<string>> {
+  const { data, error } = await getSupabase().from('houses').select('id').eq('one_offer', true);
   return error ? new Set() : new Set((data as { id: string }[]).map((r) => r.id));
 }
 
