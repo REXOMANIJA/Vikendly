@@ -95,6 +95,9 @@ Kuća za odmor Lipa, Lipovica (migration `0075_kuca_za_odmor_lipa.sql`): 14 phot
 website kucalipa.rs, which the owner sent us on WhatsApp on 20 Dec 2026 for the listing, in
 `public/images/houses/kuca-za-odmor-lipa/`, no guests.
 
+Harizma Lux, Banja Vrujci (migration `0077_harizma_lux.sql`): 20 photos, the owner's own, sent to us on WhatsApp on
+21 Dec 2026 for the listing, in `public/images/houses/harizma-lux/`, no guests.
+
 Apartman kod gondole, Zlatibor (migration `0076_apartman_kod_gondole.sql`): 4 photos, the owner's own, sent to us on
 WhatsApp on 20 Dec 2026 for the listing, in `public/images/houses/apartman-kod-gondole/`, no guests. Their two ad posters
 are not used.

@@ -18,6 +18,8 @@ P2 = can come after launch
 
 **Kuća za odmor Lipa (21 Dec 2026, migration 0075 – not yet run):** Lipovica near Barajevo, from kucalipa.rs, unpublished. Ask the owner: weekend price for a stay without a party (we used €500 = celebration with overnight), arrival/departure times, exact pin; add their phone in admin, then publish.
 
+**Harizma Lux (21 Dec 2026, migration 0077 – not yet run):** two cabins in Banja Vrujci, owner Ivana on WhatsApp, unpublished. After running 0077: add the owner phone in admin and publish. Ask: minimum stay, which holidays cost €60 and which €80 (New Year?), exact location pin, parking, pets.
+
 **Apartman kod gondole (21 Dec 2026, migration 0076 – not yet run):** Zlatibor centre, owner Stevica on WhatsApp, unpublished. Ask: how many people sleep (sofa in the living room?), arrival/departure, better photos (bedroom), exact pin; add phone in admin, then publish.
 
 **Zov Golije (20 Dec 2026, migration 0072 – not yet run):** two apartments in Kuzmičevo on Golija, owner on Instagram @zov_golije. Price €69 per apartment (their €60 + our share, as they asked). Ask the owner: arrival/departure times, minimum stay, Wi-Fi and parking, New Year prices, exact location (pin is at the village centre). Then add the owner phone in admin and publish.
