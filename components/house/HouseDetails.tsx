@@ -341,8 +341,8 @@ export default async function HouseDetails({
                       : `${t('checkInTime', { time: time.checkIn })} · ${t('checkOutTime', { time: time.checkOut })}`}
                   </li>
                 ))}
-                {/* A venue is booked for one day, so there is no minimum stay */}
-                {!venue && (
+                {/* A venue is booked for one day, so there is no minimum stay; one night is no rule worth showing */}
+                {!venue && house.pricing.minNights > 1 && (
                   <li className="flex items-center gap-3">
                     <CalendarDays className="size-5 text-primary" aria-hidden />
                     {t('minNights', { count: house.pricing.minNights })}

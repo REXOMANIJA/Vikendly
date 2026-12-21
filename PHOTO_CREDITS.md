@@ -91,6 +91,14 @@ in `public/images/houses/apartmani-spa-maca/`, none with guests. Confirm the own
 Seoski turizam Tošanić, Tripkova (migration `0071_seoski_turizam_tosanic.sql`): 20 photos, the owner's own, sent to us
 on WhatsApp on 14 Dec 2026 for the listing, in `public/images/houses/tosanic-tripkova/`, none with guests.
 
+Kuća za odmor Lipa, Lipovica (migration `0075_kuca_za_odmor_lipa.sql`): 14 photos, the owner's own, from their
+website kucalipa.rs, which the owner sent us on WhatsApp on 20 Dec 2026 for the listing, in
+`public/images/houses/kuca-za-odmor-lipa/`, no guests.
+
+Apartman kod gondole, Zlatibor (migration `0076_apartman_kod_gondole.sql`): 4 photos, the owner's own, sent to us on
+WhatsApp on 20 Dec 2026 for the listing, in `public/images/houses/apartman-kod-gondole/`, no guests. Their two ad posters
+are not used.
+
 Vila TiM u Dolini Mira, Sukovo near Pirot (migration `0070_vila_tim_dolina_mira.sql`): 28 photos, the owner's own,
 sent to us by e-mail on 17 Dec 2026 for the listing, in `public/images/houses/vila-tim-dolina-mira/`, no guests' faces.
 

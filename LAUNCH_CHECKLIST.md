@@ -14,6 +14,10 @@ P2 = can come after launch
 
 **Vila TiM u Dolini Mira (17 Dec 2026, migration 0070 – not yet run):** house in Sukovo near Pirot from the owner's e-mail, unpublished. Ask the owner: how many people sleep (text: one bedroom for 4; photos: also an upstairs room with single beds), arrival/departure times, pets, October prices, whether winter "do 2 osobe €100" means 1–2 nights. Then add the owner phone in admin and publish. **New destination "Pirot i Stara planina" has no guide places yet** – add Pirot fortress (Momčilov grad), Jerma gorge, Sukovo and Poganovo monasteries, Babin zub, Midžor, Tupavica waterfall.
 
+**Kuća za odmor Lipa (21 Dec 2026, migration 0075 – not yet run):** Lipovica near Barajevo, from kucalipa.rs, unpublished. Ask the owner: weekend price for a stay without a party (we used €500 = celebration with overnight), arrival/departure times, exact pin; add their phone in admin, then publish.
+
+**Apartman kod gondole (21 Dec 2026, migration 0076 – not yet run):** Zlatibor centre, owner Stevica on WhatsApp, unpublished. Ask: how many people sleep (sofa in the living room?), arrival/departure, better photos (bedroom), exact pin; add phone in admin, then publish.
+
 **Zov Golije (20 Dec 2026, migration 0072 – not yet run):** two apartments in Kuzmičevo on Golija, owner on Instagram @zov_golije. Price €69 per apartment (their €60 + our share, as they asked). Ask the owner: arrival/departure times, minimum stay, Wi-Fi and parking, New Year prices, exact location (pin is at the village centre). Then add the owner phone in admin and publish.
 
 **Seoski turizam Tošanić (17 Dec 2026, migration 0071 – draft, not yet run):** Tripkova near Zlatibor, owner on WhatsApp (chat with the team). Waiting for: prices for the small house, each wooden house and the restaurant party (30 inside + 40 on terraces), exact location, arrival/departure, photos of the small house and of the outside without snow. Enter prices and pin in admin, then publish.
