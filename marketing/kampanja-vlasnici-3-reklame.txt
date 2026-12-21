@@ -1,0 +1,119 @@
+=== REZULTAT I PRODUŽENJE 16. dec 2026 ===
+"Vlasnici – formular – dec 2026" (9–15. dec): 64,01 $ potrošeno, 73 prijave (C – Grom: 72 prijave,
+0,88 $ po prijavi, domet ~15.000; B – Godišnja doba: 1 prijava, Meta je skoro nije puštala).
+Duplo jeftinije od stare formular kampanje (1,89 $). Meta je označila kampanju "High performing".
+16. dec: ISTA kampanja produžena (vlasnik rekao "produži 7 dana") – kraj skupa reklama pomeren na
+24.12.2026 00:00, 10 $ dnevno (oko 75 $). Ništa drugo nije menjano.
+
+=== IZMENA 9. dec 2026 ===
+Ova kampanja (posete sajtu) je UGAŠENA 9. dec: za oko dan i po potrošila 14,05 $, domet ~7.200,
+224 klika na link, 198 pregleda stranice – ali 0 prijava vlasnika. Cilj "posete" dovodi jeftine
+klikere, ne vlasnike.
+Zamena: kampanja "Vlasnici – formular – dec 2026" (cilj: potencijalni klijenti, Meta formular
+"Vikendly – prijava vlasnika": mesto vikendice, ime, telefon). 10 $ dnevno, od 9. dec do 16. dec
+00:00 (oko 70 $). Srbija 30–60, mesta prikazivanja bira Meta. Dve reklame:
+  B – Godišnja doba (sezone 9x16 + sezone-feed-4x5), naslov "Ove zime neka svetlo gori"
+  C – Grom (grom 9x16 + grom-feed-4x5), naslov "Prijavite vikendicu – besplatno"
+Reklama "Ključ i knjiga" namerno NE ide (odluka vlasnika sajta).
+Bez AI slika i AI izmena. Prijave stižu SAMO u Meta Leads Center (ne na Telegram ni u admin).
+Iskustvo sa stare formular kampanje: 36 prijava za 68 $, ali se manje od 10 javilo kad smo ih
+kontaktirali – ipak bolje od 0 sa poseta. Zvati brzo (isti dan) dok se sećaju prijave.
+Nov fajl: instagram/reklama-vlasnici/vikendly-vlasnici-sezone-feed-4x5.mp4 (isečak 1080x1350 iz
+sezone-9x16, za IG/FB feed; Meta ne pušta samo 9x16 video na feed).
+
+VIKENDLY – NOVA KAMPANJA ZA VLASNIKE: 3 REKLAME, JEDNA KAMPANJA (8. dec 2026)
+STATUS: OBJAVLJENO 8. dec 2026 – 10 $ dnevno, do 15. dec 2026 (oko 70 $). Srbija 30–65, samo Stories + Reels
+        (IG i FB), bez AI izmena. Rezultate gledati od 15. dec (pravilo ispod: prva 3–4 dana ništa ne menjati).
+Cilj: vlasnici vikendica dolaze na vikendly.com/za-vlasnike i šalju prijavu.
+Sve tri reklame idu u ISTU kampanju i ISTI skup oglasa – Meta ih pušta uporedo i sama daje više
+novca onoj koja donosi jeftiniji rezultat. Posle 7 dana vidimo koja najbolje prolazi.
+
+Fajlovi (sve u marketing/instagram/reklama-vlasnici/):
+  A) "Ključ i knjiga" (3D, 18 s)    vikendly-vlasnici-kljuc-9x16.mp4    naslovna: vikendly-vlasnici-kljuc-naslovna.jpg
+  B) "Godišnja doba"  (3D, 17 s)    vikendly-vlasnici-sezone-9x16.mp4   naslovna: vikendly-vlasnici-sezone-naslovna.jpg
+  C) "Grom"           (2D, 20 s)    vikendly-vlasnici-grom-9x16.mp4     naslovna: kadar oko 3. sekunde
+                                    (ima i verziju za feed: vikendly-vlasnici-grom-feed-4x5.mp4 – za ovaj test je ne koristimo)
+
+=====================================================================
+PRE POKRETANJA (jednom)
+=====================================================================
+[ ] Meta Pixel: sajt već ima ugrađen kod koji javlja Meti kad vlasnik pošalje prijavu
+    (događaj "SubmitApplication"), ali radi tek kad se upiše ID piksela:
+    Meta Events Manager → kopirati Pixel ID → Vercel → Settings → Environment Variables →
+    NEXT_PUBLIC_META_PIXEL_ID → Redeploy.
+    Bez toga Meta broji samo klikove, ne i prijave – test i dalje radi, samo se meri po klikovima.
+[ ] Svaki dan pogledati prijave u Telegramu (@VikendlyBot) i u admin → Prijave vlasnika.
+
+=====================================================================
+1) KAMPANJA
+=====================================================================
+Ads Manager → + Napravi (Create)
+  Cilj (objective):       Promet (Traffic)
+                          (kad pixel proradi i skupi prve prijave, sledeća kampanja može na
+                           "Potencijalni klijenti / Leads" sa događajem SubmitApplication)
+  Naziv:                  Vlasnici – 3 reklame – dec 2026
+  Posebna kategorija:     Nijedna
+  Budžet kampanje (Advantage campaign budget): UKLJUČENO – jedan budžet za ceo test
+
+=====================================================================
+2) SKUP OGLASA (jedan, zajednički za sve tri)
+=====================================================================
+  Naziv:              Vlasnici – Srbija 30–65
+  Cilj prikaza:       Maksimalan broj pregleda odredišne stranice (Landing page views)
+  Budžet:             vi odlučujete – ranije smo predložili 5–10 € dnevno po reklami,
+                      za tri reklame npr. 15 € dnevno, 7 dana
+  Uzrast:             30–65
+  Lokacija:           Srbija – Beograd + krugovi 25–40 km oko Zlatibora, Tare/Bajine Bašte,
+                      Mokre Gore, Kopaonika, Divčibara/Valjeva, Fruške gore/Novog Sada,
+                      Vrnjačke Banje, Sokobanje
+  Interesovanja:      bez (Meta sama nađe publiku) – ili: Airbnb, Booking.com, izdavanje smeštaja
+  Plasmani:           Ručno (Manual): Instagram Reels, Instagram Stories, Facebook Reels, Facebook Stories
+                      (sva tri videa su 9:16, pa ih tako upoređujemo pod istim uslovima)
+
+=====================================================================
+3) TRI OGLASA U ISTOM SKUPU
+=====================================================================
+Za svaki oglas: Format "Jedna slika ili video" → otpremiti video → "Izmeni naslovnu" → naslovna slika.
+Link je isti za sve: https://vikendly.com/za-vlasnike
+U polje "Parametri URL-a" (URL parameters) upisati red za taj oglas – tako se i na sajtu vidi
+koja je reklama dovela posetu.
+Dugme (CTA): Prijavite se   ·   Opis (Description): Besplatna objava · Prijava traje minut
+
+--- Oglas A: "Ključ i knjiga" -------------------------------------------
+Naziv oglasa:   A – Ključ i knjiga (3D)
+Parametri URL:  utm_source=meta&utm_medium=reklama&utm_campaign=vlasnici-dec&utm_content=kljuc
+Glavni tekst:
+  Ključ od vikendice opet stoji u fioci? 🔑 Vikendly je nova platforma za vikendice u Srbiji i biramo prve domaćine. Prijava traje minut, objava je besplatna – a za svaki upit gosta mi vas pozovemo. 👇
+Naslov:         Budite među prvim domaćinima
+
+--- Oglas B: "Godišnja doba" --------------------------------------------
+Naziv oglasa:   B – Godišnja doba (3D)
+Parametri URL:  utm_source=meta&utm_medium=reklama&utm_campaign=vlasnici-dec&utm_content=sezone
+Glavni tekst:
+  Proleće, leto, jesen… a vikendica prazna? Ove zime neka svetlo gori. ❄️ Vikendly je nova platforma za vikendice u Srbiji i biramo prve domaćine. Prijava traje minut, objava je besplatna – a za svaki upit gosta mi vas pozovemo. 👇
+Naslov:         Ove zime neka svetlo gori
+
+--- Oglas C: "Grom" -----------------------------------------------------
+Naziv oglasa:   C – Grom (2D)
+Parametri URL:  utm_source=meta&utm_medium=reklama&utm_campaign=vlasnici-dec&utm_content=grom
+Glavni tekst:
+  Godina ima 52 vikenda. Koliko ih je vaša vikendica provela prazna? 🏡 Vikendly je nova platforma za vikendice u Srbiji i biramo prve domaćine. Prijava traje minut, objava je besplatna – a za svaki upit gosta mi vas pozovemo. 👇
+Naslov:         Prijavite vikendicu – besplatno
+
+(Sva tri teksta imaju isti nastavak posle prve rečenice, da se razlikuje samo video i "udica" –
+ tako je jasnije šta je zaista bolje.)
+
+=====================================================================
+4) POSLE 7 DANA – KAKO PROČITATI REZULTAT
+=====================================================================
+Ads Manager → kampanja → kartica "Oglasi" (Ads). Gledati redom:
+  1. Prijave vlasnika: Telegram / admin → Prijave vlasnika (i "Rezultati" u Meti kad pixel radi).
+     Ovo je jedino što je zaista važno.
+  2. Cena po pregledu odredišne stranice (Cost per landing page view) – niže je bolje.
+  3. CTR (link) – koliko ljudi od onih koji vide reklamu klikne. Više je bolje.
+  4. ThruPlay / zadržavanje – da li ljudi gledaju do kraja.
+Pravilo: ne menjati ništa prva 3–4 dana (Meta "uči"). Posle 7 dana ugasiti najslabiju,
+a na pobedniku postepeno povećavati budžet (najviše ~20–30% odjednom).
+Napomena: Meta često brzo da većinu novca jednoj reklami. To je normalno – znači da joj ona
+izgleda najbolje. Ako želite strogo pošteno poređenje (svakoj ista suma), umesto ovoga
+koristite dugme "A/B test" u Ads Manageru, sa po jednim skupom oglasa za svaku reklamu.

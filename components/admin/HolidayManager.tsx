@@ -2,7 +2,8 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, Check, EyeOff, ExternalLink, ImagePlus, Loader2, Pencil, Plus, Tag, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { CalendarDays, Check, EyeOff, ExternalLink, ImagePlus, Loader2, MessageCircle, Pencil, Plus, Tag, Trash2 } from 'lucide-react';
 import { deleteHoliday, saveHoliday, type HolidayInput } from '@/app/admin/actions';
 import type { AdminHoliday } from '@/lib/admin-data';
 import { createBrowserAdminClient } from '@/lib/supabase/browser';
@@ -261,6 +262,12 @@ export default function HolidayManager({
                   <CalendarDays className="size-3.5" aria-hidden /> {sr(h.check_in)} – {sr(h.check_out)}
                 </p>
                 <p className="text-sm text-text/70">Kuća: {h.house_ids.length}</p>
+                {!over && (
+                  <Link href={`/admin/praznici/${h.id}`}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-accent-dark px-3 py-1.5 text-sm font-medium text-white hover:bg-primary">
+                    <MessageCircle className="size-4" aria-hidden /> Pitajte vlasnike
+                  </Link>
+                )}
                 <p className="mt-1">
                   {over ? (
                     <span className="rounded-full bg-background px-2 py-0.5 text-xs font-medium text-text/60">Završeno</span>

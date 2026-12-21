@@ -1,0 +1,119 @@
+VIKENDLY – DVE NOVOGODIŠNJE KAMPANJE (napisano 21. dec 2026)
+================================================================
+Redosled (vremena je malo – Nova godina je za 10 dana):
+  21–22. dec  Pitati sve vlasnike (admin → Praznici → "Pitajte vlasnike") i uneti slobodne kuće.
+  22. dec     Pokrenuti kampanju 2 (vlasnici) – ne čeka ništa.
+  23. dec     Uključiti "Prikazano na sajtu" za Novu godinu 2027 i pokrenuti kampanju 1 (gosti)
+              čim u ponudi ima bar 5–6 kuća.
+  27. dec     Kampanja 1: zameniti tekst "last minute" verzijom (dole).
+  30. dec     Ugasiti obe kampanje (kraj podesiti odmah pri pravljenju: 31.12.2026 00:00).
+
+Pravilo iz prošlih kampanja: prijave/upiti zvati ISTOG dana.
+Kampanja je kratka, pa ne važi pravilo "ne dirati 3–4 dana" – ako posle 2 dana nema rezultata,
+menjati tekst/sliku.
+
+################################################################
+KAMPANJA 1 – GOSTI: "Nova godina u vikendici"
+################################################################
+STATUS 21. dec: ČEKA – vlasnik sajta rekao da se ne pravi dok ne znamo koje kuće su slobodne.
+Reklamu (reel) praviti tek kad u admin → Praznici → Pitajte vlasnike bude bar 5–6 slobodnih kuća.
+Cilj: ljudi otvore novogodišnju ponudu i pošalju upit za kuću.
+
+Ads Manager → + Napravi
+  Cilj (objective):   Promet (Traffic) → Maksimalan broj pregleda odredišne stranice
+  Naziv:              Gosti – Nova godina 2027
+  Posebna kategorija: Nijedna
+  Budžet:             10–15 $ dnevno, 23.12. – 31.12.2026 00:00 (oko 80–120 $)
+
+Skup oglasa:
+  Naziv:        Gosti – Srbija 22–45 – NG
+  Lokacija:     Beograd (+40 km), Novi Sad (+25 km), Niš, Kragujevac
+  Uzrast:       22–45
+  Interesovanja: Advantage+ publika (Meta sama traži). Ako želite pomoć: putovanja, vikend putovanja,
+                planinarenje, Booking.com, Airbnb, Nova godina / dočeci
+  Plasmani:     Advantage+ (feed + Stories + Reels)
+
+Link:   https://vikendly.com/praznici/nova-godina-2027
+        (proveriti tačnu adresu: admin → Praznici → ikonica "Otvorite na sajtu")
+URL parametri: utm_source=meta&utm_medium=reklama&utm_campaign=gosti-ng&utm_content=<naziv oglasa>
+Dugme:  Saznajte više (Learn more)
+
+--- Oglas A: Karusel kuća (glavni) ------------------------------
+Format: Karusel, 5–8 kartica = kuće iz ponude (najbolja fotografija svake, 1080x1080).
+  Svaka kartica: naslov = ime kuće + mesto, opis = "3 noći od €___" (cena iz ponude),
+  link = stranica te kuće (vikendly.com/kuce/...) sa istim UTM parametrima.
+  Poslednja kartica: "Sve slobodne kuće →" link na stranicu ponude.
+Glavni tekst:
+  Doček u vikendici, samo vaše društvo, kamin i sneg napolju? ❄️ Ove kuće su još slobodne za
+  Novu godinu – cene su na sajtu, a mi vas zovemo da potvrdimo. Mesta je sve manje. 👇
+Naslov: Slobodne kuće za Novu godinu
+
+--- Oglas B: Jedna slika (za Stories/Reels) --------------------
+Slika 9:16: najlepša zimska fotografija iz ponude, tekst na slici: "Nova godina u vikendici –
+  još ima slobodnih kuća" (Canva ili admin slika praznika).
+Glavni tekst:
+  Još niste rešili gde dočekujete Novu godinu? 🎆 Vikendice u Srbiji za vaše društvo,
+  slobodne od 30.12. do 2.1. Pošaljite upit – javljamo se isti dan.
+Naslov: Doček u vikendici
+
+--- Od 27. dec: "last minute" tekst (zameniti u oba oglasa) ---
+  Nova godina je za par dana, a vi još nemate gde? ⏳ Ovo su poslednje slobodne vikendice –
+  pošaljite upit danas, javljamo se za sat-dva.
+Naslov: Poslednje slobodne kuće
+
+Kako pratiti: admin → Upiti (svaki upit sa ove ponude) + Ads Manager "Cena po pregledu
+odredišne stranice". Kada se kuća popuni: admin → Praznici → Pitajte vlasnike → "Popunila se"
+(i izbaciti njenu karticu iz karusela).
+
+################################################################
+KAMPANJA 2 – VLASNICI: "Kuća prazna za Novu godinu?"
+################################################################
+Cilj: vlasnici čija je kuća još prazna za praznike ostave broj → zovemo ih isti dan.
+Najbolje je kopirati pobedničku kampanju "Vlasnici – formular – dec 2026" (formular je bio
+0,88 $ po prijavi) i promeniti samo tekst i datume:
+  Ads Manager → kampanja "Vlasnici – formular – dec 2026" → Dupliraj (Duplicate)
+  STATUS 21. dec: OBJAVLJENA (vlasnik odobrio 5 $ dnevno, nedelju dana).
+              Meta pregleda oglas; posle odobrenja kreće sama.
+  Naziv:      Vlasnici – NG prazna kuća – Ponoć – dec 2026 (oglas "P – Ponoć – NG prazna kuća")
+  Cilj:       Potencijalni klijenti (Leads), isti Meta formular "Vikendly – prijava vlasnika"
+              (prijave same stižu u Sanduče, kao i do sada)
+  Budžet:     5 $ dnevno, 21.12. – 29.12.2026 00:00 (oko 37 $ najviše)
+  Publika:    ista kao pre (Srbija 30–60); plasmani Advantage+
+  Video:      NOV reel "Ponoć" (21 s, 2D ilustracija, bez fotografija) – u
+              marketing/instagram/reklama-vlasnici/:
+                vikendly-vlasnici-ponoc-9x16.mp4       (Reels / Stories)
+                vikendly-vlasnici-ponoc-feed-4x5.mp4   (feed)
+                vikendly-vlasnici-ponoc-naslovna.jpg   (naslovna: kalendar "3 dana" + pečat PRAZNA)
+              Tok: kalendar se cepa na svaki udarac 21.12 → 30.12, "Do dočeka još 10 … 1 dan",
+              pečat "…a vikendica i dalje PRAZNA" → snežno selo, sve kuće osvetljene, jedna u
+              mraku: "A vaša – u mraku?" → poruke gostiju "Ima li slobodna vikendica za Novu?" →
+              Vikendly + 3 koraka (ostavite broj ·
+              zovemo isti dan · kuća ulazi u novogodišnju ponudu) + "Objava je besplatna" →
+              odbrojavanje 3-2-1, u mračnoj kući se pale svetla, vatromet: "Srećna puna kuća!" →
+              "Kuća prazna za Novu godinu? Ostavite broj – javljamo se isti dan."
+              Muzika napravljena od nule u kodu (music/compose-ponoc.cjs) – bez licenci.
+              Kod videa: marketing/video/src/Ponoc.tsx (PonocReel, PonocFeed).
+              U oglasu: otpremiti obe verzije (Meta sama bira 9x16 za Reels/Stories, 4x5 za feed).
+  URL parametri / campaign: utm_campaign=vlasnici-ng
+
+Glavni tekst (verzija 1):
+  Vaša vikendica je još prazna za Novu godinu? 🎄 Ljudi baš sada traže gde da dočekaju praznike.
+  Ostavite broj – javljamo se isti dan i ubacujemo vašu kuću u novogodišnju ponudu na Vikendly-ju.
+  Objava je besplatna. 👇
+Naslov: Prazna kuća za Novu godinu?
+
+Glavni tekst (verzija 2 – drugi oglas u istom skupu, za poređenje):
+  Svaka prazna noć za praznike je propuštena zarada. 🔑 Gosti za Novu godinu traže vikendice
+  upravo ovih dana. Ostavite broj, mi vas zovemo i objavljujemo kuću – besplatno.
+Naslov: Izdajte vikendicu za Novu godinu
+
+Opis: Besplatna objava · Javljamo se isti dan
+Dugme: Prijavite se (Sign up)
+
+Kada se vlasnik javi: pozvati ga isti dan, pitati za slobodne dane i cenu za praznike (cena
+vlasnika = cena na sajtu), poslati par slika, pa kuću dodati kao novu i u admin → Praznici →
+Pitajte vlasnike upisati njegovu cenu → "Slobodna – stavi u ponudu".
+
+VAŽNO – odluka za vlasnika Vikendly-ja: obično kuću obiđemo pre objave. Za novogodišnju ponudu
+nema vremena za obilazak svih novih kuća. Da li nove kuće iz ove kampanje objavljujemo i bez
+obilaska (samo sa slikama + razgovor), ili tek posle obilaska?

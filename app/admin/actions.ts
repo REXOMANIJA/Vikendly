@@ -8,6 +8,7 @@ import { parseCoordinates, type LatLng } from '@/lib/maps';
 import { PLACE_KINDS } from '@/lib/places';
 import { osmRelationId, osmRelationToLines, routeLengthKm, simplifyRoute, type RouteLines } from '@/lib/routes';
 import type { SpecialPriceInput } from '@/lib/admin-data';
+import { holidayNights, type AskStatus } from '@/lib/holiday-ask';
 import { updateTravelTimes, type TravelUpdate } from '@/lib/travel-times';
 import { publishMissing, publishMissingSentence, type PublishCheckInput } from '@/lib/house-publish';
 
@@ -1144,6 +1145,107 @@ export async function deleteHoliday(id: string): Promise<ActionResult> {
   if (error) return { ok: false, error: error.message };
   refreshPublicSite();
   revalidatePath('/admin/praznici');
+  return { ok: true };
+}
+
+export type HolidayAskInput = {
+  holidayId: string;
+  houseId: string;
+  status: AskStatus;
+  /** Only for "free": the owner's price per night (per person for per-person places); unit null = whole house */
+  prices?: { unit_id: string | null; price: number }[];
+  min_nights?: number | null;
+  note?: string;
+};
+
+/**
+ * Admin → Praznici → "Pitajte vlasnike": saves the owner's answer for one house.
+ * - asked: only remembers that we sent the message (needs migration 0074)
+ * - free:  enters the holiday price for exactly the holiday nights and ticks the house in the offer
+ * - busy:  takes the house out of the offer
+ * Holiday prices of other dates (e.g. a winter season price) are kept; for these nights the
+ * shorter holiday range wins (`specialFor`).
+ */
+export async function answerHolidayAsk(input: HolidayAskInput): Promise<ActionResult> {
+  await requireAdmin();
+  const err = (error: string): ActionResult<never> => ({ ok: false, error });
+  if (!['asked', 'free', 'busy'].includes(input.status)) return err('Nepoznat odgovor.');
+  const note = (input.note ?? '').trim();
+  if (note.length > 300) return err('Beleška je predugačka (najviše 300 znakova).');
+
+  const supabase = await createAdminClient();
+  const { data: holiday, error: hErr } = await supabase
+    .from('holidays').select('id, name_sr, check_in, check_out').eq('id', input.holidayId).maybeSingle();
+  if (hErr || !holiday) return err('Praznik nije pronađen.');
+  const h = holiday as { id: string; name_sr: string; check_in: string; check_out: string };
+  const nights = holidayNights(h.check_in, h.check_out);
+
+  if (input.status === 'free') {
+    const prices = (input.prices ?? []).filter((p) => p.price > 0);
+    if (!prices.length) return err('Unesite cenu koju je vlasnik poslao (u evrima).');
+    if (prices.some((p) => !Number.isFinite(p.price) || p.price > 100000)) return err('Proverite cenu.');
+    const min = input.min_nights ?? null;
+    if (min !== null && (!Number.isInteger(min) || min < 1 || min > 30)) return err('Najmanje noći: od 1 do 30.');
+
+    const unitIds = prices.map((p) => p.unit_id).filter((id): id is string => id !== null);
+    if (unitIds.length) {
+      const { data: units } = await supabase.from('house_units').select('id').eq('house_id', input.houseId).in('id', unitIds);
+      if ((units ?? []).length !== new Set(unitIds).size) return err('Proverite delove objekta (osvežite stranicu).');
+    }
+    // Replace this holiday's earlier prices for the house (only rows inside these nights)
+    const removed = await supabase
+      .from('house_special_prices')
+      .delete()
+      .eq('house_id', input.houseId)
+      .is('max_guests', null)
+      .gte('first_night', nights.first_night)
+      .lte('last_night', nights.last_night);
+    if (removed.error) return err(`Cena nije sačuvana: ${removed.error.message}`);
+    const { error } = await supabase.from('house_special_prices').insert(
+      prices.map((p) => ({
+        house_id: input.houseId,
+        unit_id: p.unit_id,
+        label: h.name_sr.slice(0, 60),
+        first_night: nights.first_night,
+        last_night: nights.last_night,
+        price: Math.round(p.price * 100) / 100,
+        min_nights: min,
+      }))
+    );
+    if (error) return err(`Cena nije sačuvana: ${error.message}`);
+    const ticked = await supabase
+      .from('holiday_houses')
+      .upsert({ holiday_id: h.id, house_id: input.houseId }, { onConflict: 'holiday_id,house_id', ignoreDuplicates: true });
+    if (ticked.error) return err(`Kuća nije dodata u ponudu: ${ticked.error.message}`);
+  }
+
+  if (input.status === 'busy') {
+    const { error } = await supabase.from('holiday_houses').delete().eq('holiday_id', h.id).eq('house_id', input.houseId);
+    if (error) return err(`Kuća nije skinuta iz ponude: ${error.message}`);
+  }
+
+  // Remember the answer (migration 0074); before it runs, "free" and "busy" still work
+  const now = new Date().toISOString();
+  const saved = await supabase.from('holiday_owner_answers').upsert(
+    {
+      holiday_id: h.id,
+      house_id: input.houseId,
+      status: input.status,
+      note,
+      updated_at: now,
+      ...(input.status === 'asked' ? { asked_at: now } : {}),
+    },
+    { onConflict: 'holiday_id,house_id' }
+  );
+  if (saved.error && input.status === 'asked') {
+    return err(/holiday_owner_answers/.test(saved.error.message)
+      ? 'Da bi se pamtilo „pitan“, pokrenite migraciju 0074 u Supabase-u.'
+      : saved.error.message);
+  }
+
+  if (input.status !== 'asked') refreshPublicSite();
+  revalidatePath('/admin/praznici');
+  revalidatePath(`/admin/praznici/${h.id}`);
   return { ok: true };
 }
 

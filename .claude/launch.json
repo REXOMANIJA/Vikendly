@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "vikendly", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    { "name": "remotion", "runtimeExecutable": "cmd", "runtimeArgs": ["/c", "cd marketing\\video && npx remotion studio --no-open --port 3005"], "port": 3005 },
     { "name": "vikendly-live-mode", "runtimeExecutable": "npx", "runtimeArgs": ["next", "start", "-p", "3100"], "port": 3100 }
   ]
 }

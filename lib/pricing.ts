@@ -229,13 +229,24 @@ export function countNights(checkIn: Date, checkOut: Date): number {
 const dayKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-/** The special price for the night that starts on `date`, if any (the first matching one wins) */
+/**
+ * The special price for the night that starts on `date`, if any. When ranges overlap (a winter
+ * season price and a New Year price), the shortest range wins: it is the more specific one.
+ */
 export function specialFor(specials: SpecialPrice[] | undefined, date: Date): SpecialPrice | undefined {
   if (!specials?.length) return undefined;
   const key = dayKey(date);
-  // Rows with a party size are party prices, not nightly prices
-  return specials.find((s) => s.maxGuests == null && s.firstNight <= key && key <= s.lastNight);
+  let best: SpecialPrice | undefined;
+  for (const s of specials) {
+    // Rows with a party size are party prices, not nightly prices
+    if (s.maxGuests != null || s.firstNight > key || key > s.lastNight) continue;
+    if (!best || span(s) < span(best)) best = s;
+  }
+  return best;
 }
+
+/** Length of a special price range in days (only used to compare ranges) */
+const span = (s: SpecialPrice) => (Date.parse(s.lastNight) - Date.parse(s.firstNight)) / DAY_MS;
 
 function priceNights(pricing: PricingRule, capacity: number, checkIn: Date, checkOut: Date, guests: number): PriceCalculation {
   const nights = countNights(checkIn, checkOut);

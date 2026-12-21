@@ -4,6 +4,7 @@ import { houseHealth, type HouseHealth } from '@/lib/admin-health';
 import { PLACE_COLUMNS, toPlace } from '@/lib/data';
 import type { Place } from '@/lib/places';
 import type { RouteLines } from '@/lib/routes';
+import { holidayNights, type AskStatus } from '@/lib/holiday-ask';
 
 /**
  * Reads for the admin panel. Uses the admin's own session, so it also sees
@@ -550,6 +551,104 @@ export async function listSpecialPriceRanges(): Promise<{ house_id: string; firs
   const supabase = await createAdminClient();
   const { data, error } = await supabase.from('house_special_prices').select('house_id, first_night, last_night');
   return error ? [] : (data as { house_id: string; first_night: string; last_night: string }[]);
+}
+
+/** One house on the "Pitajte vlasnike" page of a holiday */
+export type HolidayAskHouse = {
+  id: string;
+  name: string;
+  slug: string;
+  is_published: boolean;
+  destination: string;
+  owner_phone: string | null;
+  per_person: boolean;
+  /** Bed units (party-only spaces keep their normal prices); empty = rented as one */
+  units: { id: string; name: string; per_person: boolean }[];
+  /** Ticked as free in the holiday offer */
+  in_offer: boolean;
+  /** Holiday prices already entered for nights of this holiday: unit id (null = whole house) → € */
+  prices: { unit_id: string | null; price: number; min_nights: number | null }[];
+  status: AskStatus | null;
+  note: string;
+};
+
+/**
+ * Everything for admin → Praznici → "Pitajte vlasnike": all houses with the owner's phone,
+ * whether they are in the offer, their holiday prices for these nights and the team's answer
+ * (migration 0074; `answersReady` false before it runs – the page still works, it just can't
+ * remember "pitan" / "zauzeta").
+ */
+export async function loadHolidayAsk(
+  holidayId: string
+): Promise<{ holiday: AdminHoliday; houses: HolidayAskHouse[]; answersReady: boolean } | null> {
+  const supabase = await createAdminClient();
+  const { data: h, error: hErr } = await supabase
+    .from('holidays')
+    .select('id, slug, name_sr, name_en, text_sr, text_en, check_in, check_out, image_url, is_active, holiday_houses(house_id)')
+    .eq('id', holidayId)
+    .maybeSingle();
+  if (hErr || !h) return null;
+  const { holiday_houses, ...rest } = h as Omit<AdminHoliday, 'house_ids'> & { holiday_houses: { house_id: string }[] };
+  const holiday: AdminHoliday = { ...rest, house_ids: holiday_houses.map((x) => x.house_id) };
+  const lastNight = holidayNights(holiday.check_in, holiday.check_out).last_night;
+
+  const [housesRes, unitsRes, destRes, pricesRes, answersRes, perPersonRes] = await Promise.all([
+    supabase.from('houses').select('id, name, slug, is_published, destination_id, house_owner_contacts(phone)').order('name'),
+    supabase.from('house_units').select('id, house_id, name, party_only, sort_order').order('sort_order'),
+    supabase.from('destinations').select('id, name_sr'),
+    supabase
+      .from('house_special_prices')
+      .select('house_id, unit_id, price, min_nights, first_night, last_night, max_guests')
+      .lte('first_night', lastNight)
+      .gte('last_night', holiday.check_in),
+    supabase.from('holiday_owner_answers').select('house_id, status, note').eq('holiday_id', holidayId),
+    // per_person exists after migration 0046; read apart so the page works without it
+    Promise.all([
+      supabase.from('houses').select('id, per_person'),
+      supabase.from('house_units').select('id, per_person'),
+    ]),
+  ]);
+  if (housesRes.error) throw new Error(housesRes.error.message);
+
+  const destName = new Map(((destRes.data ?? []) as { id: string; name_sr: string }[]).map((d) => [d.id, d.name_sr]));
+  const perPerson = new Set<string>(
+    [...(perPersonRes[0].data ?? []), ...(perPersonRes[1].data ?? [])]
+      .filter((r: { per_person?: boolean }) => r.per_person === true)
+      .map((r: { id: string }) => r.id)
+  );
+  const units = (unitsRes.data ?? []) as { id: string; house_id: string; name: string; party_only: boolean }[];
+  const prices = (pricesRes.data ?? []) as {
+    house_id: string; unit_id: string | null; price: number; min_nights: number | null; max_guests?: number | null;
+  }[];
+  const answers = new Map(
+    ((answersRes.data ?? []) as { house_id: string; status: AskStatus; note: string }[]).map((a) => [a.house_id, a])
+  );
+
+  type Row = { id: string; name: string; slug: string; is_published: boolean; destination_id: string;
+    house_owner_contacts: { phone: string } | { phone: string }[] | null };
+  const houses = (housesRes.data as unknown as Row[]).map((r): HolidayAskHouse => {
+    const contact = Array.isArray(r.house_owner_contacts) ? r.house_owner_contacts[0] : r.house_owner_contacts;
+    const answer = answers.get(r.id);
+    return {
+      id: r.id,
+      name: r.name,
+      slug: r.slug,
+      is_published: r.is_published,
+      destination: destName.get(r.destination_id) ?? r.destination_id,
+      owner_phone: contact?.phone?.trim() || null,
+      per_person: perPerson.has(r.id),
+      units: units
+        .filter((u) => u.house_id === r.id && !u.party_only)
+        .map((u) => ({ id: u.id, name: u.name, per_person: perPerson.has(u.id) })),
+      in_offer: holiday.house_ids.includes(r.id),
+      prices: prices
+        .filter((p) => p.house_id === r.id && p.max_guests == null)
+        .map((p) => ({ unit_id: p.unit_id, price: Number(p.price), min_nights: p.min_nights })),
+      status: answer?.status ?? null,
+      note: answer?.note ?? '',
+    };
+  });
+  return { holiday, houses, answersReady: !answersRes.error };
 }
 
 // ───────────── Places (guide, migration 0032) ─────────────
