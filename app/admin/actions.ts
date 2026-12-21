@@ -1258,6 +1258,24 @@ export async function answerHolidayAsk(input: HolidayAskInput): Promise<ActionRe
   return { ok: true };
 }
 
+/**
+ * "Pitajte vlasnike": undo a status clicked by mistake – the house goes back to "Nije pitan".
+ * Forgets the answer and takes the house out of the offer; holiday prices already entered stay
+ * (they may have been there before), the team can change them in the house.
+ */
+export async function resetHolidayAsk(holidayId: string, houseId: string): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createAdminClient();
+  const offer = await supabase.from('holiday_houses').delete().eq('holiday_id', holidayId).eq('house_id', houseId);
+  if (offer.error) return { ok: false, error: `Kuća nije skinuta iz ponude: ${offer.error.message}` };
+  const answer = await supabase.from('holiday_owner_answers').delete().eq('holiday_id', holidayId).eq('house_id', houseId);
+  if (answer.error && !/holiday_owner_answers/.test(answer.error.message)) return { ok: false, error: answer.error.message };
+  refreshPublicSite();
+  revalidatePath('/admin/praznici');
+  revalidatePath(`/admin/praznici/${holidayId}`);
+  return { ok: true };
+}
+
 // ───────────── "Pomoć za Barič" (migration 0065) ─────────────
 
 export type AidPlaceInput = {

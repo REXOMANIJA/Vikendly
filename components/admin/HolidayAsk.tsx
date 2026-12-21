@@ -3,8 +3,8 @@
 import { useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, Copy, EyeOff, Loader2, MessageCircle, MessageSquare, Phone, Send, X } from 'lucide-react';
-import { answerHolidayAsk } from '@/app/admin/actions';
+import { Check, Copy, EyeOff, Loader2, MessageCircle, MessageSquare, Phone, Send, Undo2, X } from 'lucide-react';
+import { answerHolidayAsk, resetHolidayAsk } from '@/app/admin/actions';
 import type { AdminHoliday, HolidayAskHouse } from '@/lib/admin-data';
 import {
   ASK_STATUS_LABEL, nightCount, ownerAskMessage, shortDate, smsWithText, whatsappWithText, type AskStatus,
@@ -142,6 +142,16 @@ function HouseRow({ holiday, house, answersReady }: { holiday: AdminHoliday; hou
     });
   };
 
+  const reset = () => {
+    if (status === 'free' && !window.confirm(`Skinuti „${house.name}“ iz ponude i vratiti na „Nije pitan“? Uneta praznična cena ostaje u kući.`)) return;
+    setError('');
+    startTransition(async () => {
+      const result = await resetHolidayAsk(holiday.id, house.id);
+      if (!result.ok) return setError(result.error);
+      router.refresh();
+    });
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(message);
@@ -168,9 +178,17 @@ function HouseRow({ holiday, house, answersReady }: { holiday: AdminHoliday; hou
             {!house.is_published && <span className="inline-flex items-center gap-1 text-accent-dark"><EyeOff className="size-3" aria-hidden /> skrivena – ne vidi se u ponudi</span>}
           </p>
         </div>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badge}`}>
-          {status ? ASK_STATUS_LABEL[status] : 'Nije pitan'}
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badge}`}>
+            {status ? ASK_STATUS_LABEL[status] : 'Nije pitan'}
+          </span>
+          {status !== null && (
+            <button type="button" disabled={pending} onClick={reset}
+              className="inline-flex items-center gap-1 text-xs text-text/60 underline hover:text-accent-dark disabled:opacity-50">
+              <Undo2 className="size-3" aria-hidden /> Poništi status
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 1. Message to the owner */}
