@@ -18,6 +18,10 @@ P2 = can come after launch
 
 **Kuća za odmor Lipa (21 Dec 2026, migration 0075 – not yet run):** Lipovica near Barajevo, from kucalipa.rs, unpublished. Ask the owner: weekend price for a stay without a party (we used €500 = celebration with overnight), arrival/departure times, exact pin; add their phone in admin, then publish.
 
+**Planinske kuće Beserovac (23 Dec 2026, migration 0080 – not yet run):** A-frame houses with pool and hot tub near Loznica, DRAFT with 0 for prices and people. Ask the owners: how many houses are rented, together or separately; people, bedrooms and beds per house; prices weekdays/weekend and New Year; minimum stay; times; pets; price and number of people for parties; exact pin. Phone in admin. **New destination "Loznica i Banja Koviljača" has a photo and a story but no guide places yet** – add Tršić, Tronoša, Banja Koviljača, Gučevo, Drina, Čokešina.
+
+**Divčibarski kutak (23 Dec 2026, migration 0080 – not yet run):** house for 8 on Divčibare, unpublished. €100 is Booking's price for 6. Ask the owner: price for 8, weekend and New Year price, minimum stay, permission for the Booking photos. Phone in admin, then publish.
+
 **Harizma Lux (21 Dec 2026, migration 0077 – not yet run):** two cabins in Banja Vrujci, owner Ivana on WhatsApp, unpublished. After running 0077: add the owner phone in admin and publish. Ask: minimum stay, which holidays cost €60 and which €80 (New Year?), exact location pin, parking, pets.
 
 **Apartman kod gondole (21 Dec 2026, migration 0076 – not yet run):** Zlatibor centre, owner Stevica on WhatsApp, unpublished. Ask: how many people sleep (sofa in the living room?), arrival/departure, better photos (bedroom), exact pin; add phone in admin, then publish.

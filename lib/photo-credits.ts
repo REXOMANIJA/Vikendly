@@ -11,6 +11,7 @@ export const destinationPhotoCredits: Record<string, string> = {
   '/images/destinations/homolje.jpg': 'Тајга, CC BY-SA 3.0, Wikimedia Commons',
   '/images/destinations/deliblatska-pescara.jpg': 'Milena Arsenic, CC BY-SA 4.0, Wikimedia Commons',
   '/images/destinations/pirot.jpg': 'Marko.vl, CC BY-SA 4.0, Wikimedia Commons',
+  '/images/destinations/loznica.jpg': 'Rasevic, CC BY-SA 3.0, Wikimedia Commons',
 };
 
 export function destinationPhotoCredit(imageUrl: string | undefined | null): string | undefined {

@@ -48,6 +48,7 @@ photo used for Golija. Fruška Gora (lavender, Unsplash) was checked again with 
 | vlasina.jpg (0050) | Jenny Poole | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lake_Vlasina,_Serbia,.jpg |
 | deliblatska-pescara.jpg (Deliblatska peščara, 0054) | Milena Arsenic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Deliblatska_pe%C5%A1%C4%8Dara_u_zoru.jpg |
 | pirot.jpg (Pirot i Stara planina, 0070) – Jerma gorge | Marko.vl | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kanjon_Jerme_04.jpg |
+| loznica.jpg (Loznica i Banja Koviljača, 0080) – Tršić | Rasevic | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sabor_u_Tr%C5%A1i%C4%87u.JPG |
 | homolje.jpg (Homolje, 0052) | Тајга | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:%D0%A5%D0%BE%D0%BC%D0%BE%D1%99%D1%81%D0%BA%D0%B5%D0%9F%D0%BB%D0%B0%D0%BD%D0%B8%D0%BD%D0%B5%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%92%D1%83%D0%BA%D0%B0%D0%BD.jpg |
 
 Okolina Beograda (id `beograd`) keeps its photo of the Church of Saint Sava: Unsplash https://unsplash.com/photos/X4ld3qM0PcM (checked with TinEye, 11 Dec).
@@ -94,6 +95,13 @@ on WhatsApp on 14 Dec 2026 for the listing, in `public/images/houses/tosanic-tri
 Kuća za odmor Lipa, Lipovica (migration `0075_kuca_za_odmor_lipa.sql`): 14 photos, the owner's own, from their
 website kucalipa.rs, which the owner sent us on WhatsApp on 20 Dec 2026 for the listing, in
 `public/images/houses/kuca-za-odmor-lipa/`, no guests.
+
+Planinske kuće Beserovac, Baščeluci near Loznica (migration `0080_beserovac_i_divcibarski_kutak.sql`): 21 photos, the
+owner's own, sent to us on WhatsApp on 23 Dec 2026, in `public/images/houses/planinske-kuce-beserovac/`, no guests. The
+aerial photos on their Instagram are by another photographer and are not used.
+
+Divčibarski kutak, Divčibare (same migration): 17 photos from the owner's Booking.com listing, in
+`public/images/houses/divcibarski-kutak/`, no guests – ask the owner to confirm we may use them, or for their own originals.
 
 Harizma Lux, Banja Vrujci (migration `0077_harizma_lux.sql`): 20 photos, the owner's own, sent to us on WhatsApp on
 21 Dec 2026 for the listing, in `public/images/houses/harizma-lux/`, no guests.
