@@ -20,6 +20,10 @@ P2 = can come after launch
 
 **Planinske kuće Beserovac (23 Dec 2026):** a colleague is in touch with the owners and adds this house – don't add it. If the draft from the first version of 0080 is still in admin → Kuće, it is to be deleted there. **Destination "Loznica i Banja Koviljača" has a photo and a story but no guide places yet** – add Tršić, Tronoša, Banja Koviljača, Gučevo, Drina, Čokešina.
 
+**Villa Bella Kosmaj (23 Dec 2026, migration 0081 – not yet run):** new house for 4 in Rogača, €120, owner on WhatsApp, unpublished. Ask: arrival really at 11 h (Booking says 14 h), minimum stay, New Year price; Booking showed about €79 a night for 2 people (3 nights in Feb 2027) – same price with us? Phone in admin, then publish.
+
+**Vila Avramović (23 Dec 2026, migration 0081 – not yet run):** owner's prices are net → 59 / 48 / 36, half board €42; kitchenettes, pets, parties when the whole place is rented.
+
 **Divčibarski kutak (23 Dec 2026, migration 0080 – run):** house for 8 on Divčibare, unpublished. €100 is Booking's price for 6. Ask the owner: price for 8, weekend and New Year price, minimum stay, permission for the Booking photos. Phone in admin, then publish.
 
 **Harizma Lux (21 Dec 2026, migration 0077 – not yet run):** two cabins in Banja Vrujci, owner Ivana on WhatsApp, unpublished. After running 0077: add the owner phone in admin and publish. Ask: minimum stay, which holidays cost €60 and which €80 (New Year?), exact location pin, parking, pets.
