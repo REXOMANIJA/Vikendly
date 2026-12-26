@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, CalendarDays, Hourglass, House as HouseIcon, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import HouseCard from '@/components/cards/HouseCard';
-import { isVenue, quoteStay, countNights } from '@/lib/pricing';
+import { isVenue, holidayPrice, countNights } from '@/lib/pricing';
 import { formatDateRange, parseDateParam } from '@/lib/dates';
 import { isVector } from '@/lib/images';
 import type { Destination, Holiday, House } from '@/types';
@@ -11,50 +11,53 @@ import type { Destination, Holiday, House } from '@/types';
 /** Picture used when the admin didn't upload one */
 export const HOLIDAY_FALLBACK_IMAGE = '/images/holiday-winter.svg';
 
-/** Cheapest whole-stay price for the holiday among these houses (smallest group, cheapest unit) */
-function cheapestStay(holiday: Holiday, houses: House[]): number | undefined {
+/** Lowest price per night for the holiday among these houses (smallest group, cheapest unit) */
+function lowestNight(holiday: Holiday, houses: House[]): number | undefined {
   const checkIn = parseDateParam(holiday.checkIn)!;
   const checkOut = parseDateParam(holiday.checkOut)!;
-  const totals = houses
+  const prices = houses
     .filter((h) => !isVenue(h))
-    .map((h) => quoteStay(h, checkIn, checkOut, 1)?.total)
-    .filter((n): n is number => typeof n === 'number' && n > 0);
-  return totals.length ? Math.min(...totals) : undefined;
+    .map((h) => holidayPrice(h, checkIn, checkOut)?.price)
+    .filter((n): n is number => n !== undefined);
+  return prices.length ? Math.min(...prices) : undefined;
 }
 
 /**
- * Cards for a holiday's houses with the price for the holiday stay ("Od €450", the cheapest way:
- * smallest group / cheapest unit). Links open the house with the holiday dates filled in.
+ * Cards for a holiday's houses with the lowest price per night ("Od €90/noć"), for the chosen
+ * number of people when there is one. Links open the house with the holiday dates filled in.
  */
 export function HolidayHouseCards({
   holiday,
   houses,
   destinations,
+  guests,
 }: {
   holiday: Holiday;
   houses: House[];
   destinations: Destination[];
+  /** Number of people picked on the holiday page */
+  guests?: number;
 }) {
-  const t = useTranslations('holiday');
-  const locale = useLocale();
   const checkIn = parseDateParam(holiday.checkIn)!;
   const checkOut = parseDateParam(holiday.checkOut)!;
-  const label = t('nights', { count: countNights(checkIn, checkOut), dates: formatDateRange(checkIn, checkOut, locale) });
-  const linkQuery = { checkIn: holiday.checkIn, checkOut: holiday.checkOut };
+  const linkQuery = { checkIn: holiday.checkIn, checkOut: holiday.checkOut, ...(guests ? { guests } : {}) };
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {houses.map((house) => (
-        <HouseCard
-          key={house.id}
-          house={house}
-          destinationName={destinations.find((d) => d.id === house.destinationId)?.name}
-          quote={isVenue(house) ? undefined : quoteStay(house, checkIn, checkOut, 1)}
-          fromPrice
-          quoteLabel={label}
-          linkQuery={linkQuery}
-        />
-      ))}
+      {houses.map((house) => {
+        const offer = holidayPrice(house, checkIn, checkOut, guests);
+        return (
+          <HouseCard
+            key={house.id}
+            house={house}
+            destinationName={destinations.find((d) => d.id === house.destinationId)?.name}
+            quote={isVenue(house) ? undefined : offer?.quote}
+            nightlyPrice={offer?.price}
+            guests={guests}
+            linkQuery={linkQuery}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -81,7 +84,7 @@ export default function HolidayOffer({ holiday, houses }: { holiday: Holiday; ho
   const checkIn = parseDateParam(holiday.checkIn)!;
   const checkOut = parseDateParam(holiday.checkOut)!;
   const image = holiday.imageUrl || HOLIDAY_FALLBACK_IMAGE;
-  const from = cheapestStay(holiday, houses);
+  const from = lowestNight(holiday, houses);
   // Days until arrival (the page is refreshed at least hourly)
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -144,7 +147,7 @@ export default function HolidayOffer({ holiday, houses }: { holiday: Holiday; ho
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
               </span>
               {from !== undefined && (
-                <span className="font-serif text-xl font-semibold text-[#f4c27a]">{t('fromTotal', { price: `€${Math.round(from)}` })}</span>
+                <span className="font-serif text-xl font-semibold text-[#f4c27a]">{t('fromNight', { price: `€${Math.round(from)}` })}</span>
               )}
             </div>
           </div>

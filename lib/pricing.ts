@@ -408,6 +408,43 @@ export function quoteStay(house: House, checkIn: Date, checkOut: Date, guests: n
   };
 }
 
+/** Does the listing have room for this many people (one unit, a set of units, or a venue's party)? */
+export function fitsGroup(house: House, guests: number): boolean {
+  if (isVenue(house)) return maxGuestsOf(house) >= guests;
+  const limits = getBookables(house).filter((b) => !b.partyOnly).map(guestLimit);
+  // One offer per booking (0078): units can't be combined
+  return (house.oneOffer ? Math.max(0, ...limits) : limits.reduce((a, b) => a + b, 0)) >= guests;
+}
+
+/**
+ * "Od €X / noć" for a holiday offer: the cheapest way for this group, as the average night of the
+ * holiday stay (nights can cost differently, e.g. only 31 December is dearer). A venue gives the
+ * party price, on the day that has a holiday price when there is one (New Year's Eve, not 30 Dec).
+ */
+export function holidayPrice(
+  house: House,
+  checkIn: Date,
+  checkOut: Date,
+  guests = 1
+): { price: number; quote: PriceCalculation } | undefined {
+  if (!isVenue(house)) {
+    const quote = quoteStay(house, checkIn, checkOut, guests);
+    return quote && quote.nights > 0 && quote.total > 0 ? { price: quote.total / quote.nights, quote } : undefined;
+  }
+  const days = Array.from({ length: Math.max(countNights(checkIn, checkOut), 1) }, (_, i) => {
+    const d = new Date(checkIn);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
+  const specials = getBookables(house).flatMap((b) => b.pricing.specials ?? []);
+  const holidayDays = days.filter((d) => specials.some((s) => s.firstNight <= dayKey(d) && dayKey(d) <= s.lastNight));
+  const quotes = (holidayDays.length ? holidayDays : [days[0]])
+    .map((d) => quoteParty(house, d, guests))
+    .filter((q): q is PriceCalculation => q !== undefined && q.total > 0)
+    .sort((a, b) => a.total - b.total);
+  return quotes.length ? { price: quotes[0].total, quote: quotes[0] } : undefined;
+}
+
 /** Venue: the cheapest party space that takes `guests` people, priced for the party day */
 function quoteParty(house: House, day: Date, guests: number): PriceCalculation | undefined {
   const people = Math.max(guests, 1);

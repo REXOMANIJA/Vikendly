@@ -23,6 +23,8 @@ interface HouseCardProps {
   linkQuery?: Record<string, string | number>;
   /** The quote is the cheapest option, shown as "Od €X" instead of "€X ukupno" */
   fromPrice?: boolean;
+  /** Show "Od €X / noć" (per party for a venue) instead of the quote's total – holiday offers */
+  nightlyPrice?: number;
 }
 
 const eur = (n: number) => `€${Math.round(n)}`;
@@ -37,6 +39,7 @@ export default function HouseCard({
   guests,
   linkQuery,
   fromPrice = false,
+  nightlyPrice,
 }: HouseCardProps) {
   const t = useTranslations('houseCard');
   const { capacity, name, rules } = house;
@@ -156,7 +159,12 @@ export default function HouseCard({
         </ul>
 
         <div className="mt-auto pt-4 border-t border-primary/10">
-          {quote ? (
+          {nightlyPrice !== undefined ? (
+            <p>
+              <span className="text-lg font-bold text-primary">{t('from', { price: eur(nightlyPrice) })}</span>
+              <span className="text-sm text-text/70">{venue ? t('perParty') : t('perNight')}</span>
+            </p>
+          ) : quote ? (
             <>
               <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span>

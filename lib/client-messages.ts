@@ -19,6 +19,7 @@ export const CLIENT_MESSAGE_PATHS = [
   'house.booking', // PriceCalculator
   'house.calculator', // PriceCalculator
   'house.units', // PriceCalculator
+  'holiday.picker', // GuestPicker (holiday pages)
   'privacyNote', // PrivacyNote inside the booking and owner forms
   'ownerCTA', // OwnerApplicationForm
   'favorites', // FavoriteButton, SavedHouses

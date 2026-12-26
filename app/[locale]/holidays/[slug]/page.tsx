@@ -6,15 +6,14 @@ import { ArrowLeft, CalendarDays, Sparkles } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { getDestinations, getHolidayBySlug, getHolidayHouses } from '@/lib/data';
-import { countNights } from '@/lib/pricing';
+import { countNights, fitsGroup } from '@/lib/pricing';
 import { formatDateRange, parseDateParam } from '@/lib/dates';
 import { isVector } from '@/lib/images';
+import GuestPicker from '@/components/holidays/GuestPicker';
 import { HOLIDAY_FALLBACK_IMAGE, HolidayHouseCards } from '@/components/sections/HolidayOffer';
+import { MAX_PICKER_GUESTS } from '@/lib/search';
 
 type Params = Promise<{ locale: string; slug: string }>;
-
-// Refreshed from Supabase at most once an hour (and right away when the admin saves a holiday)
-export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -35,15 +34,27 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-/** Holiday page: all houses the team ticked as free, priced for the holiday stay */
-export default async function HolidayPage({ params }: { params: Params }) {
+/**
+ * Holiday page: all houses the team ticked as free, with the lowest price per night. `?guests=N`
+ * (people picker) keeps only the houses with room for N people and prices them for that group.
+ */
+export default async function HolidayPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ guests?: string | string[] }>;
+}) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const holiday = await getHolidayBySlug(slug);
   if (!holiday) notFound();
 
   const t = await getTranslations('holiday');
-  const [houses, destinations] = await Promise.all([getHolidayHouses(holiday), getDestinations()]);
+  const asked = Number((await searchParams).guests);
+  const guests = Number.isInteger(asked) && asked >= 1 && asked <= MAX_PICKER_GUESTS ? asked : undefined;
+  const [allHouses, destinations] = await Promise.all([getHolidayHouses(holiday), getDestinations()]);
+  const houses = guests ? allHouses.filter((h) => fitsGroup(h, guests)) : allHouses;
   const name = holiday.name[locale as Locale] || holiday.name.sr;
   const text = holiday.text[locale as Locale] || holiday.text.sr;
   const checkIn = parseDateParam(holiday.checkIn)!;
@@ -78,7 +89,7 @@ export default async function HolidayPage({ params }: { params: Params }) {
             <CalendarDays className="size-4 text-accent" aria-hidden />
             {t('nights', { count: countNights(checkIn, checkOut), dates: formatDateRange(checkIn, checkOut, locale) })}
             <span className="text-white/50" aria-hidden>·</span>
-            {t('freeCount', { count: houses.length })}
+            {t('freeCount', { count: allHouses.length })}
           </p>
         </div>
       </div>
@@ -86,11 +97,20 @@ export default async function HolidayPage({ params }: { params: Params }) {
       {text && <p className="mb-3 max-w-3xl text-lg leading-relaxed text-text/85">{text}</p>}
       <p className="mb-8 max-w-3xl text-sm text-text/70">{t('howItWorks')}</p>
 
+      {allHouses.length > 0 && (
+        <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-primary/10">
+          <GuestPicker guests={guests} />
+          <p className="text-sm text-text/70" aria-live="polite">
+            {guests ? t('fitCount', { count: houses.length, people: guests }) : t('pickHint')}
+          </p>
+        </div>
+      )}
+
       {houses.length > 0 ? (
-        <HolidayHouseCards holiday={holiday} houses={houses} destinations={destinations} />
+        <HolidayHouseCards holiday={holiday} houses={houses} destinations={destinations} guests={guests} />
       ) : (
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-primary/10">
-          <p className="text-text/80">{t('empty')}</p>
+          <p className="text-text/80">{allHouses.length > 0 ? t('noFit') : t('empty')}</p>
           <Link href="/contact" className="mt-4 inline-block font-semibold text-accent-dark hover:underline">
             {t('contact')}
           </Link>

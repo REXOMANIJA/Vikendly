@@ -33,3 +33,6 @@ export type MapPoint = {
 
 /** Sort options besides the default "recommended" order */
 export const SORTS = ['price-asc', 'price-desc', 'capacity'] as const;
+
+/** Largest group in the people picker of a holiday offer (venues take parties this big) */
+export const MAX_PICKER_GUESTS = 100;

@@ -15,8 +15,14 @@ menjati tekst/sliku.
 ################################################################
 KAMPANJA 1 – GOSTI: "Nova godina u vikendici"
 ################################################################
-STATUS 21. dec: ČEKA – vlasnik sajta rekao da se ne pravi dok ne znamo koje kuće su slobodne.
-Reklamu (reel) praviti tek kad u admin → Praznici → Pitajte vlasnike bude bar 5–6 slobodnih kuća.
+STATUS 23. dec: REEL "GRUPA" NAPRAVLJEN (6 slobodnih kuća u ponudi). Kampanja još NIJE objavljena.
+  Video (22 s), u marketing/instagram/reklama-gosti/:
+    vikendly-gosti-grupa-9x16.mp4       (Reels / Stories)
+    vikendly-gosti-grupa-feed-4x5.mp4   (feed)
+    vikendly-gosti-grupa-naslovna.jpg   (naslovna slika)
+  Kod: marketing/video/src/Grupa.tsx, muzika music/compose-grupa.cjs (napravljena od nule, bez licenci).
+  PRE OBJAVE: sajt mora da prikazuje cene po noći i "Koliko vas je?" (izmena od 23. dec – otpremiti).
+  KAD SE NEKA KUĆA POPUNI: izbaciti je iz HOUSES u Grupa.tsx, popraviti brojeve u FITS i ponovo izvesti.
 Cilj: ljudi otvore novogodišnju ponudu i pošalju upit za kuću.
 
 Ads Manager → + Napravi
@@ -38,7 +44,33 @@ Link:   https://vikendly.com/praznici/nova-godina-2027
 URL parametri: utm_source=meta&utm_medium=reklama&utm_campaign=gosti-ng&utm_content=<naziv oglasa>
 Dugme:  Saznajte više (Learn more)
 
---- Oglas A: Karusel kuća (glavni) ------------------------------
+--- Oglas G: Reel "Grupa" (GLAVNI) -----------------------------
+Glavni tekst (verzija 1):
+  Grupa za Novu postoji od oktobra, a plana i dalje nema? 😅 Pošaljite im ovo. Slobodne kuće za
+  doček, od 30. decembra do 2. januara, sa cenama na sajtu. Izaberete kuću, pošaljete upit, a mi
+  proverimo sa vlasnikom i zovemo vas. 👇
+Glavni tekst (verzija 2):
+  Označite onog ko je rekao „polako, ima vremena“. 🎄 Još ima slobodnih kuća za Novu godinu: za
+  dvoje, za ekipu od petnaestoro i sala za doček do 85 ljudi. Upit je besplatan.
+Naslov: Slobodne kuće za Novu godinu
+Opis:   Od 59 € po noći · Upit je besplatan
+utm_content=grupa
+
+--- Oglas D: Reel "Doček" (realistična verzija) ----------------
+Video (25 s), u marketing/instagram/reklama-gosti/:
+  vikendly-gosti-docek-9x16.mp4 · vikendly-gosti-docek-feed-4x5.mp4 · vikendly-gosti-docek-naslovna.jpg
+Prave fotografije kuća, prava stranica ponude na telefonu, "Jingle Bells" kao dzez trio (pravi snimljeni instrumenti VSCO 2 CE, CC0; music/compose-docek.cjs, bez
+licenci). Kod: marketing/video/src/Docek.tsx; snimak stranice: capture/ponuda-mobile.cjs.
+Pustiti u istom skupu oglasa kao "Grupa", pa posle 2 dana ostaviti onaj sa jeftinijim pregledom.
+Glavni tekst:
+  Gde ćete biti 31. decembra u 23:59? Pored kamina, uz bazen ili za dugačkim stolom sa svima.
+  Još ima slobodnih kuća za Novu godinu. Izaberite kuću i pošaljite upit, a mi proverimo sa
+  vlasnikom i zovemo vas.
+Naslov: Još ima slobodnih kuća za Novu
+Opis:   Od 59 € po noći · Upit je besplatan
+utm_content=docek
+
+--- Oglas A: Karusel kuća (dodatni, po želji) ------------------------------
 Format: Karusel, 5–8 kartica = kuće iz ponude (najbolja fotografija svake, 1080x1080).
   Svaka kartica: naslov = ime kuće + mesto, opis = "3 noći od €___" (cena iz ponude),
   link = stranica te kuće (vikendly.com/kuce/...) sa istim UTM parametrima.
