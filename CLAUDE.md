@@ -31,7 +31,7 @@ owner's decision 14 Dec 2026).
   testing ask them to log in in the preview themselves. Don't save houses in admin on their behalf
   unless they asked for that exact change.
 - **Prices on the site = the owner's prices** (our 15% comes out of them). Add our share on top only when the
-  owner says their price is net ("put yours on top", as Vila Ruža vetrova did): then site price = net ÷ 0.85 (our 15 % is of the site price), rounded up – never × 1.15.
+  owner says their price is net ("put yours on top", as Vila Ruža vetrova did): then site price = net ÷ 0.85 (our 15 % is of the site price), rounded to the nearest 5 (remainder 1–2 down, 3–4 up; not for prices per person) – never × 1.15.
 - **Photos:** only free-licensed (Unsplash free licence, not Unsplash+); add credits to `PHOTO_CREDITS.md`.
 - Things that need the owner's content or decision (About us text, commission %, legal entity,
   Instagram, real houses) – ask, don't invent. Business details live in `lib/site.ts`.
@@ -123,7 +123,8 @@ is committed in `public/maplibre/`; after updating maplibre-gl run `node scripts
   when a stay includes one of those nights (`stayMinNights`). Party-only spaces keep normal prices.
 - **Holidays** (admin → Praznici, `holidays` + `holiday_houses`): one reusable offer per holiday
   (name, dates, text, picture, on/off, ticked free houses). While on and not past its departure day it
-  shows on the homepage (`HolidayOffer`) and at `/sr/praznici/[slug]`. The site has no availability
+  shows on the homepage (`HolidayOffer`) and at `/sr/praznici/[slug]`. A place with beds whose only holiday price is on a per-person
+  party space (Barajevo's New Year's Eve dinner) shows that party on the card, not a bed (`holidayParty`). The site has no availability
   calendar: the team ticks houses they confirmed are free.
 - Everyone starts on Serbian (`localeDetection: false` in `i18n/routing.ts`); EN only via the switch.
   Serbian URLs have **no prefix** (`localePrefix: 'as-needed'`: `/kuce/…`, `/pretraga`), English is `/en/…`;

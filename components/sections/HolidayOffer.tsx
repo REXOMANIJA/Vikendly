@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, CalendarDays, Hourglass, House as HouseIcon, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import HouseCard from '@/components/cards/HouseCard';
-import { isVenue, holidayPrice, countNights } from '@/lib/pricing';
+import { isVenue, holidayParty, holidayPrice, countNights } from '@/lib/pricing';
 import { formatDateRange, parseDateParam } from '@/lib/dates';
 import { isVector } from '@/lib/images';
 import type { Destination, Holiday, House } from '@/types';
@@ -16,7 +16,7 @@ function lowestNight(holiday: Holiday, houses: House[]): number | undefined {
   const checkIn = parseDateParam(holiday.checkIn)!;
   const checkOut = parseDateParam(holiday.checkOut)!;
   const prices = houses
-    .filter((h) => !isVenue(h))
+    .filter((h) => !isVenue(h) && !holidayParty(h, checkIn, checkOut))
     .map((h) => holidayPrice(h, checkIn, checkOut)?.price)
     .filter((n): n is number => n !== undefined);
   return prices.length ? Math.min(...prices) : undefined;
@@ -45,7 +45,8 @@ export function HolidayHouseCards({
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {houses.map((house) => {
-        const offer = holidayPrice(house, checkIn, checkOut, guests);
+        const party = holidayParty(house, checkIn, checkOut, guests);
+        const offer = party ? undefined : holidayPrice(house, checkIn, checkOut, guests);
         return (
           <HouseCard
             key={house.id}
@@ -53,8 +54,10 @@ export function HolidayHouseCards({
             destinationName={destinations.find((d) => d.id === house.destinationId)?.name}
             quote={isVenue(house) ? undefined : offer?.quote}
             nightlyPrice={offer?.price}
+            holidayParty={party}
             guests={guests}
-            linkQuery={linkQuery}
+            // The party is one evening, and its group can be bigger than the number of beds
+            linkQuery={party ? undefined : linkQuery}
           />
         );
       })}

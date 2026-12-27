@@ -15,13 +15,14 @@ menjati tekst/sliku.
 ################################################################
 KAMPANJA 1 – GOSTI: "Nova godina u vikendici"
 ################################################################
-STATUS 23. dec: REEL "GRUPA" NAPRAVLJEN (6 slobodnih kuća u ponudi). Kampanja još NIJE objavljena.
+STATUS 27. dec: OBJAVLJENA kampanja "Gosti – Nova godina 2027 – Doček" (oglas D, reel "Doček"): 10 $ dnevno,
+27.12. – 31.12.2026 00:38, Srbija 22–45, pregledi stranice. Istog dana dodat i oglas G (reel "Grupa") u isti skup, budžet ostaje 10 $ ukupno.
   Video (22 s), u marketing/instagram/reklama-gosti/:
     vikendly-gosti-grupa-9x16.mp4       (Reels / Stories)
     vikendly-gosti-grupa-feed-4x5.mp4   (feed)
     vikendly-gosti-grupa-naslovna.jpg   (naslovna slika)
   Kod: marketing/video/src/Grupa.tsx, muzika music/compose-grupa.cjs (napravljena od nule, bez licenci).
-  PRE OBJAVE: sajt mora da prikazuje cene po noći i "Koliko vas je?" (izmena od 23. dec – otpremiti).
+  Sajt sa cenama po noći i "Koliko vas je?" je otpremljen 27. dec.
   KAD SE NEKA KUĆA POPUNI: izbaciti je iz HOUSES u Grupa.tsx, popraviti brojeve u FITS i ponovo izvesti.
 Cilj: ljudi otvore novogodišnju ponudu i pošalju upit za kuću.
 

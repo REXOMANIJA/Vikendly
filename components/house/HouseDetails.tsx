@@ -104,12 +104,12 @@ export default async function HouseDetails({
   // Holiday prices still to come, for the whole house or per unit (shown as arrival – departure)
   const today = new Date().toISOString().slice(0, 10);
   const specialLines = [
-    ...(house.pricing.specials ?? []).map((s) => ({ s, unit: '' })),
-    ...(house.units ?? []).flatMap((u) => (u.specials ?? []).map((s) => ({ s, unit: u.name }))),
+    ...(house.pricing.specials ?? []).map((s) => ({ s, unit: '', partyPerPerson: false as boolean | undefined })),
+    ...(house.units ?? []).flatMap((u) => (u.specials ?? []).map((s) => ({ s, unit: u.name, partyPerPerson: u.partyOnly && u.perPerson }))),
   ]
     .filter(({ s }) => s.lastNight >= today)
     .sort((a, b) => a.s.firstNight.localeCompare(b.s.firstNight))
-    .map(({ s, unit }) => {
+    .map(({ s, unit, partyPerPerson }) => {
       const first = parseDateParam(s.firstNight)!;
       // Party price: for a party on any day from first to last (days, not nights)
       if (s.maxGuests != null) {
@@ -118,6 +118,15 @@ export default async function HouseDetails({
           label: s.label || t('specialDefault'),
           unit,
           count: s.maxGuests,
+          dates: s.firstNight === s.lastNight ? formatDate(first, locale) : formatDateRange(first, last, locale),
+          price: eur(s.price),
+        });
+      }
+      if (partyPerPerson) {
+        const last = parseDateParam(s.lastNight)!;
+        return t('specialLinePerPerson', {
+          label: s.label || t('specialDefault'),
+          unit,
           dates: s.firstNight === s.lastNight ? formatDate(first, locale) : formatDateRange(first, last, locale),
           price: eur(s.price),
         });

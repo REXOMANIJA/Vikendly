@@ -6,12 +6,13 @@ import { ArrowLeft, CalendarDays, Sparkles } from 'lucide-react';
 import { Link, getPathname } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { getDestinations, getHolidayBySlug, getHolidayHouses } from '@/lib/data';
-import { countNights, fitsGroup } from '@/lib/pricing';
+import { countNights, fitsGroup, holidayParty } from '@/lib/pricing';
 import { formatDateRange, parseDateParam } from '@/lib/dates';
 import { isVector } from '@/lib/images';
 import GuestPicker from '@/components/holidays/GuestPicker';
 import { HOLIDAY_FALLBACK_IMAGE, HolidayHouseCards } from '@/components/sections/HolidayOffer';
 import { MAX_PICKER_GUESTS } from '@/lib/search';
+import type { House } from '@/types';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -54,11 +55,14 @@ export default async function HolidayPage({
   const asked = Number((await searchParams).guests);
   const guests = Number.isInteger(asked) && asked >= 1 && asked <= MAX_PICKER_GUESTS ? asked : undefined;
   const [allHouses, destinations] = await Promise.all([getHolidayHouses(holiday), getDestinations()]);
-  const houses = guests ? allHouses.filter((h) => fitsGroup(h, guests)) : allHouses;
   const name = holiday.name[locale as Locale] || holiday.name.sr;
   const text = holiday.text[locale as Locale] || holiday.text.sr;
   const checkIn = parseDateParam(holiday.checkIn)!;
   const checkOut = parseDateParam(holiday.checkOut)!;
+  // A house offered for the holiday only as a party is judged by the party's size, not by its beds
+  const fits = (h: House, people: number) =>
+    holidayParty(h, checkIn, checkOut) ? !!holidayParty(h, checkIn, checkOut, people) : fitsGroup(h, people);
+  const houses = guests ? allHouses.filter((h) => fits(h, guests)) : allHouses;
   const image = holiday.imageUrl || HOLIDAY_FALLBACK_IMAGE;
 
   return (

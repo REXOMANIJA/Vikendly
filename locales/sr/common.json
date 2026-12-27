@@ -111,7 +111,9 @@
     "pickedUnits": "{count, plural, one {Za vas: {names}} few {Za vas # smeštaja: {names}} other {Za vas # smeštaja: {names}}}",
     "wholePlace": "Ceo objekat {count, plural, one {do # osobe} few {do # osobe} other {do # osoba}}",
     "perPersonNight": " po osobi / noć",
-    "perPersonParty": " po osobi"
+    "perPersonParty": " po osobi",
+    "holidayParty": "Proslava {date} – {count, plural, one {do # osobe} few {do # osobe} other {do # osoba}}",
+    "partyMinimum": "za celo veče, najmanje {price} ukupno"
   },
   "search": {
     "title": "Rezultati pretrage",
@@ -644,6 +646,7 @@
     "specialTitle": "Praznične cene",
     "specialLine": "{label}: {dates}, {price} po noći",
     "specialLineUnit": "{label} ({unit}): {dates}, {price} po noći",
+    "specialLinePerPerson": "{label} ({unit}): {dates}, {price} po osobi",
     "specialMin": "najmanje {count, plural, one {# noć} few {# noći} other {# noći}}",
     "specialDefault": "Praznik",
     "specialLineParty": "{label} ({unit}, žurka do {count, plural, one {# osobe} few {# osobe} other {# osoba}}): {dates}, {price}",

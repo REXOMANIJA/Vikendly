@@ -111,7 +111,9 @@
     "pickedUnits": "{count, plural, one {For you: {names}} other {For you, # units: {names}}}",
     "wholePlace": "Whole place {count, plural, one {up to # guest} other {up to # guests}}",
     "perPersonNight": " per person / night",
-    "perPersonParty": " per person"
+    "perPersonParty": " per person",
+    "holidayParty": "Party on {date}: {count, plural, one {up to # guest} other {up to # guests}}",
+    "partyMinimum": "for the whole evening, at least {price} in total"
   },
   "search": {
     "title": "Search results",
@@ -644,6 +646,7 @@
     "specialTitle": "Holiday prices",
     "specialLine": "{label}: {dates}, {price} per night",
     "specialLineUnit": "{label} ({unit}): {dates}, {price} per night",
+    "specialLinePerPerson": "{label} ({unit}): {dates}, {price} per person",
     "specialMin": "at least {count, plural, one {# night} other {# nights}}",
     "specialDefault": "Holiday",
     "specialLineParty": "{label} ({unit}, party up to {count, plural, one {# guest} other {# guests}}): {dates}, {price}",

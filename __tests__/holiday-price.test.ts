@@ -1,5 +1,5 @@
 import type { House } from '@/types';
-import { fitsGroup, holidayPrice } from '@/lib/pricing';
+import { fitsGroup, holidayParty, holidayPrice } from '@/lib/pricing';
 
 const rules = { partiesAllowed: false, petsAllowed: false, smokingAllowed: false, checkInTime: '14:00', checkOutTime: '10:00' };
 const base: House = {
@@ -41,5 +41,23 @@ describe('holiday offer price', () => {
     expect(holidayPrice(venue, checkIn, checkOut, 60)!.price).toBe(900);
     expect(fitsGroup(venue, 85)).toBe(true);
     expect(fitsGroup(venue, 86)).toBe(false);
+  });
+
+  it('shows the party, not a bed, when the holiday price is only on a per-person party', () => {
+    const bed = { id: 'b', name: 'Noćenje', capacity: 10, weekdayPrice: 20, weekendPrice: 20, perPerson: true, rules, partyPrices: [] };
+    const dinner = {
+      id: 'p', name: 'Novogodišnje veče', capacity: 0, dayCapacity: 20, partyOnly: true, perPerson: true, minGuests: 13,
+      weekdayPrice: 94, weekendPrice: 94, rules, partyPrices: [], specials: [{ ...eve, price: 94 }],
+    };
+    const house: House = { ...base, capacity: 10, units: [bed, dinner] };
+    const offer = holidayParty(house, checkIn, checkOut)!;
+    expect([offer.perPerson, offer.minTotal, offer.maxGuests, offer.day.getDate()]).toEqual([94, 1222, 20, 31]);
+    expect(holidayParty(house, checkIn, checkOut, 15)!.perPerson).toBe(94);
+    // Fewer than the minimum pay for the minimum
+    expect(holidayParty(house, checkIn, checkOut, 10)!.perPerson).toBeCloseTo(122.2);
+    expect(holidayParty(house, checkIn, checkOut, 21)).toBeUndefined();
+    // Beds with their own holiday price are shown per night, as before
+    expect(holidayParty({ ...house, units: [{ ...bed, specials: [{ ...eve, price: 40 }] }, dinner] }, checkIn, checkOut)).toBeUndefined();
+    expect(holidayParty(base, checkIn, checkOut)).toBeUndefined();
   });
 });

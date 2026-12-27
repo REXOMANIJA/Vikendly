@@ -57,7 +57,18 @@ export default function HouseUnits({
                     </li>
                   )}
                 </ul>
-                {u.partyPrices.length > 0 ? (
+                {u.perPerson ? (
+                  <div className="mt-4 rounded-xl bg-background p-3 text-sm">
+                    <p className="font-medium text-primary">
+                      {u.weekdayPrice === u.weekendPrice
+                        ? tc('perPerson', { price: eur(u.weekdayPrice) })
+                        : `${tc('partyPerPerson')}: ${eur(u.weekdayPrice)} / ${eur(u.weekendPrice)}`}
+                    </p>
+                    {(u.minGuests ?? 0) > 1 && (
+                      <p className="mt-0.5 text-text/70">{tc('minGuestsNote', { count: u.minGuests! })}</p>
+                    )}
+                  </div>
+                ) : u.partyPrices.length > 0 ? (
                   <div className="mt-4 rounded-xl bg-background p-3 text-sm">
                     <p className="text-xs font-medium text-text/70">{tc('partyLevels')}</p>
                     <ul className="mt-1 space-y-0.5">
@@ -82,7 +93,11 @@ export default function HouseUnits({
               <h3 className="font-serif text-xl font-bold text-primary">{u.name}</h3>
               <p className="mt-1">
                 <span className="text-lg font-semibold text-primary">
-                  {u.weekdayPrice === u.weekendPrice
+                  {u.perPerson
+                    ? u.weekdayPrice === u.weekendPrice
+                      ? tc('unitPricePerPerson', { price: eur(u.weekdayPrice) })
+                      : tc('unitPricesPerPerson', { weekday: eur(u.weekdayPrice), weekend: eur(u.weekendPrice) })
+                    : u.weekdayPrice === u.weekendPrice
                     ? t('perNightSame', { price: eur(u.weekdayPrice) })
                     : t('perNight', { weekday: eur(u.weekdayPrice), weekend: eur(u.weekendPrice) })}
                 </span>

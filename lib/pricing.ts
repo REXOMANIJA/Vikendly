@@ -416,6 +416,47 @@ export function fitsGroup(house: House, guests: number): boolean {
   return (house.oneOffer ? Math.max(0, ...limits) : limits.reduce((a, b) => a + b, 0)) >= guests;
 }
 
+/** A holiday that a place with beds sells only as a party (e.g. New Year's Eve dinner, per person) */
+export interface HolidayParty {
+  day: Date;
+  /** Most people the party takes */
+  maxGuests: number;
+  /** Price per person: for the picked group, or the lowest one */
+  perPerson: number;
+  /** What the smallest party pays in total */
+  minTotal: number;
+}
+
+/**
+ * A place with beds whose only holiday price in these dates is on party-only spaces priced per
+ * person: what it offers for the holiday is that party, so the card shows its price and not the
+ * price of a bed. Undefined for every other listing (and for a group that is too big).
+ */
+export function holidayParty(house: House, checkIn: Date, checkOut: Date, guests?: number): HolidayParty | undefined {
+  if (isVenue(house) || !hasUnits(house)) return undefined;
+  const nights = Array.from({ length: Math.max(countNights(checkIn, checkOut), 1) }, (_, i) => {
+    const d = new Date(checkIn);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
+  const places = getBookables(house);
+  const onHoliday = (b: Bookable) =>
+    nights.find((d) => (b.pricing.specials ?? []).some((s) => s.firstNight <= dayKey(d) && dayKey(d) <= s.lastNight));
+  if (places.some((b) => !b.partyOnly && onHoliday(b))) return undefined;
+  const offers = places
+    .filter((b) => b.partyOnly && b.pricing.perPerson && (guests ?? 1) <= partyLimit(b))
+    .flatMap((b) => {
+      const day = onHoliday(b);
+      if (!day) return [];
+      const total = (people: number) => getPartyPrice(b, people, isWeekendDay(day, b.pricing), day) ?? 0;
+      const people = guests ?? chargedPeople(b.pricing, 1);
+      return [{ day, maxGuests: partyLimit(b), perPerson: total(people) / people, minTotal: total(1) }];
+    })
+    .filter((o) => o.minTotal > 0)
+    .sort((a, b) => a.perPerson - b.perPerson);
+  return offers[0];
+}
+
 /**
  * "Od €X / noć" for a holiday offer: the cheapest way for this group, as the average night of the
  * holiday stay (nights can cost differently, e.g. only 31 December is dearer). A venue gives the

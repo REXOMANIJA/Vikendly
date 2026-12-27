@@ -1,10 +1,10 @@
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { PartyPopper, Moon, PawPrint, WavesLadder, Users, BedDouble, Images, Star } from 'lucide-react';
 import FavoriteButton from '@/components/FavoriteButton';
 import type { LucideIcon } from 'lucide-react';
 import { House, PriceCalculation } from '@/types';
-import { getLowestNightlyPrice, groupOption, isVenue, maxGuestsOf, perPersonFrom } from '@/lib/pricing';
+import { getLowestNightlyPrice, groupOption, isVenue, maxGuestsOf, perPersonFrom, type HolidayParty } from '@/lib/pricing';
 import { Link } from '@/i18n/navigation';
 import { isVector } from '@/lib/images';
 import VerifiedBadge from '@/components/VerifiedBadge';
@@ -25,6 +25,8 @@ interface HouseCardProps {
   fromPrice?: boolean;
   /** Show "Od €X / noć" (per party for a venue) instead of the quote's total – holiday offers */
   nightlyPrice?: number;
+  /** Holiday offer that is only a party: its size, price per person and lowest total */
+  holidayParty?: HolidayParty;
 }
 
 const eur = (n: number) => `€${Math.round(n)}`;
@@ -40,7 +42,9 @@ export default function HouseCard({
   linkQuery,
   fromPrice = false,
   nightlyPrice,
+  holidayParty,
 }: HouseCardProps) {
+  const locale = useLocale();
   const t = useTranslations('houseCard');
   const { capacity, name, rules } = house;
   // Event venue: no beds, priced per party
@@ -116,7 +120,18 @@ export default function HouseCard({
           </Link>
         </h3>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text/70 mb-3">
-          {venue ? (
+          {holidayParty ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="size-4" aria-hidden />
+              {t('holidayParty', {
+                date:
+                  locale === 'en'
+                    ? holidayParty.day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
+                    : `${holidayParty.day.getDate()}.${holidayParty.day.getMonth() + 1}.`,
+                count: holidayParty.maxGuests,
+              })}
+            </span>
+          ) : venue ? (
             <span className="inline-flex items-center gap-1.5">
               <Users className="size-4" aria-hidden />
               {t('partyCapacity', { count: maxGuestsOf(house) })}
@@ -127,7 +142,7 @@ export default function HouseCard({
               {t('sleeps', { count: showPicked ? pickedBeds : capacity })}
             </span>
           )}
-          {showPicked && (
+          {!holidayParty && showPicked && (
             <span className="basis-full text-xs text-text/60">
               <span className="font-medium text-primary">
                 {t('pickedUnits', { count: pickedNames.length, names: pickedNames.join(', ') })}
@@ -136,7 +151,7 @@ export default function HouseCard({
               {t('wholePlace', { count: capacity })}
             </span>
           )}
-          {!venue && house.dayCapacity && house.dayCapacity > capacity && (
+          {!holidayParty && !venue && house.dayCapacity && house.dayCapacity > capacity && (
             <span className="inline-flex items-center gap-1.5">
               <Users className="size-4" aria-hidden />
               {t('dayCapacity', { count: house.dayCapacity })}
@@ -159,7 +174,15 @@ export default function HouseCard({
         </ul>
 
         <div className="mt-auto pt-4 border-t border-primary/10">
-          {nightlyPrice !== undefined ? (
+          {holidayParty ? (
+            <>
+              <p>
+                <span className="text-lg font-bold text-primary">{t('from', { price: eur(holidayParty.perPerson) })}</span>
+                <span className="text-sm text-text/70">{t('perPersonParty')}</span>
+              </p>
+              <p className="mt-1 text-xs text-text/60">{t('partyMinimum', { price: eur(holidayParty.minTotal) })}</p>
+            </>
+          ) : nightlyPrice !== undefined ? (
             <p>
               <span className="text-lg font-bold text-primary">{t('from', { price: eur(nightlyPrice) })}</span>
               <span className="text-sm text-text/70">{venue ? t('perParty') : t('perNight')}</span>
