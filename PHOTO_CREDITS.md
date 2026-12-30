@@ -355,3 +355,31 @@ in `public/images/places/`. Midžor: view of the Stara planina ridge from afar (
 | babin-zub.jpg | DjordjeMarkovic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Babin_zub_u_daljini1.jpg |
 | piljski-vodopad.jpg | Bancika | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Piljski_Vodopad,_Topli_Do,_Stara_Planina.jpg |
 | rosomac.jpg | Nikola Veljković | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kanjon_Rosoma%C4%8De.jpg |
+
+## Places for houses and destinations that had none (migration 0082)
+
+Picked by Claude on 31 Dec 2026 from Wikimedia Commons, for the owner to look over. Up to 1280 px wide, in `public/images/places/`.
+Rudnik (600 px) and Hadži-Prodanova pećina (655 px) are small originals.
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| trsic.jpg | Rasevic | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Court-yard_in_front_of_the_Vuk_Karadjic%27s_house.JPG |
+| manastir-tronosa.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_Trono%C5%A1a_016.jpg |
+| banja-koviljaca.jpg | Rasevic | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Park_Banja_Koviljaca.JPG |
+| gucevo.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Spomen_kosturnica_na_Gu%C4%8Devu_01.jpg |
+| manastir-cokesina.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_%C4%8Coke%C5%A1ina_028.jpg |
+| spomenik-cer-tekeris.jpg | Dungodung | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tekeri%C5%A1,_Spomenik_cerskim_junacima,_03.jpg |
+| dobri-potok.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Spomen_kompleks_Dobri_Potok_083.jpg |
+| podzemni-grad-mali-zvornik.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Podzemni_grad_Mali_Zvornik_222.jpg |
+| rudnik.jpg | aristote2 | Public domain | https://commons.wikimedia.org/wiki/File:Rudnik-javor.jpg |
+| takovski-grm.jpg | BrankaVV | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Takovo,_Spomenik_prirode_Takovski_grm_03.jpg |
+| manastir-vracevsnica.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wiki_%C5%A0umadija_X_Manastir_Vra%C4%87ev%C5%A1nica,_2019._517.jpg |
+| banja-vrujci.jpg | Boris1973 at Serbian Wikipedia | Public domain | https://commons.wikimedia.org/wiki/File:Banja_Vrujci.jpg |
+| rajac.jpg | BrankaVV | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Predeo_narocite_prirodne_lepote_Rajac_(4).jpg |
+| ribnicka-pecina.jpg | Ванилица | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Velika_ribni%C4%8Dka_pe%C4%87ina_004.jpg |
+| manastir-sopocani.jpg | Pudelek (Marcin Szala) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Manastir_Sopo%C4%87ani_(by_Pudelek).jpg |
+| djurdjevi-stupovi.jpg | Radmilo Djurovic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Manastir_%C4%90ur%C4%91rvi_stupovi_-_Monastery_The_Tracts_of_Saint_George.jpg |
+| petrova-crkva.jpg | Pavle Marjanovic | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Crkva_Svetih_apostola_Petra_i_Pavla_(Petrova_crkva),_Novi_Pazar,_Srbija.jpg |
+| hadzi-prodanova-pecina.jpg | 3225Organizacija | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Haji_Prodan%E2%80%99s_cave.jpg |
+| manastir-klisura.jpg | Žolnaj Stanislav | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Manastir_Klisura_crkva4.jpg |
+| most-ljubavi.jpg | Aca Srbin | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Most_Ljubavi_overview.jpg |
