@@ -383,3 +383,19 @@ Rudnik (600 px) and Hadži-Prodanova pećina (655 px) are small originals.
 | hadzi-prodanova-pecina.jpg | 3225Organizacija | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Haji_Prodan%E2%80%99s_cave.jpg |
 | manastir-klisura.jpg | Žolnaj Stanislav | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Manastir_Klisura_crkva4.jpg |
 | most-ljubavi.jpg | Aca Srbin | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Most_Ljubavi_overview.jpg |
+
+## Ads (marketing/video/public/psi, not on the site)
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| buldog.jpg | rawpixel | CC0 | https://www.rawpixel.com/image/5928019/photo-image-background-public-domain-pink |
+| trojka.jpg | rawpixel | CC0 | https://www.rawpixel.com/image/5928229/photo-image-background-public-domain-pink |
+| civava.jpg | Pixabay #9355185 | Pixabay licence | https://pixabay.com/photos/chihuahua-dog-small-cute-cozy-9355185/ |
+| masna.jpg | Pixabay #9815021 | Pixabay licence | https://pixabay.com/photos/french-bulldog-dog-animal-9815021/ |
+| poljupci.jpg | Pixabay #2047469 | Pixabay licence | https://pixabay.com/photos/pitbull-dog-pet-kisses-2047469/ |
+
+## Holiday offers (public/images/holidays)
+
+| File | Author | Licence | Source |
+|---|---|---|---|
+| srpska-nova-godina.jpg | Pixabay #3373432 | Pixabay licence | https://pixabay.com/photos/snow-winter-mountains-house-home-3373432/ |

@@ -8,6 +8,7 @@ import { routing } from '@/i18n/routing';
 import { site } from '@/lib/site';
 import Header from '@/components/layout/Header';
 import { AidStrip } from '@/components/aid/AidBanners';
+import NotOnHolidayPages from '@/components/aid/NotOnHolidayPages';
 import Footer from '@/components/layout/Footer';
 import NavigationProgress from '@/components/layout/NavigationProgress';
 import CookieConsent from '@/components/layout/CookieConsent';
@@ -83,7 +84,9 @@ export default async function LocaleLayout({
         {/* Only the texts interactive parts need are sent to the browser (lib/client-messages.ts) */}
         <NextIntlClientProvider messages={pickMessages(await getMessages())}>
           {/* "Pomoć za Barič" strip (lib/aid.ts AID.active) */}
-          <AidStrip />
+          <NotOnHolidayPages>
+            <AidStrip />
+          </NotOnHolidayPages>
           <Header />
           <main>{children}</main>
           <Footer />

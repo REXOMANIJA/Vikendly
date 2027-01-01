@@ -505,7 +505,7 @@ export default function PriceCalculator({
           </>
         ) : (
           <p className="text-sm text-text/70">
-            {multi && inDate && outDate && selections.length === 0 ? t('problems.none') : t('pickDates')}
+            {multi && inDate && outDate && selections.length === 0 ? t('problems.none') : t(inDate && outDate ? 'pickGuests' : 'pickDates')}
           </p>
         )}
       </div>

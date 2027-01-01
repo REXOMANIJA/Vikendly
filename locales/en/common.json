@@ -474,6 +474,7 @@
       "total": "Total",
       "perPerson": "{price} per person",
       "pickDates": "Pick dates and guests to see the total price.",
+      "pickGuests": "Just add the number of people to see the total price.",
       "tooFewNights": "This house is rented for at least {count, plural, one {# night} other {# nights}}.",
       "tooManyGuests": "The house sleeps at most {count, plural, one {# guest} other {# guests}}.",
       "invalidDates": "Check-out must be after check-in.",

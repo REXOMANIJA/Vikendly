@@ -66,13 +66,13 @@ export default async function HolidayPage({
   const image = holiday.imageUrl || HOLIDAY_FALLBACK_IMAGE;
 
   return (
-    <div className="container mx-auto px-4 py-6 md:py-10">
-      <Link href="/search" className="inline-flex items-center gap-1.5 text-sm font-medium text-text/70 hover:text-primary">
+    <div className="container mx-auto px-4 pb-10 pt-3 md:py-8">
+      <Link href="/search" className="mb-4 hidden items-center gap-1.5 text-sm font-medium text-text/70 hover:text-primary md:inline-flex">
         <ArrowLeft className="size-4" aria-hidden />
         {t('back')}
       </Link>
 
-      <div className="relative mt-4 mb-8 h-64 overflow-hidden rounded-2xl shadow-md md:h-96 md:rounded-3xl">
+      <div className="relative mb-3 h-36 overflow-hidden rounded-2xl shadow-md md:mb-5 md:h-60 md:rounded-3xl">
         <Image
           src={image}
           alt=""
@@ -84,12 +84,12 @@ export default async function HolidayPage({
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/40 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-10">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent md:text-sm">
+        <div className="absolute inset-x-0 bottom-0 p-4 text-white md:p-8">
+          <p className="hidden items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent md:inline-flex md:text-sm">
             <Sparkles className="size-4" aria-hidden /> {t('eyebrow')}
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-bold text-balance md:text-5xl">{name}</h1>
-          <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 text-white/90 md:text-lg">
+          <h1 className="font-serif text-2xl font-bold text-balance md:mt-1 md:text-5xl">{name}</h1>
+          <p className="mt-1 inline-flex flex-wrap items-center gap-x-2 text-sm text-white/90 md:mt-2 md:text-lg">
             <CalendarDays className="size-4 text-accent" aria-hidden />
             {t('nights', { count: countNights(checkIn, checkOut), dates: formatDateRange(checkIn, checkOut, locale) })}
             <span className="text-white/50" aria-hidden>·</span>
@@ -98,13 +98,10 @@ export default async function HolidayPage({
         </div>
       </div>
 
-      {text && <p className="mb-3 max-w-3xl text-lg leading-relaxed text-text/85">{text}</p>}
-      <p className="mb-8 max-w-3xl text-sm text-text/70">{t('howItWorks')}</p>
-
       {allHouses.length > 0 && (
-        <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-primary/10">
+        <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-primary/10">
           <GuestPicker guests={guests} />
-          <p className="text-sm text-text/70" aria-live="polite">
+          <p className={`text-sm text-text/70 ${guests ? '' : 'hidden md:block'}`} aria-live="polite">
             {guests ? t('fitCount', { count: houses.length, people: guests }) : t('pickHint')}
           </p>
         </div>
@@ -120,6 +117,10 @@ export default async function HolidayPage({
           </Link>
         </div>
       )}
+
+      {/* Below the houses: people who come from an ad should see houses first */}
+      {text && <p className="mt-10 max-w-3xl text-lg leading-relaxed text-text/85">{text}</p>}
+      {allHouses.length > 0 && <p className="mt-3 max-w-3xl text-sm text-text/70">{t('howItWorks')}</p>}
     </div>
   );
 }

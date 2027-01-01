@@ -68,16 +68,16 @@ export default function CookieConsent() {
     <div
       role="region"
       aria-label={t('title')}
-      className="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-primary/10 bg-white p-4 shadow-xl sm:inset-x-auto sm:left-4 sm:bottom-4 sm:max-w-sm"
+      className="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-primary/10 bg-white p-3 shadow-xl sm:p-4 sm:inset-x-auto sm:left-4 sm:bottom-4 sm:max-w-sm"
     >
-      <p className="font-semibold text-primary">{t('title')}</p>
-      <p className="mt-1 text-sm text-text/80">
+      <p className="sr-only font-semibold text-primary sm:not-sr-only">{t('title')}</p>
+      <p className="text-xs leading-snug text-text/80 sm:mt-1 sm:text-sm">
         {t('text')}{' '}
         <Link href="/privacy" className="underline hover:text-primary">
           {t('more')}
         </Link>
       </p>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-2 flex gap-2 sm:mt-3">
         <button
           type="button"
           onClick={() => decide('yes')}

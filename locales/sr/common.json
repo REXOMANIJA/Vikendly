@@ -474,6 +474,7 @@
       "total": "Ukupno",
       "perPerson": "{price} po osobi",
       "pickDates": "Izaberite datume i broj gostiju da vidite ukupnu cenu.",
+      "pickGuests": "Upišite još samo broj ljudi da vidite ukupnu cenu.",
       "tooFewNights": "Ova kuća se izdaje na najmanje {count, plural, one {# noć} few {# noći} other {# noći}}.",
       "tooManyGuests": "Kuća prima najviše {count, plural, one {# gosta} few {# gosta} other {# gostiju}}.",
       "invalidDates": "Datum odlaska mora biti posle datuma dolaska.",
