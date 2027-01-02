@@ -13,7 +13,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Sve' },
   { value: 'published', label: 'Objavljene' },
   { value: 'hidden', label: 'Skrivene' },
-  { value: 'featured', label: 'Izdvojene' },
+  { value: 'featured', label: 'Izdvojene ovog vikenda' },
   { value: 'verified', label: 'Proverene' },
   { value: 'unverified', label: 'Neproverene' },
   { value: 'incomplete', label: 'Za dopunu' },
@@ -25,9 +25,12 @@ const normalize = (text: string) => slugify(text).replace(/-/g, ' ');
 export default function HouseList({
   houses,
   destinations,
+  weekendIds,
 }: {
   houses: AdminHouseListItem[];
   destinations: { id: string; name: string }[];
+  /** Houses now in „Izdvojeno za ovaj vikend“, in the order shown */
+  weekendIds: string[];
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -40,7 +43,7 @@ export default function HouseList({
     return ordered.filter((h) => {
       if (filter === 'published' && !h.is_published) return false;
       if (filter === 'hidden' && h.is_published) return false;
-      if (filter === 'featured' && h.featured_rank === null) return false;
+      if (filter === 'featured' && !weekendIds.includes(h.id)) return false;
       if (filter === 'verified' && !h.verified_at) return false;
       if (filter === 'unverified' && h.verified_at) return false;
       if (filter === 'incomplete' && h.health.percent === 100) return false;
@@ -51,13 +54,13 @@ export default function HouseList({
     });
     // destinationName only depends on destinations
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [houses, destinations, query, filter]);
+  }, [houses, destinations, weekendIds, query, filter]);
 
   const counts: Record<Filter, number> = {
     all: houses.length,
     published: houses.filter((h) => h.is_published).length,
     hidden: houses.filter((h) => !h.is_published).length,
-    featured: houses.filter((h) => h.featured_rank !== null).length,
+    featured: houses.filter((h) => weekendIds.includes(h.id)).length,
     verified: houses.filter((h) => h.verified_at).length,
     unverified: houses.filter((h) => !h.verified_at).length,
     incomplete: houses.filter((h) => h.health.percent < 100).length,
@@ -122,10 +125,10 @@ export default function HouseList({
                   <span className="flex size-full items-center justify-center text-sm text-text/50">Nema fotografija</span>
                 )}
                 <span className="absolute left-2 top-2 flex flex-wrap gap-1.5">
-                  {h.featured_rank !== null && (
+                  {weekendIds.includes(h.id) && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-xs font-semibold text-accent-dark shadow-sm"
-                      title="Prikazuje se u „Izdvojeno za ovaj vikend“">
-                      <Star className="size-3" aria-hidden /> Izdvojena #{h.featured_rank}
+                      title={h.featured_rank !== null ? 'Stalno mesto u „Izdvojeno za ovaj vikend“' : 'Ove nedelje je u „Izdvojeno za ovaj vikend“'}>
+                      <Star className="size-3" aria-hidden /> {h.featured_rank !== null ? 'Izdvojena stalno' : 'Izdvojena'}
                     </span>
                   )}
                   {h.verified_at && (

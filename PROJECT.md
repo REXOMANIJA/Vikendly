@@ -23,14 +23,14 @@ All data access goes through async functions in `lib/data.ts`, which read from *
 - In tests (`NODE_ENV=test`) the same functions return the sample data in `/data` instead.
 - Pages revalidate every hour (`export const revalidate = 3600`), so changes in Supabase show up within an hour.
 
-**Functions:** `getHouses`, `getHouseBySlug`, `getFeaturedHouses` (houses with `featured_rank`), `getSimilarHouses`, `getHouseCountsByDestination`, `getDestinations`, `getDestinationById`, `getDestinationBySlug`, `getCategories`, `getCategoryBySlug`
+**Functions:** `getHouses`, `getHouseBySlug`, `getFeaturedHouses` (homepage: pinned houses with `featured_rank`, then the weekly automatic choice, `lib/weekly-picks.ts`), `getSimilarHouses`, `getHouseCountsByDestination`, `getDestinations`, `getDestinationById`, `getDestinationBySlug`, `getCategories`, `getCategoryBySlug`
 
 ### Supabase
 
 - Keys live in `.env.local` (not committed; see `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use the secret/service-role key in this app.
 - Schema and security rules: `supabase/migrations/0001_init.sql`. Sample data: `supabase/seed.sql` (generated from `/data`). New schema changes go in new numbered files (`0002_…sql`), run in Supabase → SQL Editor.
 - Row Level Security: the public can read reference data and **published** houses only, and can insert into `owner_applications` but never read it. Applications are read in the Supabase dashboard.
-- A house appears on the site when `is_published = true`; `featured_rank` (1, 2, 3…) puts it in "Izdvojeno za ovaj vikend".
+- A house appears on the site when `is_published = true`; `featured_rank` (1, 2, 3…) pins it in "Izdvojeno za ovaj vikend"; the other places are filled automatically every week.
 
 ### Admin panel (`/admin`, Serbian only)
 

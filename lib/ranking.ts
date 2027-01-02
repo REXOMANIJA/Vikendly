@@ -10,7 +10,7 @@ import type { House } from '@/types';
  *      ten 4.9★ reviews; a house without reviews sits in the middle.
  *    - Complete listing (up to 25): many photos, a real description, map pin,
  *      "nearby" text and house rules. Guests book what they can see.
- *    - Picked by the team for the homepage (10).
+ *    - Pinned by the team on the homepage (10).
  *    - New on Vikendly (up to 10, fading over 30 days), so new houses get seen.
  *    - Fits the group (up to 15, only when the guest chose a number of people): a house
  *      for 6 comes before a venue for 70 when 5 people search. Listings with units count

@@ -1,10 +1,15 @@
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { getAdminOptions, listHousesForAdmin } from '@/lib/admin-data';
+import { getFeaturedHouses } from '@/lib/data';
 import HouseList from '@/components/admin/HouseList';
 
 export default async function AdminHousesPage() {
-  const [houses, { destinations }] = await Promise.all([listHousesForAdmin(), getAdminOptions()]);
+  const [houses, { destinations }, weekend] = await Promise.all([
+    listHousesForAdmin(),
+    getAdminOptions(),
+    getFeaturedHouses().catch(() => []),
+  ]);
 
   return (
     <>
@@ -17,7 +22,7 @@ export default async function AdminHousesPage() {
           <Plus className="size-4" aria-hidden /> Nova kuća
         </Link>
       </div>
-      <HouseList houses={houses} destinations={destinations} />
+      <HouseList houses={houses} destinations={destinations} weekendIds={weekend.map((h) => h.id)} />
     </>
   );
 }

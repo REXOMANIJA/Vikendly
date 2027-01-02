@@ -187,7 +187,7 @@ export interface House {
   rating?: RatingSummary;
   /** When the house was added in admin (ISO date); new houses get a short boost in the order */
   createdAt?: string;
-  /** Picked by the team for "Izdvojeno za ovaj vikend" on the homepage */
+  /** Pinned by the team in "Izdvojeno za ovaj vikend" on the homepage (the rest is picked automatically) */
   featured?: boolean;
   // Owner contact is private (admin only, table house_owner_contacts); guests send booking requests instead.
 }

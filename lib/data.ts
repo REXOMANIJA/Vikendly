@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { getSupabase } from '@/lib/supabase/public';
 import { recommendHouses } from '@/lib/ranking';
+import { weeklyPicks } from '@/lib/weekly-picks';
 import { PLACE_KINDS, type Place, type PlaceImportance, type PlaceKind, type TravelTimes } from '@/lib/places';
 import type { RouteLines } from '@/lib/routes';
 import type { Category, Destination, Holiday, House, HouseUnit, PartyPrice, PriceTier, RatingSummary, Review, SpecialPrice } from '@/types';
@@ -491,12 +492,15 @@ export async function getHouseBySlug(slug: string): Promise<House | undefined> {
   return (await loadHouses()).find((house) => house.slug === slug);
 }
 
-/** Houses picked by the team for the homepage ("Izdvojeno za ovaj vikend") */
+/**
+ * Houses for "Izdvojeno za ovaj vikend" on the homepage: first the ones the team pinned in admin
+ * (featured_rank), then this week's automatic choice (lib/weekly-picks.ts).
+ */
 export async function getFeaturedHouses(limit = 6): Promise<House[]> {
-  return (await loadHouses())
-    .filter((h) => h.featuredRank !== null)
-    .sort((a, b) => a.featuredRank! - b.featuredRank!)
-    .slice(0, limit);
+  const houses = await loadHouses();
+  const pinned = houses.filter((h) => h.featuredRank !== null).sort((a, b) => a.featuredRank! - b.featuredRank!);
+  const picks = weeklyPicks(houses, limit).filter((h) => h.featuredRank === null);
+  return [...pinned, ...picks].slice(0, limit);
 }
 
 /** Other houses in the same destination first, then houses of the same kind */

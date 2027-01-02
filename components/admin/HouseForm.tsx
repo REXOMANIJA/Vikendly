@@ -1013,10 +1013,10 @@ export default function HouseForm({
           </span>
         </label>
         <div id="field-featured_rank" className="max-w-xs">
-          <label htmlFor="featured" className={label}>Mesto u „Izdvojeno za ovaj vikend“</label>
-          <input id="featured" className={input} inputMode="numeric" placeholder="prazno = ne prikazuj"
+          <label htmlFor="featured" className={label}>Stalno mesto u „Izdvojeno za ovaj vikend“</label>
+          <input id="featured" className={input} inputMode="numeric" placeholder="prazno = automatski"
             value={form.featured_rank} onChange={(e) => set('featured_rank', e.target.value.replace(/\D/g, ''))} />
-          <p className="mt-1 text-sm text-text/60">1 = prva. Prikazuje se do 6 kuća.</p>
+          <p className="mt-1 text-sm text-text/60">Ostavite prazno: sajt svake nedelje sam bira 6 kuća i svaka dođe na red. Upišite broj samo ako ova kuća treba uvek da bude tu (1 = prva).</p>
         </div>
 
         {/* Verified badge: only for houses someone from Vikendly has actually visited */}
