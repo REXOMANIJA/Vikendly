@@ -5,7 +5,7 @@ import { isVenue, quoteStay } from '@/lib/pricing';
 import { formatDateRange, getUpcomingWeekend, toDateParam } from '@/lib/dates';
 import type { Destination, House } from '@/types';
 
-// Homepage prices are for a full house (the per-person price is what groups compare);
+// Cards show the lowest price per night, with the total for this weekend in the small line under it;
 // the search page uses the guest count the visitor entered.
 export default function FreeThisWeekend({
   houses,
@@ -49,8 +49,13 @@ export default function FreeThisWeekend({
                   house={house}
                   destinationName={destinationOf(house)?.name}
                   quote={quote}
-                  fromPrice
-                  quoteLabel={parts.length ? t('fromLabelUnit', { unit: parts.join(' + ') }) : t('fromLabel')}
+                  nightlyPrice={quote && quote.total / quote.nights}
+                  quoteLabel={
+                    quote &&
+                    (parts.length
+                      ? t('fromLabelUnit', { price: `€${Math.round(quote.total)}`, unit: parts.join(' + ') })
+                      : t('fromLabel', { price: `€${Math.round(quote.total)}` }))
+                  }
                   linkQuery={{ checkIn: toDateParam(checkIn), checkOut: toDateParam(checkOut) }}
                 />
               </div>

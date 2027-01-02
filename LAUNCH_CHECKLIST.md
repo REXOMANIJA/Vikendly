@@ -10,7 +10,7 @@ P2 = can come after launch
 
 ## Open – to do next
 
-**Izdvojeno za ovaj vikend – automatski izbor (2 Jan 2027, migration 0085 – not yet run):** the homepage picks six houses by itself every week (`lib/weekly-picks.ts`). Upload first, then run 0085 to clear the old fixed numbers (until then five of the six places stay fixed).
+**Izdvojeno za ovaj vikend – automatski izbor (2 Jan 2027, migration 0085 – run):** the homepage picks six houses by itself every week (`lib/weekly-picks.ts`). Live and checked 2 Jan; nothing left to do.
 
 **Check of the whole site and database (1 Jan 2027):** every public page (464, sr + en) opens, all 896 pictures load, no sideways scroll on phone or desktop. With the public key the database shows that the migrations up to 0082 have run (all guide places and photos are there, every house and place has measured travel times), so **"not yet run" notes below are out of date**; not every text/price change was compared, and 0045 and 0079 can't be seen from outside. **No holiday is switched on**: the owner switches on "Srpska Nova godina 2027" (18 houses ticked) in admin → Praznici before the ad starts on 4 Jan, after calling the owners. Campaign: `marketing/januar-februar-2027/PLAN.md` (prices checked against the database 1 Jan: all match).
 
@@ -24,13 +24,13 @@ P2 = can come after launch
 
 **Planinske kuće Beserovac (23 Dec 2026):** a colleague is in touch with the owners and adds this house – don't add it. If the draft from the first version of 0080 is still in admin → Kuće, it is to be deleted there. Guide places for "Loznica i Banja Koviljača": written in 0082 (31 Dec).
 
-**Apartman Horizont + photos for Naša kuća Grocka (2 Jan 2027, migration 0084 – not yet run):** new apartment for 4 on Divčibare (owner on WhatsApp), unpublished, €80 and €100 in January. Ask the owner: is €80 right outside January, is there Wi-Fi. Phone in admin, then publish. Naša kuća Grocka gets 11 new photos; one of its old photos (sign by the door) shows the street address – take it out in admin.
+**Apartman Horizont + photos for Naša kuća Grocka (2 Jan 2027, migration 0084 – run, published; both owners got the link on WhatsApp 2 Jan):** new apartment for 4 on Divčibare, €80 and €100 in January. Waiting for the owner's answer: is €80 right outside January, is there Wi-Fi. Naša kuća Grocka gets 11 new photos; one of its old photos (sign by the door) shows the street address – take it out in admin.
 
 **Villa Bella Kosmaj (23 Dec 2026, migration 0081 – not yet run):** new house for 4 in Rogača, €120, owner on WhatsApp, unpublished. Ask: arrival really at 11 h (Booking says 14 h), minimum stay, New Year price; Booking showed about €79 a night for 2 people (3 nights in Feb 2027) – same price with us? Phone in admin, then publish.
 
 **Vila Avramović (23 Dec 2026, migration 0081 – not yet run):** owner's prices are net → 59 / 48 / 36, half board €42; kitchenettes, pets, parties when the whole place is rented.
 
-**Divčibarski kutak (23 Dec 2026, migration 0080 – run):** house for 8 on Divčibare, unpublished. €100 is Booking's price for 6. Ask the owner: price for 8, weekend and New Year price, minimum stay, permission for the Booking photos. Phone in admin, then publish.
+**Divčibarski kutak (23 Dec 2026, migration 0080 – run; 2 Jan 2027: still a draft, no chat with its owner on WhatsApp, only our colleague's messages of 23 Dec – ask the colleague for the owner's number):** house for 8 on Divčibare, unpublished. €100 is Booking's price for 6. Ask the owner: price for 8, weekend and New Year price, minimum stay, permission for the Booking photos. Phone in admin, then publish.
 
 **Harizma Lux (21 Dec 2026, migration 0077 – not yet run):** two cabins in Banja Vrujci, owner Ivana on WhatsApp, unpublished. After running 0077: add the owner phone in admin and publish. Ask: minimum stay, which holidays cost €60 and which €80 (New Year?), exact location pin, parking, pets.
 

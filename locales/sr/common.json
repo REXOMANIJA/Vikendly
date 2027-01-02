@@ -84,9 +84,9 @@
   "freeThisWeekend": {
     "title": "Izdvojeno za ovaj vikend",
     "seeAll": "Pogledajte sve kuće",
-    "subtitle": "Najniža cena za ceo vikend – za manju ekipu ili jedan deo objekta.",
-    "fromLabel": "za ovaj vikend, najpovoljnija opcija",
-    "fromLabelUnit": "za ovaj vikend: {unit}"
+    "subtitle": "Najniža cena po noći – za manju ekipu ili jedan deo objekta.",
+    "fromLabel": "ceo vikend {price}, najpovoljnija opcija",
+    "fromLabelUnit": "ceo vikend {price}: {unit}"
   },
   "houseCard": {
     "guests": "{count, plural, one {# gost} few {# gosta} other {# gostiju}}",

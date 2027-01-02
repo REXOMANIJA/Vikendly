@@ -21,9 +21,8 @@ interface HouseCardProps {
   guests?: number;
   /** Dates/guests to carry to the house page so its price calculator is prefilled */
   linkQuery?: Record<string, string | number>;
-  /** The quote is the cheapest option, shown as "Od €X" instead of "€X ukupno" */
-  fromPrice?: boolean;
-  /** Show "Od €X / noć" (per party for a venue) instead of the quote's total – holiday offers */
+  /** Show "Od €X / noć" (per party for a venue) instead of the quote's total (holiday offers, homepage);
+   *  `quoteLabel` then goes under it */
   nightlyPrice?: number;
   /** Holiday offer that is only a party: its size, price per person and lowest total */
   holidayParty?: HolidayParty;
@@ -40,7 +39,6 @@ export default function HouseCard({
   quoteLabel,
   guests,
   linkQuery,
-  fromPrice = false,
   nightlyPrice,
   holidayParty,
 }: HouseCardProps) {
@@ -183,22 +181,19 @@ export default function HouseCard({
               <p className="mt-1 text-xs text-text/60">{t('partyMinimum', { price: eur(holidayParty.minTotal) })}</p>
             </>
           ) : nightlyPrice !== undefined ? (
-            <p>
-              <span className="text-lg font-bold text-primary">{t('from', { price: eur(nightlyPrice) })}</span>
-              <span className="text-sm text-text/70">{venue ? t('perParty') : t('perNight')}</span>
-            </p>
+            <>
+              <p>
+                <span className="text-lg font-bold text-primary">{t('from', { price: eur(nightlyPrice) })}</span>
+                <span className="text-sm text-text/70">{venue ? t('perParty') : t('perNight')}</span>
+              </p>
+              {quoteLabel && <p className="mt-1 text-xs text-text/60">{quoteLabel}</p>}
+            </>
           ) : quote ? (
             <>
               <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span>
-                  {fromPrice ? (
-                    <span className="text-xl font-bold text-primary">{t('from', { price: eur(quote.total) })}</span>
-                  ) : (
-                    <>
-                      <span className="text-xl font-bold text-primary">{eur(quote.total)}</span>
-                      <span className="text-sm text-text/70"> {t('totalWord')}</span>
-                    </>
-                  )}
+                  <span className="text-xl font-bold text-primary">{eur(quote.total)}</span>
+                  <span className="text-sm text-text/70"> {t('totalWord')}</span>
                 </span>
                 {guests && guests > 1 && (
                   <span className="text-sm font-medium text-accent-dark">

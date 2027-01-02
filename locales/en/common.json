@@ -84,9 +84,9 @@
   "freeThisWeekend": {
     "title": "Picks for this weekend",
     "seeAll": "See all houses",
-    "subtitle": "Lowest price for the whole weekend – for a smaller group or one part of the place.",
-    "fromLabel": "for this weekend, best deal",
-    "fromLabelUnit": "for this weekend: {unit}"
+    "subtitle": "Lowest price per night – for a smaller group or one part of the place.",
+    "fromLabel": "{price} for the whole weekend, best deal",
+    "fromLabelUnit": "{price} for the whole weekend: {unit}"
   },
   "houseCard": {
     "guests": "{count, plural, one {# guest} other {# guests}}",
