@@ -22,6 +22,8 @@ P2 = can come after launch
 
 **Planinske kuće Beserovac (23 Dec 2026):** a colleague is in touch with the owners and adds this house – don't add it. If the draft from the first version of 0080 is still in admin → Kuće, it is to be deleted there. Guide places for "Loznica i Banja Koviljača": written in 0082 (31 Dec).
 
+**Apartman Horizont + photos for Naša kuća Grocka (2 Jan 2027, migration 0084 – not yet run):** new apartment for 4 on Divčibare (owner on WhatsApp), unpublished, €80 and €100 in January. Ask the owner: is €80 right outside January, is there Wi-Fi. Phone in admin, then publish. Naša kuća Grocka gets 11 new photos; one of its old photos (sign by the door) shows the street address – take it out in admin.
+
 **Villa Bella Kosmaj (23 Dec 2026, migration 0081 – not yet run):** new house for 4 in Rogača, €120, owner on WhatsApp, unpublished. Ask: arrival really at 11 h (Booking says 14 h), minimum stay, New Year price; Booking showed about €79 a night for 2 people (3 nights in Feb 2027) – same price with us? Phone in admin, then publish.
 
 **Vila Avramović (23 Dec 2026, migration 0081 – not yet run):** owner's prices are net → 59 / 48 / 36, half board €42; kitchenettes, pets, parties when the whole place is rented.

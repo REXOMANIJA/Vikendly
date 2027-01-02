@@ -96,6 +96,10 @@ Kuća za odmor Lipa, Lipovica (migration `0075_kuca_za_odmor_lipa.sql`): 14 phot
 website kucalipa.rs, which the owner sent us on WhatsApp on 20 Dec 2026 for the listing, in
 `public/images/houses/kuca-za-odmor-lipa/`, no guests.
 
+Apartman Horizont, Divčibare, and Naša kuća Grocka (migration `0084_apartman_horizont_i_slike_grocka.sql`): 15 and 11 photos,
+the owners' own, sent to us on WhatsApp on 23 Dec 2026 and 1 Jan 2027, in `public/images/houses/apartman-horizont-divcibare/` and
+`public/images/houses/nasa-kuca-grocka/`, no guests; car plates blurred.
+
 Villa Bella Kosmaj, Rogača (migration `0081_villa_bella_i_avramovic.sql`): 19 photos, the owner's own, sent to us on WhatsApp
 on 22 Dec 2026 or from the Booking.com listing the owner sent us, in `public/images/houses/villa-bella-kosmaj/`, no guests.
 
