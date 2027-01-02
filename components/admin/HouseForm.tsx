@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { unstable_isUnrecognizedActionError, unstable_rethrow, useRouter } from 'next/navigation';
 import { Loader2, Trash2, X, Check, Plus, MapPin, BadgeCheck, ChevronLeft, ChevronRight, ListChecks, RotateCcw } from 'lucide-react';
 import sr from '@/locales/sr/common.json';
 import { slugify } from '@/lib/slug';
@@ -12,6 +12,8 @@ import { mapEmbedUrl } from '@/lib/maps';
 import { toDateParam } from '@/lib/dates';
 import { shrinkPhoto } from '@/lib/shrink-photo';
 import { publishMissing } from '@/lib/house-publish';
+import { saveProblem } from '@/lib/save-error';
+import { reportClientError } from '@/lib/actions';
 import { houseHealth } from '@/lib/admin-health';
 import type { AdminHouse } from '@/lib/admin-data';
 import UnitsEditor, { type UnitFormRow } from '@/components/admin/UnitsEditor';
@@ -219,7 +221,7 @@ export default function HouseForm({
   const isNew = !house;
   const [form, setForm] = useState<FormState>(house ? fromHouse(house) : { ...empty, ...prefill });
   const [slugTouched, setSlugTouched] = useState(!isNew);
-  const [error, setError] = useState<{ message: string; field?: string } | null>(null);
+  const [error, setError] = useState<{ message: string; field?: string; reload?: boolean } | null>(null);
   const [saved, setSaved] = useState(false);
   const [uploading, setUploading] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -327,6 +329,16 @@ export default function HouseForm({
   };
 
   // ───── Save / delete ─────
+  /** A save or delete that threw: say so in the form instead of crashing the page */
+  const onThrown = (e: unknown, kept: boolean) => {
+    unstable_rethrow(e); // redirects (logged out) work by throwing
+    console.error(e);
+    const oldVersion = unstable_isUnrecognizedActionError(e);
+    setError(saveProblem(oldVersion, kept));
+    if (!oldVersion) {
+      reportClientError({ message: `Čuvanje kuće: ${e instanceof Error ? e.message : String(e)}`, path: window.location.pathname }).catch(() => {});
+    }
+  };
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -379,8 +391,19 @@ export default function HouseForm({
           }))
       ),
     };
+    // Keep a copy right away: the delayed one may not have been written yet
+    let kept = false;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ at: new Date().toISOString(), form }));
+      kept = true;
+    } catch { /* storage full or blocked */ }
     startTransition(async () => {
-      const result = await saveHouse(payload);
+      let result: Awaited<ReturnType<typeof saveHouse>>;
+      try {
+        result = await saveHouse(payload);
+      } catch (e) {
+        return onThrown(e, kept);
+      }
       if (!result.ok) {
         setError({ message: result.error, field: result.field });
         const target = document.getElementById(`field-${result.field}`);
@@ -401,7 +424,13 @@ export default function HouseForm({
     if (!house) return;
     if (!confirm(`Obrisati kuću „${house.name}“? Ovo se ne može poništiti.`)) return;
     startTransition(async () => {
-      const result = await deleteHouse(house.id);
+      let result: Awaited<ReturnType<typeof deleteHouse>>;
+      try {
+        result = await deleteHouse(house.id);
+      } catch (e) {
+        unstable_rethrow(e);
+        return setError({ message: 'Brisanje nije potvrđeno. Osvežite stranicu i proverite da li je kuća još u listi.', reload: true });
+      }
       if (!result.ok) return setError({ message: result.error });
       router.replace('/admin/kuce');
       router.refresh();
@@ -1072,6 +1101,10 @@ export default function HouseForm({
             </span>
           )}
           {error && !error.field && <span role="alert" className="text-sm text-accent-dark">{error.message}</span>}
+          {error?.reload && (
+            <button type="button" onClick={() => window.location.reload()}
+              className="rounded-lg border border-primary/30 px-3 py-2 text-sm font-medium text-primary">Osvežite stranicu</button>
+          )}
           {error?.field && <span role="alert" className="text-sm text-accent-dark">Proverite označeno polje.</span>}
           {!isNew && (
             <button type="button" onClick={onDelete} disabled={pending}
